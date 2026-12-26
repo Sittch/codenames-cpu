@@ -1,0 +1,13 @@
+{
+  "name": "codenames-cpu",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Play Codenames in the browser with a CPU spymaster or CPU guessers",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "test": "node --test",
+    "eval": "node tools/evaluate.js"
+  },
+  "engines": { "node": ">=20" }
+}

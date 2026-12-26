@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Codenames with a CPU</title>
+<meta name="claude:search" content="A playable Codenames-style word association board game against and alongside a computer player. The CPU can be spymaster and give one-word clues, guess from your clues, or act as a guessing partner. Shows a five by five grid of word cards on a mustard yellow table with red and blue agents, a clue bar and a turn log.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='32' fill='%23d3222a'/%3E%3Crect x='16' width='16' height='32' fill='%231d57b5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="art-red" viewBox="0 0 100 60"><path d="M22 60c2-15 12-20 28-20s26 5 28 20z" fill="#8f0f18"/><path d="M50 40l-9 3 9 17 9-17z" fill="#fff"/><path d="M50 44l-3 4 3 12 3-12z" fill="#1c1408"/><path d="M39 22h22v10c0 8-5 13-11 13s-11-5-11-13z" fill="#f6c9a0"/><path d="M50 22h11v10c0 8-5 13-11 13z" fill="#dfa679"/><path d="M26 23c8-3 12-3 13-6 1-7 3-12 6-12 2 0 3 1 5 1s3-1 5-1c3 0 5 5 6 12 1 3 5 3 13 6-14 5-34 5-48 0z" fill="#1c1408"/><path d="M39 17c7 2 15 2 22 0l.5 3c-7 2-16 2-23 0z" fill="#fff"/></symbol>
+  <symbol id="art-blue" viewBox="0 0 100 60"><path d="M22 60c2-15 12-20 28-20s26 5 28 20z" fill="#0d2f6b"/><path d="M36 20c0-22 28-22 28 0 0 9 3 16 6 20-10 4-30 4-40 0 3-4 6-11 6-20z" fill="#1c1408"/><path d="M40 22h20v9c0 8-4 13-10 13s-10-5-10-13z" fill="#c98d62"/><path d="M50 22h10v9c0 8-4 13-10 13z" fill="#a86f48"/><path d="M39 25h10v6H40zM51 25h10l-1 6h-9z" fill="#fff"/><path d="M38 41l12 6 12-6 3 5-15 7-15-7z" fill="#f2b705"/></symbol>
+  <symbol id="art-neutral" viewBox="0 0 100 60"><path d="M27 60c2-14 10-18 23-18s21 4 23 18z" fill="#8a7a5c"/><circle cx="50" cy="29" r="13" fill="#eccfa9"/><path d="M50 16a13 13 0 010 26z" fill="#d4b183"/><path d="M36 26c0-17 28-17 28 0-8-1-13-3-17-7-2 4-6 6-11 7z" fill="#6b5836"/></symbol>
+  <symbol id="art-assassin" viewBox="0 0 100 60"><path d="M50 5c-15 0-18 14-18 26 0 9-8 15-12 29h60c-4-14-12-20-12-29C68 19 65 5 50 5z" fill="#3a3a3a"/><path d="M50 5c15 0 18 14 18 26 0 9 8 15 12 29H50z" fill="#2a2a2a"/><path d="M50 14c-9 0-11 8-11 15 0 9 5 14 11 14s11-5 11-14c0-7-2-15-11-15z" fill="#000"/><path d="M41 27l7 3-6 2zM59 27l-7 3 6 2z" fill="#f2b705"/></symbol>
+  <symbol id="mark-red" viewBox="0 0 20 20"><path d="M10 1l9 9-9 9-9-9z" fill="currentColor"/></symbol>
+  <symbol id="mark-blue" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="currentColor"/></symbol>
+  <symbol id="mark-neutral" viewBox="0 0 20 20"><path d="M2 8h16v4H2z" fill="currentColor"/></symbol>
+  <symbol id="mark-assassin" viewBox="0 0 20 20"><path d="M4 1l6 6 6-6 3 3-6 6 6 6-3 3-6-6-6 6-3-3 6-6-6-6z" fill="currentColor"/></symbol>
+</svg>
+
+<header>
+  <h1>Codenames</h1>
+  <button id="new-game" type="button">New game</button>
+</header>
+
+<main>
+  <section id="table" aria-label="Game">
+    <div id="score"></div>
+    <div id="action"><p id="loading">Loading the CPU’s vocabulary… <progress id="bar" max="1" value="0"></progress></p></div>
+    <div id="board" aria-label="Board"></div>
+  </section>
+  <aside>
+    <h2>Turns</h2>
+    <ol id="log"></ol>
+  </aside>
+</main>
+<footer>Unofficial fan project, not affiliated with the makers of Codenames. Word associations come from <a href="https://github.com/commonsense/conceptnet-numberbatch">ConceptNet Numberbatch</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, reduced and blended) and <a href="https://nlp.stanford.edu/projects/glove/">GloVe</a>.</footer>
+<p id="live" class="sr" aria-live="polite"></p>
+
+<dialog id="setup" aria-labelledby="setup-title">
+  <form id="setup-form">
+    <h2 id="setup-title">Who’s playing?</h2>
+    <div id="presets" role="radiogroup" aria-label="Your role"></div>
+    <details id="custom">
+      <summary>Seats and options</summary>
+      <div class="seats">
+        <fieldset class="red"><legend>Red team</legend>
+          <label for="red-spy">Spymaster</label>
+          <select id="red-spy"><option value="human">Person</option><option value="cpu">CPU</option></select>
+          <label for="red-ops">Guessers</label>
+          <select id="red-ops"><option value="human">People</option><option value="mixed">People and a CPU</option><option value="cpu">CPU</option></select>
+        </fieldset>
+        <fieldset class="blue"><legend>Blue team</legend>
+          <label for="blue-spy">Spymaster</label>
+          <select id="blue-spy"><option value="human">Person</option><option value="cpu">CPU</option></select>
+          <label for="blue-ops">Guessers</label>
+          <select id="blue-ops"><option value="human">People</option><option value="mixed">People and a CPU</option><option value="cpu">CPU</option></select>
+        </fieldset>
+      </div>
+      <div class="opts">
+        <div><label for="style">CPU clues</label>
+          <select id="style"><option value="cautious">Cautious</option><option value="balanced">Balanced</option><option value="bold">Bold</option></select></div>
+        <div><label for="pace">CPU pace</label>
+          <select id="pace"><option value="2400">Slow</option><option value="1300">Normal</option><option value="350">Fast</option></select></div>
+      </div>
+      <label for="words">Your own words (optional, at least 25)</label>
+      <textarea id="words" rows="3" placeholder="river, piano, dragon, …"></textarea>
+    </details>
+    <p id="setup-error" role="alert"></p>
+    <div class="row"><button class="main" id="deal" type="submit">Deal the cards</button><button id="cancel" type="button">Keep playing</button></div>
+  </form>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
