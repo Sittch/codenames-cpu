@@ -1,7 +1,8 @@
 """Poster concepts, 1200 x 630. Keep faces and titles inside x 95-1105, y 55-575: the portfolio tile crops to that.
 
-Usage: python3 tools/art/covers.py FOLDER, then: inkscape --export-type=png --export-width=1200 FOLDER/*.svg
-Fonts to install first: Fascinate Inline, Limelight and Yanone Kaffeesatz (bold, Latin and Cyrillic).
+Usage: COVER_FONTS=FONTFOLDER python3 tools/art/covers.py FOLDER, then: inkscape --export-type=png --export-width=1200 FOLDER/*.svg
+Needs uharfbuzz and fonttools. Install Fascinate Inline, Limelight and Yanone Kaffeesatz (bold). FONTFOLDER holds latin.ttf (Yanone Kaffeesatz,
+Latin and Cyrillic) and Noto Sans extra bold as greek, arabic, deva, hebrew, thai, geor, armn, ethi, taml, beng, jp, kr and tc .ttf.
 """
 import sys, math, random
 sys.dont_write_bytecode=True
@@ -74,22 +75,55 @@ def lineup():
     b+=title(600,528,98,'Codenames',sp=2)+title(600,574,34,'WORLD EXPO','Limelight',sp=17,depth=3)
     save('1-the-lineup',b+GRAIN+frame(),d)
 
-# 2 ---------- the fair
-def fair():
+# 2 ---------- the fair, plain and with five ways to show the languages
+import os, uharfbuzz as hb
+from fontTools.pens.recordingPen import RecordingPen
+FONTS=os.environ['COVER_FONTS']
+_f={}
+def font(k):
+    if k not in _f: _f[k]=hb.Font(hb.Face(hb.Blob.from_file_path(f'{FONTS}/{k}.ttf')))
+    return _f[k]
+def outline(s,k):
+    """The word as closed polygons, shaped properly, y down, starting at 0,0. Returns polygons, width, height."""
+    f=font(k);buf=hb.Buffer();buf.add_str(s);buf.guess_segment_properties();hb.shape(f,buf);x=0;out=[]
+    for i,q in zip(buf.glyph_infos,buf.glyph_positions):
+        pen=RecordingPen();f.draw_glyph_with_pen(i.codepoint,pen);cur=[];ox,oy=x+q.x_offset,q.y_offset
+        for op,a in pen.value:
+            a=[(u+ox,-(v+oy)) for u,v in a] if a else []
+            if op=='moveTo': cur=[a[0]]
+            elif op in('lineTo','qCurveTo','curveTo'):
+                pts=[cur[-1]]+a;n=8
+                for t in range(1,n+1):
+                    t/=n;w=pts
+                    while len(w)>1: w=[(m[0]+(o[0]-m[0])*t,m[1]+(o[1]-m[1])*t) for m,o in zip(w,w[1:])]
+                    cur.append(w[0])
+            elif op in('closePath','endPath') and cur: out.append(cur+[cur[0]]);cur=[]
+        x+=q.x_advance
+    xs=[u for c in out for u,_ in c];ys=[v for c in out for _,v in c];x0,y0=min(xs),min(ys)
+    return [[(u-x0,v-y0) for u,v in c] for c in out],max(xs)-x0,max(ys)-y0
+def path(polys,fn,fill,m=''):
+    return '<path d="'+''.join('M'+'L'.join('%.1f %.1f'%fn(u,v) for u,v in c)+'z' for c in polys)+f'" fill="{fill}" {m}/>'
+def fit(word,cx,cy,w,h,fill,m=''):
+    """A word centred in a box, as big as it will go."""
+    P,pw,ph=outline(*word);k=min(w/pw,h/ph)
+    return path(P,lambda u,v:(cx+(u-pw/2)*k,cy+(v-ph/2)*k),fill,m)
+SPY=dict(en=('SPY','latin'),fr=('ESPION','latin'),es=('ESPÍA','latin'),sw=('JASUSI','latin'),ru=('ШПИОН','latin'),el=('ΚΑΤΑΣΚΟΠΟΣ','greek'),ar=('جاسوس','arabic'),hi=('जासूस','deva'),he=('מרגל','hebrew'),
+    th=('สายลับ','thai'),ka=('ჯაშუში','geor'),hy=('ԼՐՏԵՍ','armn'),am=('ሰላይ','ethi'),ta=('உளவாளி','taml'),bn=('গুপ্তচর','beng'),ja=('スパイ','jp'),ko=('스파이','kr'),zh=('間諜','tc'))
+def fair(name='2-the-fair',mode=''):
+    random.seed(4)
+    R,gy={'letters':(158,226)}.get(mode,(128,232)); gx=600
     d='''<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b22"/><stop offset=".38" stop-color="#12295f"/><stop offset=".62" stop-color="#8c1c34"/><stop offset=".8" stop-color="#f0623a"/><stop offset="1" stop-color="#ffc85a"/></linearGradient>
     <radialGradient id="orb" cx=".33" cy=".28" r=".85"><stop offset="0" stop-color="#fff6d6"/><stop offset=".35" stop-color="#f3c65a"/><stop offset=".75" stop-color="#a0560f"/><stop offset="1" stop-color="#3a1705"/></radialGradient>
+    <radialGradient id="orbshade" cx=".33" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#1a0802" stop-opacity=".12"/><stop offset="1" stop-color="#1a0802" stop-opacity=".85"/></radialGradient>
     <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff2c0" stop-opacity=".7"/><stop offset="1" stop-color="#fff2c0" stop-opacity="0"/></linearGradient>
     <linearGradient id="spire" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe9ad"/><stop offset=".499" stop-color="#eab244"/><stop offset=".5" stop-color="#96540f"/><stop offset="1" stop-color="#5c2c08"/></linearGradient>
-    <clipPath id="oc"><circle cx="600" cy="232" r="128"/></clipPath>'''
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a0509"/><stop offset=".22" stop-color="#a8141f"/><stop offset=".5" stop-color="#e02c33"/><stop offset=".78" stop-color="#a8141f"/><stop offset="1" stop-color="#3a0509"/></linearGradient>
+    <linearGradient id="bandin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a070c"/><stop offset=".5" stop-color="#22040a"/><stop offset="1" stop-color="#4a070c"/></linearGradient>
+    <clipPath id="oc"><circle cx="%d" cy="%d" r="%d"/></clipPath>'''%(gx,gy,R)
     b=rect(0,0,W,H,'url(#sky)')
     for _ in range(90): b+=f'<circle cx="{random.uniform(20,1180):.0f}" cy="{random.uniform(20,230):.0f}" r="{random.choice([.8,1.1,1.7])}" fill="#fff" opacity="{random.uniform(.3,.9):.2f}"/>'
     for x,a in ((330,-24),(470,-9),(730,9),(870,24),(210,-38),(990,38)): b+=f'<path d="M{x-7} 470L{x-55} -120H{x+55}L{x+7} 470z" fill="url(#beam)" opacity=".5" transform="rotate({a} {x} 470)"/>'
-    b+='<circle cx="600" cy="232" r="190" fill="#ffd36b" opacity=".5" filter="url(#b30)"/>'
-    b+='<path d="M600 6L640 470H560z" fill="url(#spire)"/>'
-    b+='<circle cx="600" cy="232" r="128" fill="url(#orb)"/>'
-    lines=''.join(f'<ellipse cx="600" cy="232" rx="{r}" ry="128"/>' for r in (28,62,95,118))+''.join(f'<path d="M472 {232+y}Q600 {232+y+abs(y)*.0+22} 728 {232+y}"/>' for y in (-92,-54,-14,28,68))
-    b+=f'<g clip-path="url(#oc)" fill="none" stroke="#5a2c06" stroke-width="1.8" opacity=".75">{lines}<path d="M600 104V360"/></g><circle cx="600" cy="232" r="128" fill="none" stroke="#fff0bb" stroke-width="3"/>'
-    b+='<ellipse cx="600" cy="236" rx="178" ry="30" fill="none" stroke="#fff0bb" stroke-width="4" transform="rotate(-14 600 236)"/><path d="M473 218A128 128 0 01727 218" fill="none"/>'
+    b+=f'<circle cx="600" cy="{gy}" r="{R+62}" fill="#ffd36b" opacity=".5" filter="url(#b30)"/>'
     def tower(x,w,h,col,lit,k=3):
         out='';y=490
         for i in range(k):
@@ -99,15 +133,109 @@ def fair():
                     if random.random()<.55: out+=rect(round(x-ww/2+5+wx*13,1),round(y-hh+7+wy*17,1),4,9,lit,'opacity=".85"')
             y-=hh
         return out+f'<path d="M{x} {y-h*.22}L{x+4} {y}H{x-4}z" fill="{col}"/>'
-    for x,w,h in ((75,90,190),(178,76,250),(268,84,210),(362,66,285),(445,76,190)): b+=tower(x,w,h,'#43112b','#ffcf6b')+tower(W-x,w,h,'#43112b','#ffcf6b')
+    def ship(x,y,s,f=1,word=None,c=None):
+        c1,c2,fin,ink=c or ('#e8c178','#8a4a1c','#a5202c','')
+        o=g(f'<path d="M-70 0C-50 -26 40 -26 70 0 40 26 -50 26 -70 0z" fill="{c1}"/><path d="M-70 0C-50 26 40 26 70 0z" fill="{c2}"/><path d="M-60 -4L-84 -20V20L-60 4z" fill="{fin}"/><path d="M-14 22H22L16 32H-8z" fill="#3a1705"/>'+('' if word else '<path d="M-66 0H68" stroke="#5a2c06" stroke-width="1.5"/>'),f'transform="translate({x} {y}) scale({s*f} {s})"')
+        return o+(fit(word,x-2*f*s,y,92*s,21*s,ink) if word else '')
+    # ring geometry: a circle seen at an angle, leaning 14 degrees. a=0 is nearest to us.
+    lean=math.radians(-14)
+    def orbit(a,rx,ry,v=0):
+        x,y=rx*math.sin(a),ry*math.cos(a)+v
+        return gx+x*math.cos(lean)-y*math.sin(lean),gy+4+x*math.sin(lean)+y*math.cos(lean)
+    def arc(a0,a1,rx,ry,v=0,n=60): return [orbit(math.radians(a0+(a1-a0)*i/n),rx,ry,v) for i in range(n+1)]
+    pl=lambda pts:'M'+'L'.join('%.1f %.1f'%q for q in pts)
+    rx=R+50;ry=R*.235; back=front=''
+    if mode in('','signs','ships','letters'):
+        back=f'<path d="{pl(arc(90,270,rx,ry))}" fill="none" stroke="#c79a4a" stroke-width="3"/>'
+        front=f'<path d="{pl(arc(-90,90,rx,ry))}" fill="none" stroke="#5a2c06" stroke-width="7" opacity=".45" transform="translate(0 5)" clip-path="url(#oc)"/><path d="{pl(arc(-90,90,rx,ry))}" fill="none" stroke="#fff0bb" stroke-width="4.500" stroke-linecap="round"/>'
+    if mode=='ring':
+        rx,ry,h=246,66,60
+        strip=lambda a0,a1,e=0:pl(arc(a0,a1,rx,ry,-h/2-e)+arc(a1,a0,rx,ry,h/2+e))+'z'
+        back=f'<path d="{strip(90,270,3)}" fill="#f6c544"/><path d="{strip(90,270)}" fill="url(#bandin)"/>'
+        front=f'<path d="{strip(-90,90)}" fill="#1a0802" opacity=".5" filter="url(#b4)" transform="translate(0 12)" clip-path="url(#oc)"/><path d="{strip(-90,90,4)}" fill="url(#goldh)"/><path d="{strip(-90,90)}" fill="url(#band)"/>'
+        # words sit on the band and turn with it
+        seq=['ru','ar','ja','en','hi','ko','ka'];th=34;items=[];gap=30
+        for k in seq:
+            P,pw,ph=outline(*SPY[k]);q=min(th/ph*(1.18 if k in('ar','hi','he') else 1),1);items.append((P,pw*q,ph*q,q))
+        tot=sum(i[1] for i in items)+gap*(len(items)-1);u=-tot/2;per=math.radians(150)/tot
+        for n,(P,pw,ph,q) in enumerate(items):
+            front+=path(P,lambda a,v,u=u,ph=ph,q=q:orbit((u+a*q)*per,rx,ry,v*q-ph/2),'#fff3cf')
+            u+=pw
+            if n<len(items)-1:
+                m=u+gap/2;front+='<path d="'+pl([orbit(m*per,rx,ry,-8),orbit((m+6)*per,rx,ry),orbit(m*per,rx,ry,8),orbit((m-6)*per,rx,ry)])+'z" fill="#f6c544"/>'
+            u+=gap
+    if mode=='cards':
+        rx,ry=268,96;its=[]
+        for deg,k,c in ((0,'en',('#fffdf6','#1c1206')),(37,'hi',('#d3222a','#fff')),(-37,'ar',('#1d57b5','#fff')),(80,'ja',('#1d57b5','#fff')),(-80,'ru',('#d3222a','#fff')),(126,'ka',('#fffdf6','#1c1206')),(-126,'ko',('#e6d5ab','#3a2c12')),(160,'th',('#d3222a','#fff')),(-160,'he',('#1d57b5','#fff'))):
+            a=math.radians(deg);x,y=orbit(a,rx,ry);its.append(((math.cos(a)+1)/2,x,y,SPY[k],c))
+        back=f'<path d="{pl(arc(90,270,rx,ry))}" fill="none" stroke="#f6c544" stroke-width="2" opacity=".8"/>';front=f'<path d="{pl(arc(-90,90,rx,ry))}" fill="none" stroke="#ffe08a" stroke-width="2.5"/>'
+        for z,x,y,w,(c1,ink) in sorted(its):
+            k=.62+.52*z
+            o=f'<rect x="-58" y="-34" width="116" height="74" rx="9" fill="#120602" opacity=".6" filter="url(#b4)"/><rect x="-58" y="-37" width="116" height="74" rx="9" fill="{c1}"/><rect x="-58" y="-37" width="116" height="74" rx="9" fill="none" stroke="#f6c544" stroke-width="3"/>'+fit(w,0,0,88,32,ink)
+            if z<.5: o+=f'<rect x="-58" y="-37" width="116" height="74" rx="9" fill="#2a1030" opacity="{.5-.5*z:.2f}"/>'
+            o=g(o,f'transform="translate({x:.1f} {y:.1f}) rotate(-6) scale({k:.2f})"')
+            if z<.5: back+=o
+            else: front+=o
+    globe=f'<path d="M600 6L640 470H560z" fill="url(#spire)"/>'
+    if mode=='letters':
+        tiles=''
+        glyphs=[('Ж','latin'),('ش','arabic'),('अ','deva'),('Ω','greek'),('文','tc'),('ღ','geor'),('Q','latin'),('한','kr'),('அ','taml'),('א','hebrew'),('あ','jp'),('ሐ','ethi'),('Ñ','latin'),('অ','beng'),('Ֆ','armn'),('ษ','thai'),('Я','latin'),('ض','arabic'),('क','deva'),('Ψ','greek'),('諜','tc'),('ש','hebrew'),('イ','jp'),('É','latin'),('ር','ethi'),('G','latin'),('ス','jp'),('ع','arabic')]
+        palette=['#f3c65a','#d3222a','#f7e3b0','#1d57b5','#f3c65a','#f7e3b0','#1d57b5','#f3c65a','#d3222a'];tl=math.radians(14)
+        def sph(lon,lat):
+            x=math.cos(lat)*math.sin(lon);y=-math.sin(lat);z=math.cos(lat)*math.cos(lon)
+            y,z=y*math.cos(tl)+z*math.sin(tl),z*math.cos(tl)-y*math.sin(tl)
+            return gx+R*x,gy+R*y,z
+        n=0;D=math.radians
+        for row,lat in enumerate((78,52,26,0,-26,-52)):
+            step={78:60,52:36,26:28,0:26,-26:28,-52:36}[lat]
+            for i in range(-4,5):
+                lon=(i+(row%2)*.5)*step
+                if abs(lon)>100 or sph(D(lon),D(lat))[2]<.1: continue
+                cell=[(lon-step/2+t*step/8,lat+13) for t in range(9)]+[(lon+step/2,lat+13-t*26/8) for t in range(9)]+[(lon+step/2-t*step/8,lat-13) for t in range(9)]+[(lon-step/2,lat-13+t*26/8) for t in range(9)]
+                pts=[sph(D(max(-90,min(90,q))),D(min(89.9,w))) for q,w in cell]
+                c1=palette[(row*4+i*2)%len(palette)];ink='#fff6dc' if c1 in('#d3222a','#1d57b5') else '#3a1a06'
+                tiles+='<path d="'+pl([q[:2] for q in pts])+f'z" fill="{c1}" stroke="#4a2205" stroke-width="2.200"/>'
+                ch=glyphs[n%len(glyphs)];n+=1
+                if lat==78: continue
+                P,pw,ph=outline(*ch);wd=step*math.cos(D(lat));q=min(.62*wd/pw,16/ph)
+                tiles+=path(P,lambda u,v,lon=lon,lat=lat,pw=pw,ph=ph,q=q:sph(D(lon+(u-pw/2)*q/math.cos(D(lat))),D(lat-(v-ph/2)*q))[:2],ink)
+        globe+=f'<circle cx="{gx}" cy="{gy}" r="{R}" fill="url(#orb)"/><g clip-path="url(#oc)">{tiles}</g><circle cx="{gx}" cy="{gy}" r="{R}" fill="url(#orbshade)"/><circle cx="{gx}" cy="{gy}" r="{R}" fill="none" stroke="#fff0bb" stroke-width="3"/>'
+    else:
+        lines=''.join(f'<ellipse cx="600" cy="232" rx="{r}" ry="128"/>' for r in (28,62,95,118))+''.join(f'<path d="M472 {232+y}Q600 {254+y} 728 {232+y}"/>' for y in (-92,-54,-14,28,68))
+        globe+=f'<circle cx="600" cy="232" r="128" fill="url(#orb)"/><g clip-path="url(#oc)" fill="none" stroke="#5a2c06" stroke-width="1.8" opacity=".75">{lines}<path d="M600 104V360"/></g><circle cx="600" cy="232" r="128" fill="none" stroke="#fff0bb" stroke-width="3"/>'
+    near=[(75,90,190),(178,76,250),(268,84,210),(362,66,285),(445,76,190)]
+    for x,w,h in near: b+=tower(x,w,h,'#43112b','#ffcf6b')+tower(W-x,w,h,'#43112b','#ffcf6b')
     for x,w,h in ((20,100,150),(125,96,170),(232,80,140),(330,92,165),(425,80,125)): b+=tower(x,w,h,'#1a0817','#ffe3a0',3)+tower(W-x,w,h,'#1a0817','#ffe3a0',3)
-    def ship(x,y,s,f=1): return g('<path d="M-70 0C-50 -26 40 -26 70 0 40 26 -50 26 -70 0z" fill="#e8c178"/><path d="M-70 0C-50 26 40 26 70 0z" fill="#8a4a1c"/><path d="M-60 -4L-84 -20V20L-60 4z" fill="#a5202c"/><path d="M-14 22H22L16 32H-8z" fill="#3a1705"/><path d="M-66 0H68" stroke="#5a2c06" stroke-width="1.5"/>',f'transform="translate({x} {y}) scale({s*f} {s})"')
-    b+=ship(300,118,.95)+ship(925,84,.66,-1)
+    if mode!='signs': b+=back+globe+front
+    if mode=='signs':
+        def sign(x,y,w,h,k,col,vert=False,post=0):
+            hot={'r':('#ff5a52','#3a060c'),'b':('#6fb2ff','#06173c'),'g':('#ffd564','#2e1a04')}[col]
+            o=rect(x-w/2+8,y+h/2,5,post,'#1a0817')+rect(x+w/2-13,y+h/2,5,post,'#1a0817') if post else ''
+            o+=rect(x-w/2-4,y-h/2-4,w+8,h+8,hot[0],'opacity=".6" filter="url(#b12)" rx="8"')+rect(x-w/2,y-h/2,w,h,hot[1],f'rx="6" stroke="{hot[0]}" stroke-width="3"')
+            word=SPY[k]
+            def lit(fill,m=''):
+                if not vert: return fit(word,x,y,w-20,h-18,fill,m)
+                n=len(word[0]);st=(h-14)/n
+                return ''.join(fit((c,word[1]),x,y-h/2+7+st*(i+.5),w-16,st-7,fill,m) for i,c in enumerate(word[0]))
+            return o+lit(hot[0],'filter="url(#b4)"')+lit('#fff7e0')
+        # each sign hangs on a building of its own; the front row sits on rooftops
+        for x,w,h in ((105,120,330),(232,112,372),(362,104,400),(1095,120,330),(968,112,372),(838,104,400)): b+=tower(x,w,h,'#2c0c22','#ffcf6b')
+        b+=back+globe+front
+        b+=sign(100,232,138,56,'ru','r')+sign(232,172,142,60,'hi','g')+sign(362,232,56,176,'ja','b',True)
+        b+=sign(1100,232,138,60,'ar','b')+sign(968,172,142,56,'fr','g')+sign(838,232,60,150,'zh','r',True)
+        b+=sign(446,352,96,46,'ko','r',post=40)+sign(754,352,96,46,'th','b',post=40)
+    if mode=='ships':
+        r=('#e2343a','#8e0f18','#f0bd45','#fff6dc');u=('#2f6fd6','#123a80','#f0bd45','#fff6dc');t=('#f2dca4','#b98a45','#a5202c','#2a1605')
+        for a in ((262,92,1.62,1,'ar',r),(942,88,1.62,-1,'hi',u),(108,176,1.0,1,'ko',t),(1092,178,1.0,-1,'ka',t),(352,196,1.12,1,'ru',u),(858,196,1.12,-1,'ja',r),(190,254,.78,1,'el',r),(1010,250,.78,-1,'am',u)):
+            b+=ship(a[0],a[1],a[2],a[3],SPY[a[4]],a[5])
+    elif mode in('','ring','letters'): b+=ship(280,118,.95)+ship(925,84,.66,-1)
     b+=rect(0,400,W,230,'url(#fade)')
     b+=fig(A.red_fedora,A.RED,190,238,3.9,glow=('gold',.8))+fig(A.blue_bob,A.BLUE,1010,238,3.9,flip=True,glow=('gold',.8))
     b+='<ellipse cx="600" cy="520" rx="380" ry="80" fill="#050302" opacity=".75" filter="url(#b30)"/>'+rect(0,460,W,170,'url(#fade)','opacity=".75"')
     b+=title(600,484,86,'Codenames',sp=1)+title(600,536,42,'WORLD EXPO','Limelight',sp=14,depth=3)+deco_rule(600,556,430)
-    save('2-the-fair',b+rect(0,0,W,H,'url(#vig)','opacity=".6"')+GRAIN+frame(),d)
+    save(name,b+rect(0,0,W,H,'url(#vig)','opacity=".6"')+GRAIN+frame(),d)
+def fairs():
+    for n,m in (('2-the-fair',''),('2a-the-ring','ring'),('2b-the-globe','letters'),('2c-the-signs','signs'),('2d-the-airships','ships'),('2e-the-cards','cards')): fair(n,m)
 
 # 3 ---------- two faces
 def faces():
@@ -169,4 +297,4 @@ def hand():
         b+=g('<rect x="-90" y="-122" width="180" height="256" rx="14" fill="#2a1202" opacity=".6" filter="url(#b12)"/>'+face+'<rect x="-86" y="-125" width="172" height="250" rx="12" fill="none" stroke="url(#gold)" stroke-width="5"/><rect x="-78" y="-117" width="156" height="234" rx="7" fill="none" stroke="#f6c544" stroke-width="1.2" opacity=".8"/>',f'transform="{t}"')
     b+=title(600,150,108,'Codenames',sp=2,fill='#1c1206',depth=0).replace('opacity=".75" filter','opacity=".15" filter')+title(600,206,40,'WORLD EXPO','Limelight',sp=19,depth=0,fill='#8f0f18').replace('opacity=".75" filter','opacity=".1" filter')
     save('5-the-hand',b+rect(0,0,W,H,'url(#vig)','opacity=".45"')+GRAIN+frame(16),d)
-for f in (lineup,fair,faces,shadow,hand): f()
+for f in (lineup,fairs,faces,shadow,hand): f()
