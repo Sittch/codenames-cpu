@@ -199,7 +199,7 @@ progress::-moz-progress-bar { background: var(--yellow) }
 .card:hover:not([aria-disabled=true]) { box-shadow: 0 0 0 3px var(--black) }
 .card:focus-visible { outline-offset: 3px; z-index: 2 }
 .card .mark { position: absolute; width: clamp(9px, 1.7cqw, 15px); aspect-ratio: 1; top: clamp(5px, 1cqw, 9px); inset-inline-start: clamp(5px, 1cqw, 9px); display: none }
-.card .art { position: absolute; inset: auto 0 0; width: 100%; height: min(70%, calc(100% - 25px)); display: none }
+.card .art { position: absolute; inset: auto 0 0; margin-inline: auto; width: auto; max-width: 100%; height: min(76%, calc(100% - 27px)); object-fit: contain; object-position: bottom; pointer-events: none; display: none }
 .card.key .mark { display: block }
 .card.key:not(.open) .w { margin-top: 8px }
 .card.key.red { background: #f8bfba; color: #7d0c13 }
@@ -208,12 +208,13 @@ progress::-moz-progress-bar { background: var(--yellow) }
 .card.key.assassin { background: #2b2517; color: #fff }
 .card.open { box-shadow: none; align-items: start }
 .card.open .art { display: block }
+.foreign .card .art { height: min(74%, calc(100% - 31px)) }
 .card.open .w { font-size: min(19px, calc((20cqw - 12px) / (var(--n) * .5))); padding-top: 7px; color: #fff }
-.card.open.red { background: var(--red) }
-.card.open.blue { background: var(--blue) }
-.card.open.neutral { background: var(--neutral) }
+.card.open.red { background: radial-gradient(circle at 50% 75%, #f0585c, var(--red) 62%) }
+.card.open.blue { background: radial-gradient(circle at 50% 75%, #5b93ea, var(--blue) 62%) }
+.card.open.neutral { background: radial-gradient(circle at 50% 75%, #f3e8c9, var(--neutral) 62%) }
 .card.open.neutral .w { color: #4a3b1c }
-.card.open.assassin { background: #0a0a0a }
+.card.open.assassin { background: radial-gradient(circle at 50% 75%, #6b531a, #0a0a0a 68%) }
 .card.last { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--ink) }
 .card .tip { position: absolute; inset: auto 0 0; font: 600 clamp(12px, 2cqw, 14px)/1.2 Barlow, sans-serif; padding: 3px; display: none }
 
@@ -417,3 +418,4 @@ h3 { font-size: 24px; margin-top: 6px }
 #clue-form #reading label { margin: 0 }
 #clue-form #reading select { width: auto; max-width: 100%; min-height: 40px; padding-block: 6px; flex: 0 1 auto }
 #clue-form :is(.error, .who) { order: 2 }
+.mixed .card.open .w { margin-top: 0 }

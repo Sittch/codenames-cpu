@@ -130,6 +130,7 @@ To add a persona, add an entry to `personas.js` and an icon with the same id to 
 - `tools/build_model.py`: rebuilds `public/data` (Python 3 with numpy)
 - `tools/build_languages.py`: rebuilds `public/data/lang`
 - `tools/build_finder.js`, `tools/build_links.py`: rebuild `public/data/find` and `links.bin`
+- `tools/art/agents.py`: models and renders the agents in `public/art` with Blender (`pip install bpy pillow`, then about 2 minutes)
 - `tools/board-words.txt`: the board words; rebuild after editing
 
 To rebuild the data, download these into one folder, then run `python3 tools/build_model.py FOLDER`:

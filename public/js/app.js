@@ -526,12 +526,23 @@ function markHint() {
   }
 }
 
+/** Agents, by colour. tools/art/agents.py draws them. */
+const AGENTS = { red: ['red-fedora', 'red-beret'], blue: ['blue-bob', 'blue-bowler'], neutral: ['by-beanie', 'by-bun', 'by-elder'], assassin: ['assassin'] };
+const agentFile = (name) => `art/${name}.webp`;
+/** The same card shows the same agent on every device, and the agents of a colour take turns. */
+function agentOf(i) {
+  const { color } = game.cards[i], cast = AGENTS[color];
+  return agentFile(cast[game.cards.slice(0, i).filter((c) => c.color === color).length % cast.length]);
+}
+let agentsReady = null;
+
 function buildBoard() {
+  agentsReady ??= Object.values(AGENTS).flat().map((name) => Object.assign(new Image(), { src: agentFile(name) })); // so they appear at once
   $('board').replaceChildren(...game.cards.map((c, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.style.setProperty('--n', Math.max(4, widthOf(c.word)));
-    b.innerHTML = '<svg class="mark" aria-hidden="true"><use/></svg><span class="w"></span><svg class="art" viewBox="0 0 100 60" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use/></svg><span class="tip"></span>'
+    b.innerHTML = '<svg class="mark" aria-hidden="true"><use/></svg><span class="w"></span><img class="art" alt="" width="416" height="355" draggable="false"><span class="tip"></span>'
       + (model.langs.length > 1 ? '<span class="tag" aria-hidden="true"><span class="roomy"></span><span class="compact"></span></span>' : '');
     const w = b.querySelector('.w');
     w.textContent = c.word;
@@ -599,7 +610,8 @@ function renderBoard() {
       ui.last === i ? 'last' : '', ui.picked === i ? 'picked' : '', votes.has(i) ? 'vote' : ''].filter(Boolean).join(' ');
     b.setAttribute('aria-disabled', String(c.revealed || !canTap));
     b.querySelector('.mark use').setAttribute('href', key ? `#mark-${c.color}` : '');
-    b.querySelector('.art use').setAttribute('href', c.revealed ? `#art-${c.color}` : '');
+    const art = b.querySelector('.art');
+    if (c.revealed && !art.src) art.src = agentOf(i);
     b.querySelector('.tip').textContent = ui.picked === i ? tr('Tap again') : votes.has(i) ? `${votes.get(i)}%` : '';
     b.setAttribute('aria-label', [c.word, ...origin(c.word).map(longName), glossOf(c.word), c.revealed || key ? KIND[c.color] : '',
       ui.picked === i ? tr('Tap again') : '', votes.has(i) ? `${tr('CPU')} ${votes.get(i)}%` : ''].filter(Boolean).join(', '));
