@@ -18,6 +18,7 @@ const PRESETS = [
   { id: 'spy', name: 'I give clues', text: 'You see the key. A CPU guesses.', seats: seats('human', 'cpu', 'cpu', 'cpu') },
   { id: 'partner', name: 'I guess with a partner', text: 'A CPU teammate marks the cards it would pick. You decide.', seats: seats('cpu', 'mixed', 'cpu', 'cpu') },
   { id: 'group', name: 'A group, one device', text: 'People on both teams, with a CPU guesser on each.', seats: seats('human', 'mixed', 'human', 'mixed') },
+  { id: 'online', name: 'Play online', text: 'Send a friend a link and play from separate devices.', seats: null },
   { id: 'custom', name: 'Choose every seat', text: 'Mix people and CPUs, or watch two CPU teams play.', seats: null },
 ];
 
@@ -455,6 +456,7 @@ function openSetup() {
   $('pace').value = String(config.pace);
   $('words').value = config.words;
   $('custom').open = config.preset === 'custom';
+  showSetupStep();
   $('setup-error').textContent = '';
   $('cancel').hidden = !game;
   $('setup').showModal();
@@ -464,6 +466,13 @@ function openSetup() {
 function fillSeats(s) {
   for (const [t, r] of SEATS) $(`${t}-${r}`).value = s[t][r];
   showMinds();
+}
+
+/** Online play has its own dialog, so choosing it here only leads there. */
+function showSetupStep() {
+  const online = $('preset-online')?.checked ?? false;
+  $('custom').hidden = online;
+  $('deal').textContent = online ? 'Continue' : 'Deal the cards';
 }
 
 /** Only seats with a CPU in them offer a persona. */
@@ -484,7 +493,9 @@ $('cast').innerHTML = PERSONA_LIST.map(([id, p]) => `<li>${badge(id)}<span><b>${
 
 $('presets').onchange = (e) => {
   const p = (room ? FORMATS : PRESETS).find((x) => x.id === e.target.value);
-  if (p.seats) fillSeats(p.seats); else $('custom').open = true;
+  if (p.seats) fillSeats(p.seats); else if (p.id === 'custom') $('custom').open = true;
+  $('setup-error').textContent = '';
+  showSetupStep();
 };
 document.querySelector('.seats').onchange = (e) => {
   if (!e.target.id.endsWith('-mind')) $('preset-custom').checked = true; // a persona fits any setup
@@ -493,6 +504,11 @@ document.querySelector('.seats').onchange = (e) => {
 
 $('setup-form').onsubmit = (e) => {
   e.preventDefault();
+  if ($('preset-online')?.checked) {
+    openOnline(); // first, so a solo game stays paused
+    $('setup').close();
+    return;
+  }
   const words = parseWords($('words').value);
   const unknown = words.filter((w) => !model.index.has(w));
   let error = '';

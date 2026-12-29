@@ -31,6 +31,7 @@ const ICONS = {
   spies: '<path d="M3 4h10v7H8l-3 3v-3H3zM21 10v7h-2v3l-3-3h-5v-3"/>',
   watch: '<path d="M2 12c3-5 6.300-7 10-7s7 2 10 7c-3 5-6.300 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/>',
   full: '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3h4M10 21h4M3 10v4M21 10v4"/>',
+  online: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.500 4 5.500 4 9s-1 6.500-4 9c-3-2.500-4-5.500-4-9s1-6.500 4-9z"/>',
   custom: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
 };
 
