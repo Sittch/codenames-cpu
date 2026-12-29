@@ -58,6 +58,12 @@ button.main:hover:not(:disabled) { background: var(--yellow); color: var(--black
 #action .word input { width: 100% }
 #action .error { flex: 1 1 100%; color: #ffd75e; font-weight: 600 }
 #action .error:empty { display: none }
+#action .who { flex: 1 1 100% }
+#hints { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 8px }
+#action .hint { display: grid; align-content: start; gap: 3px; text-align: left; background: #3a3220; color: #fff; border-color: #6d5f39; padding: 9px 12px; font-weight: 500; font-size: 15px }
+.hint b { font: 700 23px/1.05 var(--cond); text-transform: uppercase }
+.hint .odds { font-size: 14px; opacity: .85 }
+#action .hint[aria-pressed=true] { background: var(--yellow); border-color: var(--yellow); color: var(--black) }
 #action :focus-visible { outline-color: var(--yellow) }
 progress { accent-color: var(--yellow); width: 180px }
 
@@ -124,6 +130,8 @@ fieldset { border: 0; border-radius: 8px; padding: 12px; margin: 0; color: #fff;
 fieldset.red { background: var(--red) }
 fieldset.blue { background: var(--blue) }
 legend { float: left; font-size: 22px; padding: 0 }
+[hidden] { display: none !important }
+#cast { margin: 0 0 14px; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 15px; line-height: 1.35 }
 fieldset label, .opts label { font-size: 14px }
 fieldset select, .opts select { width: 100% }
 #setup-error { color: light-dark(#b0141c, #ffb3ad); font-weight: 600 }
@@ -135,6 +143,9 @@ fieldset select, .opts select { width: 100% }
   aside { max-height: calc(100vh - 90px); overflow: auto; position: sticky; top: 12px }
 }
 @media (max-width: 600px) {
+  #hints { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 4px 8px; margin-inline: -4px }
+  #hints > * { flex: 0 0 200px; scroll-snap-align: start }
+  #hints > #more-hints { flex-basis: auto }
   .card { aspect-ratio: 1.08 }
   .card .art { height: 62% }
   #score > div { padding: 6px 10px; gap: 8px }

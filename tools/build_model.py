@@ -9,15 +9,14 @@ DOWNLOAD_DIR must hold (see README for URLs):
   wn.zip     WordNet 3.0, nltk_data packaging
   bad.txt    LDNOOBW English list
 
-Each word's vector is [a*numberbatch ; b*glove] (both halves unit length, so a dot
-product is a weighted sum of the two similarities), reduced with SVD, stored as int8.
+Each word's vector is [numberbatch ; glove]. Each half is reduced with SVD and scaled to
+unit length on its own, so the page can weigh the two sources differently per persona.
 """
 import gzip, json, os, re, sys, zipfile
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
-GLOVE_ROWS, VOCAB, CLUES, DIMS = 90_000, 36_000, 9_000, 160
-NB_WEIGHT = 0.6
+GLOVE_ROWS, VOCAB, CLUES, HALF = 90_000, 36_000, 9_000, 100
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 WORD = re.compile(r"^[a-z]{2,}$")
 # Function words and vague words are useless as clues however they score.
@@ -102,15 +101,20 @@ def clean(m):
     return unit(m - (m @ top) @ top.T)
 
 
+def reduce(m):
+    _, v = np.linalg.eigh(m.T @ m)
+    return unit(m @ v[:, ::-1][:, :HALF])
+
+
 def save(folder, vocab, clue_ids, board, m):
     os.makedirs(folder, exist_ok=True)
-    q = np.clip(np.round(unit(m) * 400), -127, 127).astype(np.int8)
+    q = np.clip(np.round(m * 320), -127, 127).astype(np.int8)
     q.tofile(f"{folder}/vectors.bin")
     with open(f"{folder}/vocab.json", "w") as f:
         json.dump({"dims": q.shape[1], "words": " ".join(vocab), "clues": clue_ids,
                    "board": board}, f, separators=(",", ":"))
     kept = np.sum(unit(q.astype(np.float32)) * unit(m), axis=1).mean()
-    print(folder, q.shape, f"quantisation cosine {kept:.4f}")
+    print(q.shape, f"quantisation cosine {kept:.4f}")
 
 
 def main(d):
@@ -139,12 +143,7 @@ def main(d):
 
     n = clean(nm[[ni[w] for w in vocab]])
     g = clean(gm[[gi[w] for w in vocab]])
-    x = np.hstack([n * NB_WEIGHT ** 0.5, g * (1 - NB_WEIGHT) ** 0.5])
-    _, v = np.linalg.eigh(x.T @ x)
-    save(f"{ROOT}/public/data", vocab, clue_ids, board, x @ v[:, ::-1][:, :DIMS])
-    # Single-source models: stand-ins for a guesser who does not think like the CPU.
-    for name, m in (("glove", g), ("nb", n)):
-        save(f"{d}/{name}", vocab, clue_ids, board, m)
+    save(f"{ROOT}/public/data", vocab, clue_ids, board, np.hstack([reduce(n), reduce(g)]))
 
 
 main(sys.argv[1])

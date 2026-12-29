@@ -1,0 +1,106 @@
+// CPU personalities. Each one associates words differently, so two CPUs can miss each
+// other's hints the way people do.
+import { MIX } from './model.js';
+
+/**
+ * mix:    1 thinks in dictionary meanings, 0 in what words turn up together in print
+ * topics: words that define its interests; it over-reads links that run through them
+ * lens:   how strongly those interests colour what it sees
+ * quirk:  size of its private associations, the ones nobody else shares
+ * vocab:  share of the clue list it uses, common words first
+ * style:  risk level as a spymaster (see STYLES in cpu.js)
+ */
+export const PERSONAS = {
+  professor: {
+    name: 'Professor', blurb: 'Thinks in definitions, science and history. Careful, with a big vocabulary.',
+    topics: ['science', 'history', 'physics', 'ancient', 'theory', 'literature'],
+    mix: 0.9, lens: 1, quirk: 0.068, vocab: 1, style: 'cautious',
+  },
+  traveler: {
+    name: 'Traveler', blurb: 'Thinks in places, journeys and the outdoors. Takes sensible risks.',
+    topics: ['travel', 'island', 'tourist', 'mountain', 'voyage', 'wildlife'],
+    mix: 0.5, lens: 1.1, quirk: 0.07, vocab: 0.7, style: 'balanced',
+  },
+  filmbuff: {
+    name: 'Film Buff', blurb: 'Thinks in movies, music and famous stories. Bold.',
+    topics: ['movie', 'actor', 'song', 'theater', 'drama', 'comedy'],
+    mix: 0.2, lens: 1.2, quirk: 0.07, vocab: 0.6, style: 'bold',
+  },
+  cook: {
+    name: 'Cook', blurb: 'Thinks in food, home and things you can hold. Careful, with plain words.',
+    topics: ['food', 'recipe', 'kitchen', 'household', 'clothing', 'garden'],
+    mix: 0.7, lens: 1.2, quirk: 0.068, vocab: 0.5, style: 'cautious',
+  },
+  coach: {
+    name: 'Coach', blurb: 'Thinks in sports, contests and the day’s news. Bold, with everyday words.',
+    topics: ['sport', 'team', 'championship', 'race', 'battle', 'business'],
+    mix: 0.1, lens: 1.1, quirk: 0.07, vocab: 0.4, style: 'bold',
+  },
+  dreamer: {
+    name: 'Dreamer', blurb: 'Thinks in myths, magic and moods. Hard to predict.',
+    topics: ['magic', 'myth', 'dream', 'monster', 'spirit', 'poetry'],
+    mix: 0.5, lens: 1.1, quirk: 0.078, vocab: 1, style: 'balanced',
+  },
+};
+
+/** Repeatable noise, roughly normal, for a pair of word ids. */
+function quirkOf(seed, a, b) {
+  let sum = 0;
+  let h = Math.imul(seed ^ Math.imul(a + 1, 0x9e3779b1), 0x85ebca6b) ^ Math.imul(b + 1, 0xc2b2ae35);
+  for (let i = 0; i < 3; i++) {
+    h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+    h = Math.imul(h ^ (h >>> 12), 0x297a2d39);
+    h ^= h >>> 15;
+    sum += (h >>> 0) / 4294967296 - 0.5;
+  }
+  return Math.max(-1.6, Math.min(1.6, sum * 2)); // no wild outliers
+}
+
+/**
+ * One CPU player's view of the word model. Offers what cpu.js needs of a Model.
+ * Seeds differ per seat and game, so even two Cooks do not share private associations.
+ */
+export class Mind {
+  constructor(model, id, seed = 0, { quirks = true } = {}) {
+    const p = PERSONAS[id];
+    if (!p) throw new Error(`No persona called ${id}`);
+    Object.assign(this, { model, persona: p, seed, quirk: quirks ? p.quirk : 0, words: model.words });
+    this.clueIds = model.clueIds.slice(0, Math.floor(model.clueIds.length * p.vocab));
+    this.interests = new Map();
+    this.columns = new Map();
+  }
+
+  resolve(word) { return this.model.resolve(word); }
+
+  /** How much a word belongs to this persona's interests, from 0 to about 1. */
+  interest(word) {
+    let v = this.interests.get(word);
+    if (v === undefined) {
+      const near = this.persona.topics.map((t) => this.model.sim(word, t, MIX)).sort((a, b) => b - a);
+      v = Math.max(0, (near[0] + near[1]) / 2 - 0.1);
+      this.interests.set(word, v);
+    }
+    return v;
+  }
+
+  sim(clue, word) {
+    const s = this.model.sim(clue, word, this.persona.mix);
+    const lens = this.persona.lens * this.interest(clue) * this.interest(word);
+    // Strong links are common knowledge; private ones only sway the uncertain middle.
+    const doubt = Math.min(1, Math.max(0, (0.5 - s) / 0.25));
+    const quirk = this.quirk && doubt ? this.quirk * doubt * quirkOf(this.seed, this.model.index.get(clue), this.model.index.get(word)) : 0;
+    return s + lens + quirk;
+  }
+
+  column(word) {
+    let col = this.columns.get(word);
+    if (!col) {
+      col = Float32Array.from(this.clueIds, (i) => this.sim(this.words[i], word));
+      this.columns.set(word, col);
+    }
+    return col;
+  }
+
+  /** As a spymaster, lean toward clues from its own world. */
+  taste(k) { return 0.35 * this.interest(this.words[this.clueIds[k]]); }
+}

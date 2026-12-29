@@ -1,6 +1,7 @@
-import { newGame, giveClue, guess, pass, canPass, currentTurn, remaining, publicView, other } from './game.js';
+import { newGame, shuffle, giveClue, guess, pass, canPass, currentTurn, remaining, publicView, other } from './game.js';
 import { loadModel, clueProblem } from './model.js';
-import { chooseClue, chooseGuess, STYLES } from './cpu.js';
+import { rankClues, chooseClue, chooseGuess, STYLES } from './cpu.js';
+import { Mind, PERSONAS } from './personas.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -19,8 +20,14 @@ const PRESETS = [
 
 let model = null;
 let game = null;
-let config = { preset: 'guess', seats: PRESETS[0].seats, style: 'balanced', pace: 1300, words: '' };
-const ui = { picked: null, keyShown: false, draft: '', number: '2', error: '', advice: null, last: null };
+// minds: a persona id per CPU seat, or 'any' to draw one each game. risk: 'persona' or a STYLES key.
+let config = {
+  preset: 'guess', seats: PRESETS[0].seats, risk: 'persona', pace: 1300, words: '', hints: false,
+  minds: { red: { spy: 'any', ops: 'any' }, blue: { spy: 'any', ops: 'any' } },
+};
+let minds = null; // this game's CPU players, by team and role
+const HINTS_SHOWN = 4;
+const ui = { picked: null, keyShown: false, draft: '', number: '2', error: '', advice: null, last: null, hints: null, hintPage: 0 };
 let timer = 0;
 
 // ---------- saved games ----------
@@ -30,9 +37,41 @@ function save() {
 function restore() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE));
-    if (s?.config?.seats?.red && s.config.style in STYLES) config = { ...config, ...s.config };
+    if (s?.config?.seats?.red) config = { ...config, ...s.config };
     if (s?.game?.cards?.length === 25 && s.game.cards.every((c) => model.index.has(c.word))) game = s.game;
   } catch { /* nothing usable saved */ }
+}
+
+// ---------- CPU players ----------
+/** Give every CPU seat a persona, all different unless the player chose otherwise. */
+function castPersonas() {
+  const all = ['red', 'blue'].flatMap((t) => ['spy', 'ops'].map((r) => [t, r]))
+    .filter(([t, r]) => config.seats[t][r] !== 'human');
+  const picked = all.map(([t, r]) => config.minds[t][r]).filter((id) => id in PERSONAS);
+  const spare = shuffle(Object.keys(PERSONAS).filter((id) => !picked.includes(id)));
+  const cast = { red: {}, blue: {} };
+  for (const [t, r] of all) cast[t][r] = config.minds[t][r] in PERSONAS ? config.minds[t][r] : spare.pop();
+  return cast;
+}
+
+function wakeMinds() {
+  // Also covers games saved before personas existed.
+  game.cpus ??= castPersonas();
+  game.seed ??= Math.floor(Math.random() * 2 ** 31);
+  minds = { red: {}, blue: {} };
+  ['red', 'blue'].forEach((t, i) => ['spy', 'ops'].forEach((r, j) => {
+    if (game.cpus[t][r]) minds[t][r] = new Mind(model, game.cpus[t][r], game.seed + i * 2 + j);
+  }));
+}
+
+const nameOf = (team, role) => minds[team][role].persona.name;
+const riskOf = (mind) => (config.risk in STYLES ? config.risk : mind.persona.style);
+
+/** Clue ideas for a human spymaster. Knows a CPU guesser's interests, not its private quirks. */
+function findHints() {
+  const id = game.cpus[game.turn].ops;
+  const advisor = id ? new Mind(model, id, 0, { quirks: false }) : model;
+  return rankClues(game, advisor, { count: HINTS_SHOWN * 4 });
 }
 
 // ---------- who acts, and who may see the key ----------
@@ -47,9 +86,9 @@ const needsHandoff = () => game.phase === 'clue' && seat(game.turn).spy === 'hum
 
 // ---------- moves ----------
 function advance(message) {
-  Object.assign(ui, { picked: null, error: '', advice: null });
+  Object.assign(ui, { picked: null, error: '', advice: null, hints: null, hintPage: 0 });
   if (game.phase !== 'clue') ui.keyShown = false;
-  if (game.phase === 'guess' && seat(game.turn).ops === 'mixed') ui.advice = chooseGuess(publicView(game), model);
+  if (game.phase === 'guess' && seat(game.turn).ops === 'mixed') ui.advice = chooseGuess(publicView(game), minds[game.turn].ops);
   save();
   render();
   if (message) $('live').textContent = message;
@@ -64,12 +103,13 @@ function schedule() {
 function cpuMove() {
   const team = game.turn;
   if (game.phase === 'clue') {
-    const c = chooseClue(game, model, config.style);
+    const mind = minds[team].spy;
+    const c = chooseClue(game, mind, riskOf(mind));
     giveClue(game, c.word, c.number, { by: 'cpu', intended: c.intended });
     ui.last = null;
     return advance(`${Team[team]} clue: ${c.word}, ${c.number}`);
   }
-  const { picks, pass: stop } = chooseGuess(publicView(game), model);
+  const { picks, pass: stop } = chooseGuess(publicView(game), minds[game.turn].ops);
   if (stop) return doPass();
   doGuess(picks[0].index, picks[0].confidence);
 }
@@ -114,7 +154,9 @@ function render() {
 
 const seatText = (t) => {
   const s = seat(t);
-  return `${s.spy === 'cpu' ? 'CPU' : 'Human'} spymaster, ${{ cpu: 'CPU guesser', human: 'human guessers', mixed: 'human and CPU guessers' }[s.ops]}`;
+  const spy = s.spy === 'cpu' ? `${nameOf(t, 'spy')} (CPU)` : 'Human';
+  const ops = { cpu: () => `${nameOf(t, 'ops')} (CPU)`, human: () => 'humans', mixed: () => `humans and ${nameOf(t, 'ops')} (CPU)` }[s.ops]();
+  return `Clues: ${spy}<br>Guesses: ${ops}`;
 };
 
 function renderScore() {
@@ -143,36 +185,64 @@ function renderAction() {
     box.innerHTML = `<form id="clue-form"><div class="word"><label for="clue-word">${team} spymaster, your one-word clue</label>
       <input id="clue-word" autocomplete="off" autocapitalize="none" spellcheck="true" maxlength="30" value="${esc(ui.draft)}"></div>
       <div><label for="clue-number">For how many</label><select id="clue-number">${nums.map((n) => `<option value="${n}" ${n === ui.number ? 'selected' : ''}>${n === 'unlimited' ? 'Unlimited' : n}</option>`).join('')}</select></div>
-      <button type="submit">Give clue</button><button type="button" class="quiet" id="suggest">Suggest one</button>
-      <p class="error" role="alert">${esc(ui.error)}</p></form>`;
+      <button type="submit">Give clue</button><button type="button" class="quiet" id="suggest" aria-expanded="${config.hints}" aria-controls="hints">${config.hints ? 'Hide suggestions' : 'Suggest clues'}</button>
+      <p class="error" role="alert">${esc(ui.error)}</p>
+      ${minds[game.turn].ops ? `<small class="who">Your CPU guesser is ${nameOf(game.turn, 'ops')}. ${minds[game.turn].ops.persona.blurb}</small>` : ''}
+      <div id="hints" ${config.hints ? '' : 'hidden'}></div></form>`;
     $('clue-form').onsubmit = (e) => { e.preventDefault(); humanClue($('clue-word').value, $('clue-number').value); };
-    $('clue-word').oninput = (e) => { ui.draft = e.target.value; };
-    $('clue-number').onchange = (e) => { ui.number = e.target.value; };
-    $('suggest').onclick = () => {
-      const c = chooseClue(game, model, config.style);
-      Object.assign(ui, { draft: c.word, number: String(c.number), error: `Aims at ${c.intended.join(', ')}.` });
-      renderAction();
-      $('clue-word').focus();
-    };
+    $('clue-word').oninput = (e) => { ui.draft = e.target.value; markHint(); };
+    $('clue-number').onchange = (e) => { ui.number = e.target.value; markHint(); };
+    $('suggest').onclick = () => { config.hints = !config.hints; save(); renderAction(); $('suggest').focus(); };
+    if (config.hints) renderHints();
     return;
   }
   if (game.phase === 'clue') {
-    box.innerHTML = `<div class="say"><p class="clue">…</p><small>The ${team} CPU spymaster is choosing a clue.</small></div>`;
+    box.innerHTML = `<div class="say"><p class="clue">…</p><small>${nameOf(game.turn, 'spy')}, the ${team} spymaster, is choosing a clue.</small></div>`;
     return;
   }
   const turn = currentTurn(game);
   const left = game.guessesLeft > 10 ? 'Any number of guesses.' : `${game.guessesLeft} ${game.guessesLeft === 1 ? 'guess' : 'guesses'} left${game.guessesLeft === 1 && turn.guesses.length ? ', the bonus one' : ''}.`;
   const people = seat(game.turn).ops !== 'cpu';
-  let note = people ? `${left} Tap a card, then tap it again to guess.` : `The ${team} CPU is guessing. ${left}`;
+  let note = people ? `${left} Tap a card, then tap it again to guess.` : `${nameOf(game.turn, 'ops')} is guessing for ${team}. ${left}`;
   if (ui.advice) {
-    note = !model.resolve(turn.word) ? `${left} Your CPU partner doesn’t know this word, so it has no picks.`
-      : ui.advice.pass ? `${left} Your CPU partner would stop here.` : `${left} Percentages are your CPU partner’s picks.`;
+    note = !model.resolve(turn.word) ? `${left} ${nameOf(game.turn, 'ops')} doesn’t know this word and has no picks.`
+      : ui.advice.pass ? `${left} ${nameOf(game.turn, 'ops')} would stop here.` : `${left} Percentages are ${nameOf(game.turn, 'ops')}’s picks.`;
   }
+  if (people && minds[game.turn].spy) note += `<br>Clue from ${nameOf(game.turn, 'spy')}: ${minds[game.turn].spy.persona.blurb}`;
   box.innerHTML = `<div class="say"><p class="clue">${esc(turn.word)} ${numberText(turn.number)}</p><small>${note}</small></div>
     ${ui.advice && !ui.advice.pass && model.resolve(turn.word) ? '<button id="trust" class="quiet">Take its top pick</button>' : ''}
     ${people ? `<button id="stop" ${canPass(game) ? '' : 'disabled'}>Stop guessing</button>` : ''}`;
   if ($('trust')) $('trust').onclick = () => doGuess(ui.advice.picks[0].index);
   if ($('stop')) $('stop').onclick = doPass;
+}
+
+const odds = (p) => (p >= 0.75 ? 'Safe' : p >= 0.5 ? 'Fair odds' : 'Long shot');
+
+function renderHints() {
+  ui.hints ??= findHints();
+  const pages = Math.ceil(ui.hints.length / HINTS_SHOWN);
+  const start = (ui.hintPage % pages) * HINTS_SHOWN;
+  const shown = ui.hints.slice(start, start + HINTS_SHOWN);
+  $('hints').innerHTML = shown.map((h, i) => `<button type="button" class="hint" id="hint-${i}" data-word="${esc(h.word)}" data-number="${h.number}">
+      <b>${esc(h.word)} ${h.number}</b><span>For ${h.intended.map(esc).join(', ')}</span>
+      <span class="odds">${odds(h.chance)}${h.danger ? `. Watch for ${esc(h.danger.word)} (${KIND[h.danger.color]})` : ''}</span></button>`).join('')
+    + (pages > 1 ? '<button type="button" class="quiet" id="more-hints">Show others</button>' : '');
+  shown.forEach((h, i) => {
+    $(`hint-${i}`).onclick = () => {
+      ui.draft = $('clue-word').value = h.word;
+      ui.number = $('clue-number').value = String(h.number);
+      markHint();
+    };
+  });
+  if ($('more-hints')) $('more-hints').onclick = () => { ui.hintPage++; renderHints(); $('more-hints').focus(); };
+  markHint();
+}
+
+/** Highlight the suggestion that matches what is typed. */
+function markHint() {
+  for (const b of document.querySelectorAll('.hint')) {
+    b.setAttribute('aria-pressed', String(b.dataset.word === ui.draft && b.dataset.number === ui.number));
+  }
 }
 
 function buildBoard() {
@@ -231,17 +301,20 @@ function deal() {
   clearTimeout(timer);
   game = newGame(own.length ? own : model.board);
   Object.assign(ui, { draft: '', number: '2', last: null, keyShown: false });
+  wakeMinds();
   buildBoard();
   advance(`New game. ${Team[game.turn]} starts.`);
 }
 
+const SEATS = [['red', 'spy'], ['red', 'ops'], ['blue', 'spy'], ['blue', 'ops']];
 const parseWords = (text) => [...new Set(text.toLowerCase().split(/[\s,;]+/).filter(Boolean))];
 
 function openSetup() {
   clearTimeout(timer);
   $('presets').innerHTML = PRESETS.map((p) => `<label><input type="radio" name="preset" id="preset-${p.id}" value="${p.id}" ${p.id === config.preset ? 'checked' : ''}><b>${p.name}</b><span>${p.text}</span></label>`).join('');
+  for (const [t, r] of SEATS) $(`${t}-${r}-mind`).value = config.minds[t][r];
   fillSeats(config.seats);
-  $('style').value = config.style;
+  $('risk').value = config.risk;
   $('pace').value = String(config.pace);
   $('words').value = config.words;
   $('custom').open = config.preset === 'custom';
@@ -251,14 +324,30 @@ function openSetup() {
 }
 
 function fillSeats(s) {
-  for (const t of ['red', 'blue']) { $(`${t}-spy`).value = s[t].spy; $(`${t}-ops`).value = s[t].ops; }
+  for (const [t, r] of SEATS) $(`${t}-${r}`).value = s[t][r];
+  showMinds();
 }
+
+/** Only seats with a CPU in them offer a persona. */
+function showMinds() {
+  for (const [t, r] of SEATS) $(`${t}-${r}-mind`).hidden = $(`${t}-${r}`).value === 'human';
+}
+
+for (const [t, r] of SEATS) {
+  $(`${t}-${r}-mind`).innerHTML = '<option value="any">Surprise me</option>'
+    + Object.entries(PERSONAS).map(([id, p]) => `<option value="${id}">${p.name}</option>`).join('');
+}
+$('cast').innerHTML = Object.values(PERSONAS).map((p) => `<li><b>${p.name}.</b> ${p.blurb}</li>`).join('');
 
 $('presets').onchange = (e) => {
   const p = PRESETS.find((x) => x.id === e.target.value);
   if (p.seats) fillSeats(p.seats); else $('custom').open = true;
 };
-document.querySelector('.seats').onchange = () => { $('preset-custom').checked = true; };
+document.querySelector('.seats').onchange = (e) => {
+  if (e.target.id.endsWith('-mind')) return; // a persona fits any setup
+  $('preset-custom').checked = true;
+  showMinds();
+};
 
 $('setup-form').onsubmit = (e) => {
   e.preventDefault();
@@ -269,7 +358,9 @@ $('setup-form').onsubmit = (e) => {
   const next = {
     preset: document.querySelector('[name=preset]:checked').value,
     seats: seats($('red-spy').value, $('red-ops').value, $('blue-spy').value, $('blue-ops').value),
-    style: $('style').value, pace: Number($('pace').value), words: words.join(', '),
+    risk: $('risk').value, hints: config.hints,
+    minds: { red: { spy: $('red-spy-mind').value, ops: $('red-ops-mind').value }, blue: { spy: $('blue-spy-mind').value, ops: $('blue-ops-mind').value } },
+    pace: Number($('pace').value), words: words.join(', '),
   };
   if (!error && words.length) {
     try { newGame(words); } catch { error = 'Your list needs at least 25 words, not counting ones that contain each other, like snow and snowman.'; }
@@ -288,7 +379,7 @@ $('new-game').onclick = () => { if (model) openSetup(); };
 try {
   model = await loadModel((p) => { $('bar').value = p; });
   restore();
-  if (game) { buildBoard(); advance(); } else { $('loading').textContent = 'Pick your seat to deal the first board.'; openSetup(); }
+  if (game) { wakeMinds(); buildBoard(); advance(); } else { $('loading').textContent = 'Pick your seat to deal the first board.'; openSetup(); }
 } catch (err) {
   console.error(err);
   $('action').innerHTML = '<div class="say"><p>The word data didn’t load. Check your connection, then reload the page. If you opened the file directly, start it with <code>npm start</code> instead.</p></div>';

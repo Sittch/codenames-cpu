@@ -7,6 +7,8 @@ import { other } from './game.js';
  * proportional to exp(similarity / T), or lose faith and stop with weight exp(STOP / T).
  */
 export const TUNING = { T: 0.05, STOP: 0.2, FLOOR: 0.2 };
+/** Spymasters with a persona allow for a teammate who sees things differently. */
+export const PERSONA_TUNING = { T: 0.06, STOP: 0.25, FLOOR: 0.27 };
 
 // What a wrong pick costs, measured in own words found.
 export const STYLES = {
@@ -16,10 +18,13 @@ export const STYLES = {
 };
 
 /**
- * Best clue for the team to move. Reads the key, as a spymaster does.
- * Returns { word, number, intended: [board words], score }.
+ * Clues for the team to move, best first. Reads the key, as a spymaster does.
+ * `mind` is a Model, or a Mind that sees associations its own way.
+ * Returns up to `count` of { word, number, intended, chance, danger, score }, each aimed at
+ * a different set of words. `chance` is how likely a teammate is to get them all, and
+ * `danger` the wrong word they are most likely to pick instead: { word, color }.
  */
-export function chooseClue(game, model, style = 'balanced', tuning = TUNING) {
+export function rankClues(game, mind, { style = 'balanced', count = 1, tuning = mind.persona ? PERSONA_TUNING : TUNING } = {}) {
   const { T, STOP, FLOOR } = tuning;
   const cost = { ...STYLES[style] };
   const team = game.turn;
@@ -31,28 +36,29 @@ export function chooseClue(game, model, style = 'balanced', tuning = TUNING) {
   // About to lose: ending the turn costs as much as a mistake, so reach further.
   if (foes <= 2) { cost.neutral *= 0.5; cost.depth *= 1.3; }
   const used = new Set(game.turns.map((t) => t.word.toLowerCase()));
-  const ownCols = own.map((c) => model.column(c.word));
-  const badCols = bad.map((c) => model.column(c.word));
+  const ownCols = own.map((c) => mind.column(c.word));
+  const badCols = bad.map((c) => mind.column(c.word));
   const badCost = bad.map((c) => (c.color === 'neutral' ? cost.neutral : c.color === 'assassin' ? cost.assassin : cost.opponent));
   const stop = Math.exp(STOP / T);
 
-  let best = null;
+  const found = [];
   const sims = new Float64Array(own.length);
-  for (let k = 0; k < model.clueIds.length; k++) {
+  for (let k = 0; k < mind.clueIds.length; k++) {
     let top = -1;
     for (let i = 0; i < own.length; i++) { sims[i] = ownCols[i][k]; if (sims[i] > top) top = sims[i]; }
-    if (best && top < FLOOR) continue;
-    let badWeight = 0, badLoss = 0;
+    if (found.length && top < FLOOR) continue;
+    let badWeight = 0, badLoss = 0, worst = -1, worstSim = -Infinity;
     for (let i = 0; i < bad.length; i++) {
-      const w = Math.exp(badCols[i][k] / T);
+      const s = badCols[i][k], w = Math.exp(s / T);
       badWeight += w;
       badLoss += w * badCost[i];
+      if (s > worstSim) { worstSim = s; worst = i; }
     }
     const order = [...sims.keys()].sort((a, b) => sims[b] - sims[a]);
     let ownWeight = 0;
     for (const s of sims) ownWeight += Math.exp(s / T);
 
-    let alive = 1, value = 0, bestN = 1, bestValue = -Infinity;
+    let alive = 1, value = 0, number = 1, bestValue = -Infinity, chance = 0;
     for (let n = 1; n <= Math.min(order.length, 9); n++) {
       const s = sims[order[n - 1]];
       if (n > 1 && s < FLOOR) break;
@@ -62,28 +68,40 @@ export function chooseClue(game, model, style = 'balanced', tuning = TUNING) {
       value += alive * (hit * gain - badLoss / total);
       alive *= hit;
       ownWeight -= Math.exp(s / T);
-      if (value > bestValue) { bestValue = value; bestN = n; }
+      if (value > bestValue) { bestValue = value; number = n; chance = alive; }
     }
     // Mild preference for everyday words: clue ids run from common to rare.
-    const score = bestValue - 0.12 * (k / model.clueIds.length);
-    if (best && score <= best.score) continue;
-    const word = model.words[model.clueIds[k]];
-    if (used.has(word) || !cpuMaySay(word, words)) continue;
-    best = { word, number: bestN, score, intended: order.slice(0, bestN).map((i) => own[i].word) };
+    const score = bestValue - 0.12 * (k / mind.clueIds.length) + (mind.taste?.(k) ?? 0);
+    found.push({ k, number, score, chance, worst, targets: order.slice(0, number) });
   }
-  return best;
+  found.sort((a, b) => b.score - a.score);
+
+  const out = [], aims = new Set();
+  for (const f of found) {
+    if (out.length === count) break;
+    const word = mind.words[mind.clueIds[f.k]];
+    const intended = f.targets.map((i) => own[i].word);
+    const aim = [...intended].sort().join();
+    if (aims.has(aim) || used.has(word) || !cpuMaySay(word, words)) continue;
+    aims.add(aim);
+    const danger = bad[f.worst] ? { word: bad[f.worst].word, color: bad[f.worst].color } : null;
+    out.push({ word, number: f.number, intended, chance: f.chance, danger, score: f.score });
+  }
+  return out;
 }
+
+export const chooseClue = (game, mind, style) => rankClues(game, mind, { style })[0];
 
 /**
  * Rank the hidden cards for the current clue, using only a publicView().
  * Returns { picks: [{ index, word, sim, confidence, reason }], pass }, best pick first.
  */
-export function chooseGuess(view, model, tuning = TUNING) {
+export function chooseGuess(view, mind, tuning = TUNING) {
   const { T, STOP, FLOOR } = tuning;
   const turn = view.turns.at(-1);
-  const clue = model.resolve(turn.word);
+  const clue = mind.resolve(turn.word);
   const live = view.cards.map((c, index) => ({ ...c, index })).filter((c) => !c.revealed);
-  const known = (t) => model.resolve(t.word);
+  const known = (t) => mind.resolve(t.word);
   const past = view.turns.slice(0, -1).filter(known);
 
   // Earlier clues of ours that still have words outstanding.
@@ -99,13 +117,13 @@ export function chooseGuess(view, model, tuning = TUNING) {
   const avoid = turn.number === 0;
 
   const picks = live.map((c) => {
-    const now = clue ? model.sim(clue, c.word) : 0;
+    const now = clue ? mind.sim(clue, c.word) : 0;
     let old = 0, oldWord = null;
     for (const t of open) {
-      const s = model.sim(t.clue, c.word);
+      const s = mind.sim(t.clue, c.word);
       if (s > old) { old = s; oldWord = t.word; }
     }
-    const foe = Math.max(0, ...enemy.map((t) => model.sim(known(t), c.word)));
+    const foe = Math.max(0, ...enemy.map((t) => mind.sim(known(t), c.word)));
     let score, reason = turn.word;
     if (avoid || bonus) {
       score = old - (avoid ? now : 0);

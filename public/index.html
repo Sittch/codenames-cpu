@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Codenames with a CPU</title>
-<meta name="claude:search" content="A playable Codenames-style word association board game against and alongside a computer player. The CPU can be spymaster and give one-word clues, guess from your clues, or act as a guessing partner. Shows a five by five grid of word cards on a mustard yellow table with red and blue agents, a clue bar and a turn log.">
+<meta name="claude:search" content="A playable Codenames-style word association board game against and alongside a computer player. The CPU can be spymaster and give one-word clues, guess from your clues, or act as a guessing partner, with six personas that associate words differently. Human spymasters can ask for clue suggestions. Shows a five by five grid of word cards on a mustard yellow table with red and blue agents, a clue bar and a turn log.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='32' fill='%23d3222a'/%3E%3Crect x='16' width='16' height='32' fill='%231d57b5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
@@ -45,24 +45,29 @@
     <h2 id="setup-title">Who’s playing?</h2>
     <div id="presets" role="radiogroup" aria-label="Your role"></div>
     <details id="custom">
-      <summary>Seats and options</summary>
+      <summary>CPU personas, seats and options</summary>
       <div class="seats">
         <fieldset class="red"><legend>Red team</legend>
           <label for="red-spy">Spymaster</label>
           <select id="red-spy"><option value="human">Person</option><option value="cpu">CPU</option></select>
+          <select id="red-spy-mind" aria-label="Red CPU spymaster persona"></select>
           <label for="red-ops">Guessers</label>
           <select id="red-ops"><option value="human">People</option><option value="mixed">People and a CPU</option><option value="cpu">CPU</option></select>
+          <select id="red-ops-mind" aria-label="Red CPU guesser persona"></select>
         </fieldset>
         <fieldset class="blue"><legend>Blue team</legend>
           <label for="blue-spy">Spymaster</label>
           <select id="blue-spy"><option value="human">Person</option><option value="cpu">CPU</option></select>
+          <select id="blue-spy-mind" aria-label="Blue CPU spymaster persona"></select>
           <label for="blue-ops">Guessers</label>
           <select id="blue-ops"><option value="human">People</option><option value="mixed">People and a CPU</option><option value="cpu">CPU</option></select>
+          <select id="blue-ops-mind" aria-label="Blue CPU guesser persona"></select>
         </fieldset>
       </div>
+      <ul id="cast"></ul>
       <div class="opts">
-        <div><label for="style">CPU clues</label>
-          <select id="style"><option value="cautious">Cautious</option><option value="balanced">Balanced</option><option value="bold">Bold</option></select></div>
+        <div><label for="risk">CPU clue risk</label>
+          <select id="risk"><option value="persona">Up to each persona</option><option value="cautious">Cautious</option><option value="balanced">Balanced</option><option value="bold">Bold</option></select></div>
         <div><label for="pace">CPU pace</label>
           <select id="pace"><option value="2400">Slow</option><option value="1300">Normal</option><option value="350">Fast</option></select></div>
       </div>

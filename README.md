@@ -20,22 +20,36 @@ Needs Node 20 or later. There is nothing to install, no build step and no API ke
 | A group, one device | both spymasters and guessers | one extra guesser per team |
 | Choose every seat | anything | anything, including CPU vs CPU |
 
-You can also set how bold CPU clues are, change its pace, and use your own word list. Games are saved in the browser. Everyone plays on one device; there is no online multiplayer.
+As spymaster, press **Suggest clues** to see ideas with their target words, odds and the word most likely to go wrong. The panel stays open on later turns until you hide it.
+
+You can also pick each CPU's persona, set how bold their clues are, change their pace, and use your own word list. Games are saved in the browser. Everyone plays on one device; there is no online multiplayer.
 
 ## How the CPU thinks
 
-`public/data` holds vectors for 36,000 words, a blend of ConceptNet Numberbatch and GloVe. Related words have a high dot product.
+`public/data` holds vectors for 36,000 words, in two halves: ConceptNet Numberbatch and GloVe. Related words have a high dot product.
 
 - **Spymaster** (`chooseClue`): scores about 9,000 clue words. For each it estimates the chance that a teammate picks each card, then the expected gain of asking for 1, 2, 3… words, minus the cost of hitting a bystander, a rival or the assassin. It never gives a clue that shares a root with a face-up word.
 - **Guesser** (`chooseGuess`): ranks cards by closeness to the clue, with small adjustments for unfinished earlier clues and for the rivals' clues. It gets only `publicView(game)`, which has no hidden colours, so it cannot cheat.
 
-`npm run eval -- 150 path/to/other/vectors` pairs the spymaster with a guesser using different embeddings, a rough stand-in for a person who thinks differently. In 150 games per pairing, clearing 9 words took about 5 turns, with the assassin hit in 1% of games (GloVe-only guesser) or none (Numberbatch-only). It has not been measured with real people.
+### Personas
+
+Professor, Traveler, Film Buff, Cook, Coach and Dreamer live in `public/js/personas.js`. Each CPU seat gets a different one unless you choose. They differ in:
+
+- **Source mix:** ConceptNet links words by meaning, GloVe by what appears together in text. Each persona blends them differently.
+- **Interests:** links that run through a persona's topics look stronger to it, and it favours clues from its own world.
+- **Private associations:** repeatable noise on uncertain links, new for each seat and game. Strong links are left alone, so obvious clues still work.
+- **Vocabulary and risk.**
+
+Suggestions for a human spymaster allow for the CPU guesser's interests, but not its private associations.
+
+`npm run eval` plays every persona against every other. At 20 games per pairing (720 games), spymasters' clues were read exactly as intended 62% (Film Buff) to 85% (Cook) of the time, with the assassin hit in 2% to 10% of games. With no personas it is 100% and 0%. None of this has been measured with real people. `node tools/evaluate.js 20 coach` runs one spymaster.
 
 ## Layout
 
 - `public/js/game.js`: rules
 - `public/js/model.js`: word vectors and clue legality
 - `public/js/cpu.js`: the CPU player; tuning constants are at the top
+- `public/js/personas.js`: the six personas
 - `public/js/app.js`: interface
 - `tools/build_model.py`: rebuilds `public/data` (Python 3 with numpy)
 - `tools/board-words.txt`: the board words; rebuild after editing

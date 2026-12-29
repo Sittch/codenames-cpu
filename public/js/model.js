@@ -1,8 +1,14 @@
 // Word-association model: int8 word vectors plus clue legality checks.
+// Each vector has two halves, one per source: ConceptNet Numberbatch (meanings, as in a
+// dictionary) and GloVe (which words turn up together in news and encyclopedia text).
+
+/** Default share of the Numberbatch half in a similarity. */
+export const MIX = 0.6;
 
 export class Model {
   constructor(meta, buffer) {
     this.dims = meta.dims;
+    this.half = meta.dims / 2;
     this.words = meta.words.split(' ');
     this.index = new Map(this.words.map((w, i) => [w, i]));
     this.clueIds = meta.clues;
@@ -12,11 +18,12 @@ export class Model {
     if (raw.length !== this.words.length * this.dims) throw new Error('Word data is incomplete');
     this.vec = new Float32Array(raw.length);
     for (let i = 0; i < this.words.length; i++) {
-      let s = 0;
-      const o = i * this.dims;
-      for (let d = 0; d < this.dims; d++) s += raw[o + d] ** 2;
-      const k = 1 / Math.sqrt(s || 1);
-      for (let d = 0; d < this.dims; d++) this.vec[o + d] = raw[o + d] * k;
+      for (const o of [i * this.dims, i * this.dims + this.half]) {
+        let s = 0;
+        for (let d = 0; d < this.half; d++) s += raw[o + d] ** 2;
+        const k = 1 / Math.sqrt(s || 1);
+        for (let d = 0; d < this.half; d++) this.vec[o + d] = raw[o + d] * k;
+      }
     }
     this.columns = new Map();
   }
@@ -28,11 +35,12 @@ export class Model {
     return tries.find((t) => this.index.has(t)) ?? null;
   }
 
-  sim(a, b) {
+  sim(a, b, mix = MIX) {
     const x = this.index.get(a) * this.dims, y = this.index.get(b) * this.dims;
-    let s = 0;
-    for (let d = 0; d < this.dims; d++) s += this.vec[x + d] * this.vec[y + d];
-    return s;
+    let m = 0, t = 0;
+    for (let d = 0; d < this.half; d++) m += this.vec[x + d] * this.vec[y + d];
+    for (let d = this.half; d < this.dims; d++) t += this.vec[x + d] * this.vec[y + d];
+    return mix * m + (1 - mix) * t;
   }
 
   /** Similarity of one board word to every candidate clue (cached). */
