@@ -419,3 +419,15 @@ h3 { font-size: 24px; margin-top: 6px }
 #clue-form #reading select { width: auto; max-width: 100%; min-height: 40px; padding-block: 6px; flex: 0 1 auto }
 #clue-form :is(.error, .who) { order: 2 }
 .mixed .card.open .w { margin-top: 0 }
+
+/* the CPU players' faces: the palettes of tools/art/agents.py */
+.face { --a-disc: #efe2bd; --a-ring: #a98a4e; --a-dark: #3d2f17; --a-coat: #8a6f42; --a-coat2: #6f5732; --a-pale: #fbf4e0; --a-face: #f6e6c6; --a-face2: #cfae78; --a-lip: #7d5a2c; --a-hat: #9a7c4a; --a-hat2: #7a6038 }
+.face.red { --a-disc: #ef5a55; --a-ring: #f6c544; --a-dark: #4a070d; --a-coat: #7d0f18; --a-coat2: #5e0a11; --a-pale: #ffe3cc; --a-face: #ffd6bb; --a-face2: #e58a78; --a-lip: #a5121c; --a-hat: #8f121c; --a-hat2: #6a0b13 }
+.face.blue { --a-disc: #4c86e0; --a-ring: #f6c544; --a-dark: #081a3d; --a-coat: #12357a; --a-coat2: #0c265b; --a-pale: #e8f0ff; --a-face: #dfe9fb; --a-face2: #8fb0e6; --a-lip: #12357a; --a-hat: #0f2c68; --a-hat2: #0a1f4c }
+.badge.face, #score .badge.face, .about .badge.face, #clue-form .badge.face { background: var(--a-disc); overflow: hidden; box-shadow: 0 0 0 1.5px var(--a-ring) }
+.badge.face svg { width: 100%; height: 100%; display: block }
+.badge.face { width: 42px; height: 42px }
+#cast .badge.face { width: 58px; height: 58px }
+#score .badge, #score .badge.face { width: 35px; height: 35px }
+#score ul { gap: 7px }
+#score .busy .badge.face { box-shadow: 0 0 0 3px #fff }

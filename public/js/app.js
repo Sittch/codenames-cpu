@@ -381,7 +381,7 @@ function seatHtml(team, role) {
     : solo() ? tr('You') : role === 'spy' ? tr('Person') : tr('People');
   const name = who === 'cpu' ? tr(cpu.name) : who === 'mixed' ? `${people} + ${tr(cpu.name)}` : people;
   const busy = game.turn === team && game.phase === (role === 'spy' ? 'clue' : 'guess');
-  return `<li class="${busy ? 'busy' : ''}"${cpu ? ` title="${esc(tr(cpu.blurb))}"` : ''}>${badge(cpu ? game.cpus[team][role] : 'person')}<span><small>${role === 'spy' ? tr('Clues') : tr('Guesses')}</small>${name}${cpu ? ` <span class="sr">(${tr('CPU')})</span>` : ''}</span></li>`;
+  return `<li class="${busy ? 'busy' : ''}"${cpu ? ` title="${esc(tr(cpu.blurb))}"` : ''}>${badge(cpu ? game.cpus[team][role] : 'person', team)}<span><small>${role === 'spy' ? tr('Clues') : tr('Guesses')}</small>${name}${cpu ? ` <span class="sr">(${tr('CPU')})</span>` : ''}</span></li>`;
 }
 
 function renderScore() {
@@ -441,7 +441,7 @@ function renderClueForm(box) {
     <button type="submit" class="go">${tr('Give clue')}</button><button type="button" id="suggest" aria-expanded="${config.hints}" aria-controls="hints">${config.hints ? tr('Hide suggestions') : tr('Suggest clues')}</button>
     <div id="reading" role="status" hidden></div>
     <p class="error" id="clue-error" role="alert">${esc(ui.error)}</p>
-    ${ops ? `<p class="note who">${badge(game.cpus[game.turn].ops)}<span>${tr('{name} is guessing.', { name: `<b>${tr(ops.persona.name)}</b>` })} ${tr(ops.persona.blurb)}</span></p>` : ''}</form>`;
+    ${ops ? `<p class="note who">${badge(game.cpus[game.turn].ops, game.turn)}<span>${tr('{name} is guessing.', { name: `<b>${tr(ops.persona.name)}</b>` })} ${tr(ops.persona.blurb)}</span></p>` : ''}</form>`;
   $('clue-form').onsubmit = (e) => { e.preventDefault(); humanClue($('clue-word').value, $('clue-number').value); };
   $('clue-word').oninput = (e) => { ui.draft = e.target.value; markHint(); clueTyped(); };
   showReading();
@@ -685,7 +685,7 @@ function showMinds() {
     const human = $(`${t}-${r}`).value === 'human';
     const id = $(`${t}-${r}-mind`).value;
     $(`${t}-${r}-mind`).hidden = human;
-    $(`${t}-${r}-about`).innerHTML = human ? '' : `${badge(id)}<span>${tr(PERSONAS[id]?.blurb ?? 'A different persona each game.')}</span>`;
+    $(`${t}-${r}-about`).innerHTML = human ? '' : `${badge(id, t)}<span>${tr(PERSONAS[id]?.blurb ?? 'A different persona each game.')}</span>`;
   }
 }
 

@@ -112,7 +112,7 @@ The risk shown on a suggestion is the chance that a CPU guesser picks a wrong ca
 
 `npm run eval` also plays every persona against the others. At 51 games each (918 games), clues were read exactly as intended 70% (Film Buff) to 87% (Cook) of the time, with the assassin hit in 0% to 14% of games. With no personas, CPUs read each other almost perfectly. None of this has been measured with real people. `node tools/evaluate.js 50 coach` runs one spymaster, and `node tools/evaluate.js 1 risk` runs only the risk check.
 
-To add a persona, add an entry to `personas.js` and an icon with the same id to `emblems.js`.
+To add a persona, add an entry to `personas.js` an icon with the same id to `emblems.js`, and a portrait to `tools/art/agents.py`.
 
 ## Layout
 
@@ -122,7 +122,7 @@ To add a persona, add an entry to `personas.js` and an icon with the same id to 
 - `public/js/finder.js`: looks a clue up in every language
 - `public/js/cpu.js`: the CPU player; tuning constants are at the top
 - `public/js/personas.js`: the personas
-- `public/js/emblems.js`: icons
+- `public/js/emblems.js`: icons and portraits
 - `public/js/room.js`: online games: syncing, encryption, checking what arrives
 - `public/js/mqtt.js`: a small MQTT client
 - `public/js/i18n.js`: menu translations
@@ -130,7 +130,7 @@ To add a persona, add an entry to `personas.js` and an icon with the same id to 
 - `tools/build_model.py`: rebuilds `public/data` (Python 3 with numpy)
 - `tools/build_languages.py`: rebuilds `public/data/lang`
 - `tools/build_finder.js`, `tools/build_links.py`: rebuild `public/data/find` and `links.bin`
-- `tools/art/agents.py`: draws the agents in `public/art`; the `.svg` files open in Inkscape
+- `tools/art/agents.py`: draws the agents in `public/art` and the CPU players in `public/js/portraits.js`; `python3 tools/art/agents.py FOLDER` writes them all as `.svg` files to open in Inkscape
 - `tools/board-words.txt`: the board words; rebuild after editing
 
 To rebuild the data, download these into one folder, then run `python3 tools/build_model.py FOLDER`:

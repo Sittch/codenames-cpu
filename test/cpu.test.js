@@ -5,7 +5,7 @@ import { Model, sameFamily, clueProblem, cpuMaySay } from '../public/js/model.js
 import { Links } from '../public/js/links.js';
 import { Mind, PERSONAS } from '../public/js/personas.js';
 import { rankClues, sortClues, chooseClue, chooseGuess, STYLES } from '../public/js/cpu.js';
-import { icon } from '../public/js/emblems.js';
+import { badge, icon } from '../public/js/emblems.js';
 import { newGame, giveClue, guess, pass, publicView, rng } from '../public/js/game.js';
 
 const url = (f) => new URL(`../public/data/${f}`, import.meta.url);
@@ -120,6 +120,7 @@ test('every persona is complete and its topics are known words', () => {
   for (const [id, p] of Object.entries(PERSONAS)) {
     assert.ok(p.name && p.blurb && p.style in STYLES && p.vocab > 0 && p.vocab <= 1, id);
     assert.notEqual(icon(id), icon('any'), `${id} has no icon`);
+    assert.match(badge(id, 'red'), /class="badge face red"/, `${id} has no portrait`);
     for (const t of p.topics) assert.ok(model.index.has(t), `${id}: ${t}`);
   }
 });

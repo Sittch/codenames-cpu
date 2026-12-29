@@ -1,3 +1,5 @@
+import { PORTRAITS } from './portraits.js';
+
 // Line icons, 24 by 24, drawn with the current text colour.
 const ICONS = {
   // personas
@@ -36,4 +38,7 @@ const ICONS = {
 };
 
 export const icon = (id) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id] ?? ICONS.any}</svg>`;
-export const badge = (id) => `<span class="badge">${icon(id)}</span>`;
+/** A CPU player's face in the colours of its team, or an icon for anyone else. */
+export const badge = (id, team = '') => (Object.hasOwn(PORTRAITS, id)
+  ? `<span class="badge face ${team}"><svg viewBox="20 3 80 80" aria-hidden="true">${PORTRAITS[id]}</svg></span>`
+  : `<span class="badge">${icon(id)}</span>`);
