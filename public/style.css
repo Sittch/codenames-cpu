@@ -364,3 +364,7 @@ h3 { font-size: 24px; margin-top: 6px }
   h1 svg { height: 1.1em }
   #action button { padding-inline: 8px }
 }
+@media (max-width: 480px) {
+  #score > div > *, #score li > * { min-width: 0 }
+  #score li { overflow-wrap: anywhere; hyphens: auto }
+}
