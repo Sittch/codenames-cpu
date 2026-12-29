@@ -1059,7 +1059,7 @@ function renderNet() {
   const here = room ? room.people().filter((p) => !p.away).length : 0;
   button.className = room ? (room.synced ? 'live' : 'wait') : '';
   button.innerHTML = room ? tr('{n} online', { n: here }) : `<span class="roomy">${tr('Play online')}</span><span class="compact">${tr('Online')}</span>`;
-  document.title = `${room && game && document.hidden && myMove() ? `${tr('Your turn')}: ` : ''}Multilingual Codenames`;
+  document.title = `${room && game && document.hidden && myMove() ? `${tr('Your turn')}: ` : ''}Codenames: World Expo`;
   let text = '', invite = false;
   if (room && !room.synced) {
     text = Date.now() - room.since < 8000 ? tr('Connecting…')
@@ -1144,7 +1144,7 @@ $('online').addEventListener('close', () => {
   if (!game && !room) openSetup(); else schedule();
 });
 $('invite-copy').onclick = () => copyLink($('invite-copy'));
-$('invite-share').onclick = () => navigator.share({ title: 'Multilingual Codenames', text: tr('Play Codenames with me'), url: inviteLink() }).catch(() => {});
+$('invite-share').onclick = () => navigator.share({ title: 'Codenames: World Expo', text: tr('Play Codenames with me'), url: inviteLink() }).catch(() => {});
 $('seat-list').onchange = (e) => {
   const id = e.target.value;
   chosen = true;

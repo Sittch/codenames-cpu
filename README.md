@@ -1,4 +1,4 @@
-# Multilingual Codenames
+# Codenames: World Expo
 
 Play Codenames in the browser with a CPU in any seat: spymaster, sole guesser, or one guesser among several. The words come in 3,142 languages, and the menus in 18.
 
