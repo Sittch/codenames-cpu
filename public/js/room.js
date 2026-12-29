@@ -16,7 +16,10 @@ export const RELAYS = [
 const HEARTBEAT = 20000, AWAY = 65000, GONE = 300000;
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 export const newToken = (bytes = 16) => hex(crypto.getRandomValues(new Uint8Array(bytes)));
+/** A name as shown to others: one line, no invisible characters that could disguise it. */
+export const cleanName = (s) => String(s ?? '').replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '').trim().slice(0, 20);
 export const isToken = (t) => /^[0-9a-f]{32}$/.test(t);
+const MOST_PEOPLE = 40; // so nobody with the link can flood the list
 const wins = (a, b) => !b || a.rev > b.rev || (a.rev === b.rev && a.by < b.by);
 
 export class Room {
@@ -118,7 +121,8 @@ export class Room {
       return;
     }
     const known = this.peers.get(m.id);
-    const p = { id: m.id, name: String(m.name ?? '').slice(0, 20) || 'Player', seat: String(m.seat ?? ''), seen: Date.now() };
+    if (!known && this.peers.size >= MOST_PEOPLE) return;
+    const p = { id: m.id, name: cleanName(m.name) || 'Player', seat: String(m.seat ?? ''), seen: Date.now() };
     this.peers.set(m.id, p);
     if (!known) this.hello();
     if (!known || known.name !== p.name || known.seat !== p.seat || Date.now() - known.seen > AWAY) this.on.people();
@@ -196,7 +200,7 @@ export function validBody(body, known) {
       && ROLES.every((r) => (g.cpus[a][r] === undefined ? t.seats[a][r] === 'human' : known.persona(g.cpus[a][r]))));
     const words = new Set(g.cards.map((c) => c.word));
     return seats && known.risk(t.risk) && whole(t.pace, 100, 10000) && typeof t.preset === 'string' && /^[a-z]{1,12}$/.test(t.preset)
-      && (t.lang === undefined || LANGS.test(t.lang)) && typeof t.words === 'string' && t.words.length < 20000
+      && (t.lang === undefined || (LANGS.test(t.lang) && new Set(t.lang.split('+')).size === t.lang.split('+').length)) && typeof t.words === 'string' && t.words.length < 20000
       && g.cards.length === 25 && words.size === 25
       && g.cards.every((c) => known.word(c.word, t.lang ?? 'eng') && COLORS.includes(c.color) && typeof c.revealed === 'boolean')
       && TEAMS.includes(g.start) && TEAMS.includes(g.turn) && ['clue', 'guess', 'over'].includes(g.phase)

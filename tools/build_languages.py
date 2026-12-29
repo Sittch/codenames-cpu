@@ -16,7 +16,7 @@ from collections import Counter, defaultdict
 
 D = sys.argv[1]
 sys.path.insert(0, f"{D}/py")  # wordfreq, python-iso639, opencc
-import iso639, wordfreq
+import iso639, numpy as np, wordfreq
 from opencc import OpenCC
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -29,6 +29,7 @@ from build_words import AVOID, VAGUE
 
 meta = json.load(open(f"{ROOT}/public/data/vocab.json"))
 EN = {w: i for i, w in enumerate(meta["words"].split(" "))}
+VEC = np.fromfile(f"{ROOT}/public/data/vectors.bin", dtype=np.int8).reshape(len(EN), -1).astype(np.float32)
 CLUES = {meta["words"].split(" ")[i] for i in meta["clues"]}
 BOARD = open(f"{ROOT}/tools/board-words.txt").read().split()
 BAD_EN = {w.strip().lower() for w in open(f"{D}/bad/en")} | AVOID | {"god", "allah", "jew", "faggot", "handicapped"}
@@ -199,6 +200,13 @@ for f in glob.glob(f"{D}/bad/*"):
     LDN[os.path.basename(f)] = {w.strip().lower() for w in open(f, encoding="utf8", errors="ignore") if os.path.isfile(f)} if os.path.isfile(f) else set()
 
 
+def alike(a, b):
+    """How close two English words are in meaning, as the page's CPU sees it."""
+    x, y = VEC[EN[a]], VEC[EN[b]]
+    h = len(x) // 2
+    return sum(k * float(x[p] @ y[p]) / float(np.linalg.norm(x[p]) * np.linalg.norm(y[p]) or 1) for k, p in ((0.6, slice(h)), (0.4, slice(h, None))))
+
+
 def build(words, freq_code=None, bad_code=None):
     native = Counter(e for w, en in words.items() for e in en if w != e)
     freq = {}
@@ -211,8 +219,10 @@ def build(words, freq_code=None, bad_code=None):
         if w in bad or any(t in BAD_EN for e in en for t in e.removeprefix("n:").split("_")):
             continue
         good = [e for e in en if e in OK_EN]
-        if w in good and native[w]:  # an English word listed beside the real one
-            continue
+        if w in good and native[w]:
+            # An English word listed beside the real one, unless it is a false friend: German
+            # "Gift" is listed as gift, but mostly means poison.
+            good = [e for e in good if e != w and en[e] >= 2 and en[e] >= en[w] and alike(e, w) < 0.35]
         if not good:
             continue
         # Of many translations keep the attested, everyday ones: the rest are often rare senses.

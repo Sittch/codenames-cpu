@@ -229,5 +229,6 @@
 "{clue} is a translation of {word}, which is on the board.": "{clue} 是棋盘上 {word} 的翻译。",
 "Done": "完成",
 "Remove {name}": "移除{name}",
-"Choose as many as you like. The board mixes them, and clues can be in any of them.": "想选几种都可以。棋盘会混合这些语言，线索可以用其中任何一种。"
+"Choose as many as you like. The board mixes them, and clues can be in any of them.": "想选几种都可以。棋盘会混合这些语言，线索可以用其中任何一种。",
+"English meanings": "英文含义"
 }

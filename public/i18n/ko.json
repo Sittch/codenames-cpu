@@ -229,5 +229,6 @@
 "{clue} is a translation of {word}, which is on the board.": "{clue}: 게임판에 있는 {word}의 번역입니다.",
 "Done": "완료",
 "Remove {name}": "{name} 빼기",
-"Choose as many as you like. The board mixes them, and clues can be in any of them.": "원하는 만큼 고르세요. 게임판에 섞여 나오고, 힌트는 그중 어떤 언어로도 줄 수 있습니다."
+"Choose as many as you like. The board mixes them, and clues can be in any of them.": "원하는 만큼 고르세요. 게임판에 섞여 나오고, 힌트는 그중 어떤 언어로도 줄 수 있습니다.",
+"English meanings": "영어 뜻"
 }

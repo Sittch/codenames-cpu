@@ -229,5 +229,6 @@
 "{clue} is a translation of {word}, which is on the board.": "{clue} — перевод слова {word}, которое есть на поле.",
 "Done": "Готово",
 "Remove {name}": "Убрать: {name}",
-"Choose as many as you like. The board mixes them, and clues can be in any of them.": "Выбирайте сколько угодно. На поле они смешаются, а подсказки можно давать на любом из них."
+"Choose as many as you like. The board mixes them, and clues can be in any of them.": "Выбирайте сколько угодно. На поле они смешаются, а подсказки можно давать на любом из них.",
+"English meanings": "Значения по-английски"
 }

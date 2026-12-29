@@ -78,7 +78,7 @@ export class Blend extends Model {
     });
     const lists = langs.map((lang, at) => {
       if (lang === 'eng') {
-        english.words.forEach((w, i) => this.add(w, [i], at));
+        for (const i of english.clueIds) this.add(english.words[i], [i], at);
         return { clues: english.clueIds.map((i) => english.words[i]), board: english.board };
       }
       const words = packs[lang].words.split(',');
@@ -87,6 +87,8 @@ export class Blend extends Model {
       words.forEach((w, i) => this.add(w, means[i].split('.').map((id) => parseInt(id, 36)), at));
       return { clues: words, board: packs[lang].board.map((i) => words[i]) };
     });
+    // The rest of the English list has plurals, but also names like AGUA and BAUM: other languages come first.
+    if (langs.includes('eng')) english.words.forEach((w, i) => { if (!this.index.has(w)) this.add(w, [i], langs.indexOf('eng')); });
     // Everyday words first, taking turns so that no language is favoured.
     const clues = new Set(), longest = Math.max(...lists.map((l) => l.clues.length));
     for (let i = 0; i < longest && clues.size < english.clueIds.length; i++) {
@@ -96,7 +98,7 @@ export class Blend extends Model {
       }
     }
     this.clueIds = [...clues].slice(0, english.clueIds.length);
-    this.board = lists.length === 1 ? lists[0].board : lists.map((l) => l.board.filter((w) => !this.falseFriend(w)));
+    this.board = lists.length === 1 ? lists[0].board : lists.map((l) => l.board);
     for (const t of topics) this.add(`en:${t}`, [english.index.get(t)], -1);
   }
 
@@ -119,18 +121,42 @@ export class Blend extends Model {
 
   langsOf(word) { return (this.from[this.index.get(word)] ?? []).map((at) => this.langs[at]); }
 
-  /** Spelled alike in two of the languages, but with nothing in common: GIFT is poison in German. */
-  falseFriend(word) {
-    const [first, ...rest] = this.means[this.index.get(word)];
-    return rest.some((m) => !m.some((id) => first.includes(id)));
+  /**
+   * A word's separate meanings, each as English word ids, with the languages it has them in.
+   * Nearly always one. False friends have more: GIFT is a present in English, poison in German.
+   */
+  senses(word) {
+    const out = [];
+    const i = this.index.get(word);
+    this.means[i]?.forEach((ids, k) => {
+      const at = this.from[i][k], like = out.filter((s) => this.alike(s.ids, ids));
+      const merged = { ids: [...new Set([...like.flatMap((s) => s.ids), ...ids])], from: [...like.flatMap((s) => s.from), at], lists: [...like.flatMap((s) => s.lists), ids] };
+      if (like.length) out.splice(out.indexOf(like[0]), 1, merged); else out.push(merged);
+      for (const s of like.slice(1)) out.splice(out.indexOf(s), 1);
+    });
+    return out;
+  }
+
+  alike(a, b) {
+    if (a.some((id) => b.includes(id))) return true;
+    const { words } = this.english;
+    return a.some((x) => b.some((y) => this.english.sim(words[x], words[y]) >= 0.5));
   }
 
   /** Do two words of different languages say the same thing? */
   translates(a, b) {
-    const x = this.index.get(a), y = this.index.get(b);
-    if (x === undefined || y === undefined || this.langs.length < 2 || this.from[x].some((at) => this.from[y].includes(at))) return false;
-    const ids = this.means[y].flat();
-    return this.means[x].flat().some((id) => ids.includes(id)) && this.sim(a, b) >= 0.5;
+    if (this.langs.length < 2 || !this.index.has(a) || !this.index.has(b)) return false;
+    const y = this.senses(b);
+    return this.senses(a).some((s) => y.some((t) => s.ids.some((id) => t.ids.includes(id)) && !s.from.some((at) => t.from.includes(at))))
+      && this.sim(a, b) >= 0.5;
+  }
+
+  /** What a word means, in English, or '' if it is plain English already. Unrelated meanings are parted by a slash. */
+  gloss(word) {
+    const senses = this.senses(word);
+    if (senses.length < 2 && senses[0]?.from.some((at) => this.langs[at] === 'eng')) return '';
+    const text = senses.map((s) => s.lists.reduce((x, y) => (y.length < x.length ? y : x)).slice(0, 2).map((id) => this.english.words[id]).join(', ')).join(' / ');
+    return text === word ? '' : text;
   }
 
   resolve(word) {
@@ -139,25 +165,36 @@ export class Blend extends Model {
     return (this.langs.includes('eng') ? singular(w).find((t) => this.english.index.has(t)) : null) ?? this.plain.get(unmarked(w)) ?? null;
   }
 
+  /** One vector for each separate meaning. */
   row(i) {
     if (this.rows[i]) return this.rows[i];
-    const { dims, half, english } = this, v = this.rows[i] = new Float32Array(dims);
-    for (const o of [0, half]) {
-      for (const means of this.means[i]) for (const id of means) for (let d = o; d < o + half; d++) v[d] += english.vec[id * dims + d] / means.length;
-      let s = 0;
-      for (let d = o; d < o + half; d++) s += v[d] ** 2;
-      const k = 1 / Math.sqrt(s || 1);
-      for (let d = o; d < o + half; d++) v[d] *= k;
-    }
-    return v;
+    const { dims, half, english } = this;
+    this.rows[i] = this.senses(this.words[i]).map(({ lists }) => {
+      const v = new Float32Array(dims);
+      for (const o of [0, half]) {
+        for (const ids of lists) for (const id of ids) for (let d = o; d < o + half; d++) v[d] += english.vec[id * dims + d] / ids.length;
+        let s = 0;
+        for (let d = o; d < o + half; d++) s += v[d] ** 2;
+        const k = 1 / Math.sqrt(s || 1);
+        for (let d = o; d < o + half; d++) v[d] *= k;
+      }
+      return v;
+    });
+    return this.rows[i];
   }
 
+  /** A word with separate meanings is as close as its closest one, so a clue can play on any of them. */
   sim(a, b, mix = MIX) {
-    const x = this.row(this.index.get(a)), y = this.row(this.index.get(b));
-    let m = 0, t = 0;
-    for (let d = 0; d < this.half; d++) m += x[d] * y[d];
-    for (let d = this.half; d < this.dims; d++) t += x[d] * y[d];
-    return mix * m + (1 - mix) * t;
+    let best = -Infinity;
+    for (const x of this.row(this.index.get(a))) {
+      for (const y of this.row(this.index.get(b))) {
+        let m = 0, t = 0;
+        for (let d = 0; d < this.half; d++) m += x[d] * y[d];
+        for (let d = this.half; d < this.dims; d++) t += x[d] * y[d];
+        best = Math.max(best, mix * m + (1 - mix) * t);
+      }
+    }
+    return best;
   }
 }
 

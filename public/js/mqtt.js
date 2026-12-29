@@ -31,6 +31,7 @@ export function reader(onPacket) {
         n += (buf[i] & 127) * 128 ** (i - 1);
         if (!(buf[i] & 128)) break;
       }
+      if (n > BIGGEST) throw new Error('Packet too big');
       const end = i + 1 + n;
       if (buf.length < end) return;
       const body = buf.slice(i + 1, end), head = buf[0];
@@ -41,6 +42,7 @@ export function reader(onPacket) {
 }
 
 const KEEPALIVE = 40; // seconds
+const BIGGEST = 1 << 20; // no real message comes near this; a relay may not fill our memory
 
 export class Mqtt {
   /** on: { ready(), message(topic, payload), down() }. Reconnects until close(). */

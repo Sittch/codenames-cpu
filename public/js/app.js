@@ -41,7 +41,7 @@ let room = null; // the online game this device is in, if any
 let game = null;
 // minds: a persona id per CPU seat, or 'any' to draw one each game. risk: 'persona' or a STYLES key.
 let config = {
-  preset: 'guess', seats: PRESETS[0].seats, risk: 'persona', pace: 1300, words: '', lang: 'eng', /* codes joined by + */ hints: false, hintSort: 'best',
+  preset: 'guess', seats: PRESETS[0].seats, risk: 'persona', pace: 1300, words: '', lang: 'eng', /* codes joined by + */ hints: false, hintSort: 'best', gloss: false,
   minds: { red: { spy: 'any', ops: 'any' }, blue: { spy: 'any', ops: 'any' } },
 };
 let minds = null; // this game's CPU players, by team and role
@@ -66,7 +66,7 @@ function read(key) {
 function save() {
   if (room) {
     const solo = read(SAVE) ?? {};
-    solo.config = { ...solo.config, hints: config.hints, hintSort: config.hintSort };
+    solo.config = { ...solo.config, hints: config.hints, hintSort: config.hintSort, gloss: config.gloss };
     try {
       localStorage.setItem(ROOM_SAVE, JSON.stringify({ token: room.token, seat: room.me.seat, state: room.state }));
       if (solo.config.seats) localStorage.setItem(SAVE, JSON.stringify(solo));
@@ -79,7 +79,7 @@ async function restore() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE));
     config = s?.config?.seats?.red ? { ...home, lang: 'eng', ...s.config, ...(s.config.lang === undefined && !s.game ? { lang: home.lang } : {}) }
-      : { ...home, hints: config.hints, hintSort: config.hintSort };
+      : { ...home, hints: config.hints, hintSort: config.hintSort, gloss: config.gloss };
     try { speak(await modelFor(config.lang)); } catch { config.lang = 'eng'; config.words = ''; speak(english); }
     if (model.lang === config.lang && s?.game?.cards?.length === 25 && s.game.cards.every((c) => model.index.has(c.word))) game = s.game;
   } catch { /* nothing usable saved */ }
@@ -121,6 +121,7 @@ function speak(next) {
   model = next;
   document.body.classList.toggle('foreign', model.lang !== 'eng');
   document.body.classList.toggle('mixed', model.langs.length > 1);
+  $('gloss').hidden = model.lang === 'eng';
   // The names on the cards come from the list of languages.
   if (model.langs.length > 1 && !index) loadIndex().then(() => { if (game && !switching && model === next) { buildBoard(); render(); } }, () => {});
 }
@@ -130,10 +131,15 @@ const word = (w) => { const l = langOf(w); return `<span lang="${locale(l)}" dir
 const origin = (w) => (model.langs.length > 1 ? model.langsOf(model.resolve(w) ?? w) : []);
 const shortName = (code) => locale(code).replace('-Hans', '-S').replace('-Hant', '-T').toUpperCase();
 const longName = (code) => nameIn(code, langRow(code)?.[1] ?? shortName(code));
-const originTag = (w) => (origin(w).length ? `<span class="origin">${esc(origin(w).map(longName).join(', '))}</span>` : '');
+/** What a word means in English, if the player wants to see that. */
+const glossOf = (w) => { const k = config.gloss && model.lang !== 'eng' && model.resolve(w); return k ? model.gloss(k) : ''; };
+const originTag = (w) => {
+  const parts = [origin(w).map(longName).join(', '), glossOf(w)].filter(Boolean);
+  return parts.length ? `<span class="origin">${esc(parts.join(' · '))}</span>` : '';
+};
 /** Roughly how wide a word is, in Latin letters, so that it can be made to fit its card. */
 const widthOf = (w) => [...w].reduce((n, c) => n + (/\p{M}/u.test(c) ? 0 : /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(c) ? 2.3
-  : /[a-z' -]/i.test(c) ? 1 : /[\p{Script=Latin}\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Thai}]/u.test(c) ? 1.25 : 1.6), 0);
+  : /[a-z' -]/i.test(c) ? 1 : /[\p{Script=Latin}\p{Script=Hebrew}\p{Script=Thai}]/u.test(c) ? 1.25 : /\p{Script=Arabic}/u.test(c) ? 1.8 : 1.6), 0);
 
 // ---------- CPU players ----------
 /** Give every CPU seat a persona, all different unless the player chose otherwise. */
@@ -245,7 +251,8 @@ function doPass() {
 function humanClue(typed, number) {
   const visible = game.cards.filter((c) => !c.revealed).map((c) => c.word);
   const w = typed.trim().toLowerCase().normalize('NFC');
-  const said = game.turns.some((t) => t.word === w);
+  const same = (x) => model.resolve(x) ?? x; // CORAZON is CORAZÓN
+  const said = game.turns.some((t) => t.word === w || (model.lang !== 'eng' && same(t.word) === same(w)));
   ui.draft = typed;
   ui.number = number;
   const problem = clueProblem(w, visible, model)
@@ -260,8 +267,15 @@ function humanClue(typed, number) {
 
 // ---------- drawing ----------
 function render() {
+  // Redrawing replaces the box someone may be typing in, when the connection drops, say.
+  const at = document.activeElement, id = at?.closest('#action, #hints') ? at.id : '', range = id === 'clue-word' ? [at.selectionStart, at.selectionEnd] : null;
+  $('gloss').setAttribute('aria-pressed', String(config.gloss));
   renderScore();
   renderAction();
+  if (id && $(id) && document.activeElement !== $(id)) {
+    $(id).focus({ preventScroll: true });
+    if (range) $(id).setSelectionRange(...range);
+  }
   renderBoard();
   renderLog();
 }
@@ -436,10 +450,18 @@ function buildBoard() {
       b.querySelector('.tag .compact').textContent = from.length > 2 ? `${shortName(from[0])}+${from.length - 1}` : from.map(shortName).join(' ');
     }
     w.dir = 'auto';
+    const gloss = glossOf(c.word);
+    if (gloss) b.insertAdjacentHTML('beforeend', `<span class="gloss" lang="en" dir="ltr">${esc(gloss)}</span>`);
     b.onclick = () => tapCard(i);
     return b;
   }));
 }
+
+$('gloss').onclick = () => {
+  config.gloss = !config.gloss;
+  save();
+  if (game && !switching) { buildBoard(); render(); }
+};
 
 function tapCard(i) {
   if (!guessing() || game.cards[i].revealed) return;
@@ -486,7 +508,7 @@ function renderBoard() {
     b.querySelector('.mark use').setAttribute('href', key ? `#mark-${c.color}` : '');
     b.querySelector('.art use').setAttribute('href', c.revealed ? `#art-${c.color}` : '');
     b.querySelector('.tip').textContent = ui.picked === i ? tr('Tap again') : votes.has(i) ? `${votes.get(i)}%` : '';
-    b.setAttribute('aria-label', [c.word, ...origin(c.word).map(longName), c.revealed || key ? KIND[c.color] : '',
+    b.setAttribute('aria-label', [c.word, ...origin(c.word).map(longName), glossOf(c.word), c.revealed || key ? KIND[c.color] : '',
       ui.picked === i ? tr('Tap again') : '', votes.has(i) ? `${tr('CPU')} ${votes.get(i)}%` : ''].filter(Boolean).join(', '));
   });
 }

@@ -229,5 +229,6 @@
 "{clue} is a translation of {word}, which is on the board.": "{clue}はボードにある{word}の訳語です。",
 "Done": "完了",
 "Remove {name}": "{name}を外す",
-"Choose as many as you like. The board mixes them, and clues can be in any of them.": "いくつでも選べます。ボードにはすべての言語が混ざり、ヒントはどの言語でも出せます。"
+"Choose as many as you like. The board mixes them, and clues can be in any of them.": "いくつでも選べます。ボードにはすべての言語が混ざり、ヒントはどの言語でも出せます。",
+"English meanings": "英語の意味"
 }

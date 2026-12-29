@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Room, validBody, newToken, isToken } from '../public/js/room.js';
+import { Room, validBody, newToken, isToken, cleanName } from '../public/js/room.js';
 import { packet, reader } from '../public/js/mqtt.js';
 import { newGame, giveClue, guess, rng } from '../public/js/game.js';
 
@@ -176,4 +176,17 @@ test('only well-formed games are accepted', () => {
     assert.equal(validBody(b, known), false, spoil.toString());
   }
   assert.equal(validBody(null, known), false);
+});
+
+test('names cannot hide anything, and the people list cannot be flooded', () => {
+  assert.equal(cleanName('  A\u202Enna\u200B\n '), 'Anna');
+  assert.equal(cleanName(null), '');
+  assert.equal(cleanName('x'.repeat(50)).length, 20);
+  const r = new Room({ token: '0'.repeat(32), me: { id: 'ffffffff', name: 'Me', seat: '' }, valid: () => true, on: { state() {}, people() {}, status() {} } });
+  for (let i = 0; i < 200; i++) r.meet({ id: i.toString(16).padStart(8, '0'), name: 'x', seat: '' });
+  assert.ok(r.people().length <= 41);
+});
+
+test('an oversized packet is refused before it is stored', () => {
+  assert.throws(() => reader(() => {})(new Uint8Array([0x30, 0xff, 0xff, 0xff, 0x7f, 0])), /too big/);
 });

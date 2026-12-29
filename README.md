@@ -34,14 +34,21 @@ There is no server. Each device holds the whole game and sends its moves through
 
 - Messages are encrypted with a key that exists only in the link. Relays see IP addresses and timing, not names, clues or boards. Anyone with the link can join.
 - The relays are meant for testing and promise no uptime. To use your own, edit `RELAYS` in `public/js/room.js`; any MQTT broker with WebSockets works.
+- The last state of a game stays on the relays, still encrypted, until they clear it.
 - Some work and school networks block the ports they use.
 - It relies on trust: a player who opens the browser's developer tools could find the key.
 
 `npm run check-relays` tests the real relays from your computer.
 
+The page itself loads nothing from other sites, fonts included, and its content security policy allows connections only to itself and those relays. If you change `RELAYS`, change the policy in `public/index.html` too.
+
 ## Languages
 
 Press the globe, or **Words in** when starting a game, and pick one language or several. With English, Spanish and Afrikaans, say, the board holds about eight words of each, every card names its language, and clues can be in any of the three. A clue may not translate a word on the board: no DOG for PERRO.
+
+Words spelled alike with different meanings are part of the fun. GIFT is a present in English and poison in German, so a clue can play on either; the CPUs see both too. Expect about one a board, fewer in some mixes.
+
+**English meanings**, above the board, shows what each word and clue means, with unrelated meanings parted by a slash.
 
 There is no limit on how many you mix. The CPU's list of possible clues stays at 9,000 words however many languages share it, so a turn took 0.2 to 0.4 seconds with 1 language and with 300. Dealing takes longer as you add more: under a second with 40.
 
@@ -49,10 +56,10 @@ Menus are translated too, in 18 languages. They follow the words where they can;
 
 | Words the CPU knows | Languages | CPU guessers find, of the words asked for |
 | --- | --- | --- |
-| 2,000 or more | 69 | 1.76 of 2.12 per clue |
-| 500 to 1,999 | 308 | 1.57 of 1.87 |
-| 150 to 499 | 1,320 | 1.42 of 1.67 |
-| 60 to 149 | 1,446 | 1.22 of 1.46 |
+| 2,000 or more | 70 | 1.84 of 2.16 per clue |
+| 500 to 1,999 | 307 | 1.58 of 1.86 |
+| 150 to 499 | 1,320 | 1.39 of 1.64 |
+| 60 to 149 | 1,446 | 1.18 of 1.43 |
 
 (`npm run check-languages` plays a CPU game in every one and prints this. `node tools/check-languages.js 5 eng+spa+afr` tries a mix.)
 
@@ -124,6 +131,8 @@ To rebuild the data, download these into one folder, then run `python3 tools/bui
 ## Credits
 
 `public/data` is derived from [ConceptNet Numberbatch](https://github.com/commonsense/conceptnet-numberbatch) (CC BY-SA 4.0, so the derived data carries the same licence) and [GloVe](https://nlp.stanford.edu/projects/glove/) (PDDL). Clue candidates are filtered with WordNet.
+
+The fonts in `public/fonts` are under the SIL Open Font License.
 
 `public/data/lang` is derived from [ConceptNet 5](https://conceptnet.io) (CC BY-SA 4.0), whose translations come largely from Wiktionary; the [PanLex](https://panlex.org) Swadesh corpus (CC0); [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0); and these [Lexibank](https://github.com/lexibank) datasets (CC BY 4.0), each citing its original authors: [abvd](https://github.com/lexibank/abvd), [bantubvd](https://github.com/lexibank/bantubvd), [birchallchapacuran](https://github.com/lexibank/birchallchapacuran), [bodtkhobwa](https://github.com/lexibank/bodtkhobwa), [bowernpny](https://github.com/lexibank/bowernpny), [carvalhopurus](https://github.com/lexibank/carvalhopurus), [castroyi](https://github.com/lexibank/castroyi), [chaconarawakan](https://github.com/lexibank/chaconarawakan), [clarkkimmun](https://github.com/lexibank/clarkkimmun), [diacl](https://github.com/lexibank/diacl), [dravlex](https://github.com/lexibank/dravlex), [dunnaslian](https://github.com/lexibank/dunnaslian), [galuciotupi](https://github.com/lexibank/galuciotupi), [gerarditupi](https://github.com/lexibank/gerarditupi), [hantganbangime](https://github.com/lexibank/hantganbangime), [hubercolumbian](https://github.com/lexibank/hubercolumbian), [ids](https://github.com/lexibank/ids), [iecor](https://github.com/lexibank/iecor), [johanssonsoundsymbolic](https://github.com/lexibank/johanssonsoundsymbolic), [liusinitic](https://github.com/lexibank/liusinitic), [mannburmish](https://github.com/lexibank/mannburmish), [marrisonnaga](https://github.com/lexibank/marrisonnaga), [mcelhanonhuon](https://github.com/lexibank/mcelhanonhuon), [naganorgyalrongic](https://github.com/lexibank/naganorgyalrongic), [northeuralex](https://github.com/lexibank/northeuralex), [peirosaustroasiatic](https://github.com/lexibank/peirosaustroasiatic), [polyglottaafricana](https://github.com/lexibank/polyglottaafricana), [robinsonap](https://github.com/lexibank/robinsonap), [sagartst](https://github.com/lexibank/sagartst), [savelyevturkic](https://github.com/lexibank/savelyevturkic), [sidwellvietic](https://github.com/lexibank/sidwellvietic), [simsrma](https://github.com/lexibank/simsrma), [smithborneo](https://github.com/lexibank/smithborneo), [starostinhmongmien](https://github.com/lexibank/starostinhmongmien), [starostinkaren](https://github.com/lexibank/starostinkaren), [suntb](https://github.com/lexibank/suntb), [tls](https://github.com/lexibank/tls), [transnewguineaorg](https://github.com/lexibank/transnewguineaorg), [tryonsolomon](https://github.com/lexibank/tryonsolomon), [utoaztecan](https://github.com/lexibank/utoaztecan), [walworthpolynesian](https://github.com/lexibank/walworthpolynesian), [wichmannmixezoquean](https://github.com/lexibank/wichmannmixezoquean), [wold](https://github.com/lexibank/wold), [zgraggenmadang](https://github.com/lexibank/zgraggenmadang). The packs were changed from the sources (reduced, cleaned and linked to English) and carry CC BY-SA 4.0.
 

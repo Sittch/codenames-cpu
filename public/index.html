@@ -4,10 +4,18 @@
 <meta charset="utf-8">
 <title>Multilingual Codenames</title>
 <meta name="claude:search" content="A playable multilingual Codenames-style word association board game against and alongside a computer player. The CPU can be spymaster and give one-word clues, guess from your clues, or act as a guessing partner, with eighteen personas that associate words differently. Boards can mix any number of over 3,000 languages, with clues in any of them. Friends can join from another device through an invite link. Human spymasters can ask for clue suggestions, sorted by risk or words covered. Shows a five by five grid of word cards on a mustard yellow table with red and blue agents, a clue bar and a turn log.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="A word game for friends and computer players, in more than 3,000 languages, as many as you like on one board.">
+<meta property="og:title" content="Multilingual Codenames">
+<meta property="og:description" content="A word game for friends and computer players, in more than 3,000 languages, as many as you like on one board.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sittch.github.io/codenames-cpu/">
+<meta property="og:image" content="https://sittch.github.io/codenames-cpu/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4bd1a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='32' fill='%23d3222a'/%3E%3Crect x='16' width='16' height='32' fill='%231d57b5'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yanone+Kaffeesatz:wght@700&family=Fascinate+Inline&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -40,6 +48,7 @@
       <div id="action"><div class="say"><p class="clue">Setting up</p><p class="note" id="loading">Loading the CPU’s vocabulary</p></div><progress id="bar" max="1" value="0" aria-label="Loading"></progress></div>
     </div>
     <section id="hints" data-own aria-label="Clue suggestions" hidden></section>
+    <button type="button" id="gloss" aria-pressed="false" hidden>English meanings</button>
     <div id="board" data-own role="group" aria-label="Board"></div>
   </section>
   <aside id="side">
@@ -102,7 +111,7 @@
             <select id="pace"><option value="2400">Slow</option><option value="1300">Normal</option><option value="350">Fast</option></select></div>
         </div>
         <label for="words" data-t>Your own words <span class="soft">(optional, at least 25)</span></label>
-        <textarea id="words" rows="3" placeholder="river, piano, dragon, …"></textarea>
+        <textarea id="words" rows="3" maxlength="15000" placeholder="river, piano, dragon, …"></textarea>
       </details>
     </div>
     <div class="bottom"><p id="setup-error" role="alert"></p><button class="main" id="deal" type="submit" data-own>Deal the cards</button></div>

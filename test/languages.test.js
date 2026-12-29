@@ -105,7 +105,6 @@ test('clues may be in any of the languages, but not translate a board word', () 
   assert.equal(cpuMaySay('hond', ['dog'], m), false);
   assert.ok(m.sim('perro', 'hond') > 0.8 && m.sim('perro', 'hond') > m.sim('perro', 'boom') + 0.3);
   assert.equal(m.resolve('dogs'), 'dogs');
-  assert.ok(!mix('eng', 'deu').board[1].includes('gift'), 'false friends stay off the board');
 });
 
 test('CPUs give clues in every language of a mix, and more languages do not add work', () => {
@@ -125,4 +124,18 @@ test('CPUs give clues in every language of a mix, and more languages do not add 
 test('online games accept a list of languages and nothing else', () => {
   for (const ok of ['eng', 'eng+spa+afr', 'zho-Hans+eng']) assert.ok(LANGS.test(ok), ok);
   for (const no of ['', 'eng+', '+eng', 'eng spa', '../x', 'eng+<b>']) assert.ok(!LANGS.test(no), no);
+});
+
+test('false friends keep both meanings, and clues can play on either', () => {
+  const m = mix('eng', 'deu', 'spa');
+  assert.equal(m.senses('gift').length, 2);
+  assert.ok(m.sim('gift', 'present') > 0.25 && m.sim('gift', 'toxic') > 0.4, `${m.sim('gift', 'present')} ${m.sim('gift', 'toxic')}`);
+  assert.match(clueProblem('poison', ['gift'], m).text, /translation/);
+  assert.match(clueProblem('veneno', ['gift'], m).text, /translation/);
+  assert.equal(clueProblem('snake', ['gift'], m), null);
+  assert.match(m.gloss('gift'), /gift \/ poison/);
+  assert.ok(m.board[1].includes('gift'));
+  assert.equal(m.gloss('perro'), 'dog');
+  assert.equal(m.gloss('piano'), '');
+  assert.ok(m.board.flat().some((w) => m.senses(w).length > 1), 'they are dealt too');
 });
