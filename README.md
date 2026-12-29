@@ -2,13 +2,15 @@
 
 Play Codenames in the browser with a CPU in any seat: spymaster, sole guesser, or one guesser among several.
 
+**Play it: https://sittch.github.io/codenames-cpu/**
+
 ```sh
 npm start        # http://localhost:3000  (PORT=8080 npm start to change it)
 npm test         # rules, clue legality, and full CPU-vs-CPU games
 npm run eval     # self-play benchmark
 ```
 
-Needs Node 20 or later. There is nothing to install, no build step and no API key. The CPU runs in the page, so `public/` can go on any static host.
+Needs Node 20 or later. There is nothing to install, no build step and no API key. The CPU runs in the page, so `public/` can go on any static host. Every push to `main` runs the tests, then deploys to GitHub Pages (`.github/workflows/pages.yml`).
 
 ## Ways to play
 
