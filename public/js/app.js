@@ -1,5 +1,5 @@
 import { newGame, shuffle, giveClue, guess, pass, canPass, currentTurn, remaining, publicView, other } from './game.js';
-import { loadModel, loadLanguage, clueProblem, overlaps, ONE_WORD } from './model.js';
+import { loadModel, loadPack, Blend, clueProblem, clashIn, ONE_WORD } from './model.js';
 import { rankClues, sortClues, chooseClue, chooseGuess, CLUE_SORTS, STYLES } from './cpu.js';
 import { Mind, PERSONAS, TOPICS } from './personas.js';
 import { icon, badge } from './emblems.js';
@@ -36,19 +36,20 @@ const FORMATS = [
 ];
 
 let english = null; // the word model everything else is built on
-let model = null; // the word model of the language in play
+let model = null; // the word model of the languages in play
 let room = null; // the online game this device is in, if any
 let game = null;
 // minds: a persona id per CPU seat, or 'any' to draw one each game. risk: 'persona' or a STYLES key.
 let config = {
-  preset: 'guess', seats: PRESETS[0].seats, risk: 'persona', pace: 1300, words: '', lang: 'eng', hints: false, hintSort: 'best',
+  preset: 'guess', seats: PRESETS[0].seats, risk: 'persona', pace: 1300, words: '', lang: 'eng', /* codes joined by + */ hints: false, hintSort: 'best',
   minds: { red: { spy: 'any', ops: 'any' }, blue: { spy: 'any', ops: 'any' } },
 };
 let minds = null; // this game's CPU players, by team and role
 const HINTS_SHOWN = 6;
 const HINT_POOL = 60;
 let home = config; // the settings a new player starts with, in their own language
-let nextLang = 'eng'; // the language chosen for the next game
+let nextLang = 'eng'; // the languages chosen for the next game, joined by +
+let index = null; // every language: [code, English name, own name, words, 1 if in linguists' spelling]
 let switching = false; // while another language loads, nobody can move
 const SORTS = { best: 'Best', risk: 'Lowest risk', words: 'Most words' };
 const wide = matchMedia('(min-width: 1000px)');
@@ -85,24 +86,51 @@ async function restore() {
 }
 
 // ---------- languages ----------
-const packs = new Map();
-/** The word model for a language, loading it the first time. */
-async function modelFor(lang) {
+const packs = new Map(); // language files, by code
+let blends = []; // the last few word models made from them
+const codes = (lang) => lang.split('+');
+/** The word model for one or more languages, if their files are here. */
+function modelOf(lang) {
   if (lang === 'eng') return english;
-  if (!packs.has(lang)) packs.set(lang, await loadLanguage(english, lang, TOPICS));
-  return packs.get(lang);
+  let m = blends.find((b) => b.lang === lang);
+  if (!m && codes(lang).every((c) => c === 'eng' || packs.has(c))) {
+    m = new Blend(english, codes(lang), Object.fromEntries(packs), TOPICS);
+    blends = [m, ...blends].slice(0, 2);
+  }
+  return m ?? null;
+}
+const loading = new Map();
+function fetchPack(code) {
+  if (code === 'eng' || packs.has(code)) return null;
+  if (!loading.has(code)) loading.set(code, loadPack(code).then((p) => { packs.set(code, p); }).finally(() => loading.delete(code)));
+  return loading.get(code);
+}
+/** The same, fetching what is missing. */
+async function modelFor(lang) {
+  const list = codes(lang);
+  for (let i = 0; i < list.length; i += 20) await Promise.all(list.slice(i, i + 20).map(fetchPack));
+  return modelOf(lang);
 }
 const locale = (lang) => { try { return Intl.getCanonicalLocales(lang)[0]; } catch { return lang.split('-')[0]; } };
-/** Words as they look on the cards. Phonetic spellings and Georgian have no capitals to speak of. */
-const plainCase = () => model.ling || model.lang === 'kat';
-const up = (w) => (plainCase() ? w : w.toLocaleUpperCase(locale(model.lang)));
+/** The language to show a word in. Words spelled alike in several count as the first; unknown ones as anyone's guess. */
+const langOf = (w) => model.langsOf(model.resolve(w) ?? w)[0] ?? model.langs[0];
+/** Phonetic spellings and Georgian have no capitals to speak of. */
+const plainCase = (lang) => lang === 'kat' || Boolean(packs.get(lang)?.ling);
+const up = (w) => (plainCase(langOf(w)) ? w : w.toLocaleUpperCase(locale(langOf(w))));
 function speak(next) {
   model = next;
-  for (const id of ['board', 'action', 'hints', 'log']) $(id).classList.toggle('plain-case', plainCase());
   document.body.classList.toggle('foreign', model.lang !== 'eng');
+  document.body.classList.toggle('mixed', model.langs.length > 1);
+  // The names on the cards come from the list of languages.
+  if (model.langs.length > 1 && !index) loadIndex().then(() => { if (game && !switching && model === next) { buildBoard(); render(); } }, () => {});
 }
-/** Marks text as being in the language of the words, for fonts, capitals and screen readers. */
-const word = (w) => `<span lang="${locale(model.lang)}" dir="auto">${esc(w)}</span>`;
+/** Marks text as being in its language, for fonts, capitals and screen readers. */
+const word = (w) => { const l = langOf(w); return `<span lang="${locale(l)}" dir="auto"${plainCase(l) ? ' class="as-is"' : ''}>${esc(w)}</span>`; };
+/** The languages a word is from, for games that mix them. */
+const origin = (w) => (model.langs.length > 1 ? model.langsOf(model.resolve(w) ?? w) : []);
+const shortName = (code) => locale(code).replace('-Hans', '-S').replace('-Hant', '-T').toUpperCase();
+const longName = (code) => nameIn(code, langRow(code)?.[1] ?? shortName(code));
+const originTag = (w) => (origin(w).length ? `<span class="origin">${esc(origin(w).map(longName).join(', '))}</span>` : '');
 /** Roughly how wide a word is, in Latin letters, so that it can be made to fit its card. */
 const widthOf = (w) => [...w].reduce((n, c) => n + (/\p{M}/u.test(c) ? 0 : /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(c) ? 2.3
   : /[a-z' -]/i.test(c) ? 1 : /[\p{Script=Latin}\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Thai}]/u.test(c) ? 1.25 : 1.6), 0);
@@ -304,7 +332,7 @@ function renderClueForm(box) {
   const nums = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
   const ops = minds[game.turn].ops;
   box.innerHTML = `<form id="clue-form"><div class="word"><label for="clue-word">${tr('Your one-word clue')}</label>
-      <input id="clue-word" lang="${locale(model.lang)}" dir="auto" autocomplete="off" autocapitalize="none" spellcheck="true" maxlength="30" aria-describedby="clue-error" value="${esc(ui.draft)}"></div>
+      <input id="clue-word" ${model.langs.length > 1 ? '' : `lang="${locale(model.lang)}"`} dir="auto" autocomplete="off" autocapitalize="none" spellcheck="true" maxlength="30" aria-describedby="clue-error" value="${esc(ui.draft)}"></div>
     <div class="count"><label for="clue-number">${tr('Cards')}</label><select id="clue-number">${nums.map((n) => `<option value="${n}" ${n === ui.number ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     <button type="submit" class="go">${tr('Give clue')}</button><button type="button" id="suggest" aria-expanded="${config.hints}" aria-controls="hints">${config.hints ? tr('Hide suggestions') : tr('Suggest clues')}</button>
     <p class="error" id="clue-error" role="alert">${esc(ui.error)}</p>
@@ -329,7 +357,7 @@ function renderGuessing(box) {
   }
   if (people && spy) note += ` <span class="from">${tr('Clue from {name}.', { name: `<b>${tr(spy.persona.name)}</b>` })} ${tr(spy.persona.blurb)}</span>`;
   const top = ui.advice && !ui.advice.pass && model.resolve(turn.word) ? ui.advice.picks[0] : null;
-  box.innerHTML = say(`${word(turn.word)} <span class="num">${turn.number}</span>`, note) + (people ? `<div class="acts">
+  box.innerHTML = say(`${word(turn.word)} <span class="num">${turn.number}</span>${originTag(turn.word)}`, note) + (people ? `<div class="acts">
     <button id="guess" class="go" ${ui.picked === null ? 'disabled' : ''}>${ui.picked === null ? tr('Pick a card') : tr('Guess {word}', { word: word(game.cards[ui.picked].word) })}</button>
     ${top ? `<button id="trust">${tr('Take the CPU’s pick')}</button>` : ''}
     <button id="stop" ${canPass(game) ? '' : `disabled title="${tr('Make at least one guess first')}"`}>${tr('End turn')}</button></div>` : '');
@@ -348,7 +376,7 @@ function renderHints(focusId) {
     <div class="list">${shown.map((h, i) => {
     const pct = Math.round(h.risk * 100);
     return `<button type="button" class="hint" id="hint-${i}" data-word="${esc(h.word)}" data-number="${h.number}">
-      <span class="line"><b>${word(h.word)}</b><span class="num">${h.number}</span></span>
+      <span class="line"><b>${word(h.word)}</b><span class="num">${h.number}</span></span>${originTag(h.word)}
       <span>${h.intended.map(word).join(', ')}</span>
       <span class="risk ${level(h.risk)}"><i><i style="width:${Math.max(3, pct)}%"></i></i>${tr('Risk: {n}%', { n: pct < 1 ? '<1'.replace('<', '&lt;') : pct })}</span>
       ${h.danger && pct >= 1 ? `<span class="odds">${tr('Could be read as {word} ({kind})', { word: word(h.danger.word), kind: KIND[h.danger.color] })}</span>` : ''}</button>`;
@@ -396,10 +424,17 @@ function buildBoard() {
     const b = document.createElement('button');
     b.type = 'button';
     b.style.setProperty('--n', Math.max(4, widthOf(c.word)));
-    b.innerHTML = '<svg class="mark" aria-hidden="true"><use/></svg><span class="w"></span><svg class="art" viewBox="0 0 100 60" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use/></svg><span class="tip"></span>';
+    b.innerHTML = '<svg class="mark" aria-hidden="true"><use/></svg><span class="w"></span><svg class="art" viewBox="0 0 100 60" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use/></svg><span class="tip"></span>'
+      + (model.langs.length > 1 ? '<span class="tag" aria-hidden="true"><span class="roomy"></span><span class="compact"></span></span>' : '');
     const w = b.querySelector('.w');
     w.textContent = c.word;
-    w.lang = locale(model.lang);
+    w.lang = locale(langOf(c.word));
+    w.classList.toggle('as-is', plainCase(langOf(c.word)));
+    const from = origin(c.word);
+    if (from.length) {
+      b.querySelector('.tag .roomy').textContent = from.length > 2 ? from.map(shortName).join(' ') : from.map(longName).join(', ');
+      b.querySelector('.tag .compact').textContent = from.length > 2 ? `${shortName(from[0])}+${from.length - 1}` : from.map(shortName).join(' ');
+    }
     w.dir = 'auto';
     b.onclick = () => tapCard(i);
     return b;
@@ -451,7 +486,7 @@ function renderBoard() {
     b.querySelector('.mark use').setAttribute('href', key ? `#mark-${c.color}` : '');
     b.querySelector('.art use').setAttribute('href', c.revealed ? `#art-${c.color}` : '');
     b.querySelector('.tip').textContent = ui.picked === i ? tr('Tap again') : votes.has(i) ? `${votes.get(i)}%` : '';
-    b.setAttribute('aria-label', [c.word, c.revealed || key ? KIND[c.color] : '',
+    b.setAttribute('aria-label', [c.word, ...origin(c.word).map(longName), c.revealed || key ? KIND[c.color] : '',
       ui.picked === i ? tr('Tap again') : '', votes.has(i) ? `${tr('CPU')} ${votes.get(i)}%` : ''].filter(Boolean).join(', '));
   });
 }
@@ -471,7 +506,7 @@ function renderLog() {
 function freshGame() {
   const own = parseWords(config.words);
   clearTimeout(timer);
-  game = newGame(own.length ? own : model.board, Math.random, model.lang === 'eng' ? undefined : overlaps);
+  game = newGame(own.length ? own : model.board, Math.random, clashIn(model));
   Object.assign(ui, { draft: '', number: '2', last: null, keyShown: false });
   wakeMinds();
   buildBoard();
@@ -483,12 +518,12 @@ function deal() {
   advance(`${tr('New game')}. ${Team[game.turn]}: ${tr('Playing')}`);
 }
 
-const parseWords = (text, lang = config.lang) => [...new Set(text.toLowerCase().normalize('NFC').split(lang === 'vie' ? /\s*[\n,;，、]\s*/ : /[\s,;，、،]+/).map((w) => w.trim()).filter(Boolean))];
+const parseWords = (text, lang = config.lang) => [...new Set(text.toLowerCase().normalize('NFC').split(codes(lang).includes('vie') ? /\s*[\n,;，、]\s*/ : /[\s,;，、،]+/).map((w) => w.trim()).filter(Boolean))];
 
 const choices = (list, name, chosen) => list.map((p) => `<label><input type="radio" name="${name}" id="${name}-${p.id}" value="${p.id}" ${p.id === chosen ? 'checked' : ''}>${icon(p.icon ?? p.id)}<b>${p.raw ? p.name : tr(p.name)}</b><span>${p.raw ? p.text : tr(p.text)}</span></label>`).join('');
 
-function openSetup() {
-  if (!$('langs').open) nextLang = config.lang;
+function openSetup(lang) {
+  nextLang = lang ?? config.lang;
   showLang();
   const list = room ? FORMATS : PRESETS;
   $('presets').innerHTML = choices(list, 'preset', list.some((p) => p.id === config.preset) ? config.preset : 'custom');
@@ -496,7 +531,7 @@ function openSetup() {
   fillSeats(config.seats);
   $('risk').value = config.risk;
   $('pace').value = String(config.pace);
-  $('words').value = config.words;
+  $('words').value = nextLang === config.lang ? config.words : '';
   $('custom').open = config.preset === 'custom';
   showSetupStep();
   $('setup-error').textContent = '';
@@ -556,7 +591,7 @@ $('setup-form').onsubmit = (e) => {
     $('setup').close();
     return;
   }
-  const speech = nextLang === 'eng' ? english : packs.get(nextLang);
+  const speech = modelOf(nextLang);
   if (!speech) return;
   const words = parseWords($('words').value, nextLang);
   const unknown = words.filter((w) => !speech.index.has(w));
@@ -571,7 +606,7 @@ $('setup-form').onsubmit = (e) => {
     pace: Number($('pace').value), words: words.join(', '), lang: nextLang,
   };
   if (!error && words.length) {
-    try { newGame(words); } catch { error = tr('Your list needs at least 25 words, not counting ones that contain each other, like snow and snowman.'); }
+    try { newGame(words, Math.random, clashIn(speech)); } catch { error = tr('Your list needs at least 25 words, not counting ones that contain each other, like snow and snowman.'); }
   }
   if (error) { $('custom').open = true; $('setup-error').textContent = error; $('words').focus(); return; }
   if (room && !room.synced) { $('setup-error').textContent = tr('You’re offline right now. Try again once you’re reconnected.'); return; }
@@ -600,7 +635,6 @@ for (const d of [$('setup'), $('guide'), $('online'), $('langs')]) {
 // ---------- choosing a language ----------
 const MENU_SAVE = 'codenames-cpu:menus';
 const LISTED = 60;
-let index = null; // [code, English name, own name, words, 1 if in linguists' spelling]
 const plain = (x) => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 /** A language's name in the menu language, where the browser knows it. */
 function nameIn(code, fallback) {
@@ -608,11 +642,12 @@ function nameIn(code, fallback) {
   try { return new Intl.DisplayNames([menu], { type: 'language', fallback: 'none' }).of(locale(code)) ?? fallback; } catch { return fallback; }
 }
 const langRow = (code) => (code === 'eng' ? ['eng', 'English', '', 9000, 0] : index?.find((l) => l[0] === code));
+/** What a language calls itself, if known. */
+const ownName = (code) => Object.values(MENUS).find((m) => m[1] === code)?.[0] ?? (langRow(code) ? langRow(code)[2] || langRow(code)[1] : null);
 function showLang() {
-  const row = langRow(nextLang), own = Object.values(MENUS).find((m) => m[1] === nextLang)?.[0];
-  const name = own ?? (row ? row[2] || row[1] : nextLang);
-  for (const b of document.querySelectorAll('.lang-name')) b.textContent = name;
-  if (!row && !own) loadIndex().then(showLang, () => {});
+  const list = codes(nextLang), names = list.slice(0, 3).map((c) => ownName(c) ?? c);
+  for (const b of document.querySelectorAll('.lang-name')) b.textContent = names.join(', ') + (list.length > 3 ? ` +${list.length - 3}` : '');
+  if (!index && list.some((c) => !ownName(c))) loadIndex().then(showLang, () => {});
 }
 async function loadIndex() {
   if (index) return;
@@ -622,7 +657,11 @@ async function loadIndex() {
   index = [['eng', 'English', '', 9000, 0], ...list].map((l) => [...l, plain(`${l[1]} ${l[2]} ${l[0]}`)]);
 }
 
+let langsBefore = null; // the choice when the dialog opened outside another one
 async function openLangs() {
+  langsBefore = null;
+  if (!$('setup').open && !$('online').open) langsBefore = nextLang = config.lang;
+  $('chosen').innerHTML = '';
   $('langs-error').textContent = '';
   $('lang-find').value = '';
   $('menus').value = read(MENU_SAVE) ?? 'auto';
@@ -643,38 +682,66 @@ function listLangs() {
   } else {
     // Languages with translated menus first, and this browser's before those.
     const mine = (navigator.languages ?? []).map((x) => MENUS[menuFor(x)]?.[1]);
-    const rank = (l) => (l[0] === nextLang ? 0 : mine.includes(l[0]) ? 1 : menuFor(l[0]) ? 2 : 3);
+    const rank = (l) => (codes(nextLang).includes(l[0]) ? 0 : mine.includes(l[0]) ? 1 : menuFor(l[0]) ? 2 : 3);
     rows = [...index].sort((a, b) => rank(a) - rank(b));
   }
   const shown = rows.slice(0, LISTED);
   $('lang-list').innerHTML = shown.map((l) => {
     const name = esc(nameIn(l[0], l[1])), own = l[2] && l[2] !== name ? `<span lang="${locale(l[0])}" dir="auto">${esc(l[2])}</span>` : '';
-    return `<li><button type="button" data-lang="${l[0]}" aria-current="${l[0] === nextLang}"><b>${name}</b>${own}<small>${tr('{n} words', { n: l[3].toLocaleString(menu) })}${l[4] ? ` · ${tr('phonetic spelling')}` : ''}</small></button></li>`;
+    return `<li><button type="button" data-lang="${l[0]}" aria-pressed="${codes(nextLang).includes(l[0])}"><b>${name}</b>${own}<small>${tr('{n} words', { n: l[3].toLocaleString(menu) })}${l[4] ? ` · ${tr('phonetic spelling')}` : ''}</small></button></li>`;
   }).join('');
+  showChosen();
   $('lang-count').textContent = shown.length ? tr('Languages: {n}', { n: rows.length.toLocaleString(menu) }) + (rows.length > LISTED ? `. ${tr('Search to find more.')}` : '')
     : tr('No language found. Try its English name or its three-letter code.');
 }
+/** The languages picked so far, and which rows of the list they are. */
+function showChosen() {
+  const list = codes(nextLang);
+  $('chosen').innerHTML = list.map((c) => `<li><button type="button" data-lang="${c}" ${list.length > 1 ? '' : 'disabled'} aria-label="${esc(tr('Remove {name}', { name: longName(c) }))}">${esc(longName(c))}${list.length > 1 ? '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>' : ''}</button></li>`).join('');
+  for (const b of $('lang-list').querySelectorAll('button')) b.setAttribute('aria-pressed', String(list.includes(b.dataset.lang)));
+}
+/** Menus follow the words, unless the player set them: this browser's language if it is among them. */
+function autoMenu(lang) {
+  const list = codes(lang).map(menuFor).filter(Boolean);
+  return list.includes(browserMenu()) ? browserMenu() : list[0] ?? browserMenu();
+}
 $('lang-find').oninput = () => { if (index) listLangs(); };
-$('lang-find').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('lang-list').querySelector('button')?.click(); } };
-$('lang-list').onclick = async (e) => {
+$('lang-find').onkeydown = (e) => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  if (!$('lang-find').value.trim()) return;
+  $('lang-list').querySelector('button')?.click();
+  $('lang-find').select();
+};
+/** Add a language to the mix, or take it out. One always stays. */
+async function toggleLang(code, b) {
+  $('langs-error').textContent = '';
+  if (!codes(nextLang).includes(code)) {
+    b.setAttribute('aria-busy', 'true');
+    try { await fetchPack(code); } catch (err) {
+      console.error(err);
+      $('langs-error').textContent = tr('The word data didn’t arrive. Check your connection and reload.');
+      return;
+    } finally { b.removeAttribute('aria-busy'); }
+    if (!$('langs').open || codes(nextLang).includes(code)) return;
+    nextLang += `+${code}`;
+  } else {
+    if (codes(nextLang).length === 1) return;
+    nextLang = codes(nextLang).filter((c) => c !== code).join('+');
+  }
+  $('words').value = nextLang === config.lang ? config.words : ''; // a word list belongs to its languages
+  if (read(MENU_SAVE) === null) await changeMenu(autoMenu(nextLang));
+  showChosen();
+  showLang();
+}
+$('lang-list').onclick = (e) => { const b = e.target.closest('button'); if (b) toggleLang(b.dataset.lang, b); };
+$('chosen').onclick = async (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  const lang = b.dataset.lang;
-  $('langs-error').textContent = '';
-  b.setAttribute('aria-busy', 'true');
-  try { await modelFor(lang); } catch (err) {
-    console.error(err);
-    b.removeAttribute('aria-busy');
-    $('langs-error').textContent = tr('The word data didn’t arrive. Check your connection and reload.');
-    return;
-  }
-  if (!$('langs').open) return;
-  if (lang !== nextLang) $('words').value = ''; // a word list belongs to its language
-  nextLang = lang;
-  if (read(MENU_SAVE) === null) await changeMenu(menuFor(lang) ?? browserMenu());
-  if (!$('setup').open && !$('online').open) { openSetup(); nextLang = lang; $('words').value = lang === config.lang ? config.words : ''; }
-  showLang();
-  $('langs').close();
+  const at = [...$('chosen').querySelectorAll('button')].indexOf(b);
+  await toggleLang(b.dataset.lang, b);
+  const rest = $('chosen').querySelectorAll('button:enabled');
+  (rest[Math.min(at, rest.length - 1)] ?? $('lang-find')).focus();
 };
 $('menus').innerHTML = `<option value="auto"></option>${Object.entries(MENUS).map(([id, [name]]) => `<option value="${id}">${name}</option>`).join('')}`;
 $('menus').onchange = async (e) => {
@@ -682,7 +749,7 @@ $('menus').onchange = async (e) => {
   try {
     if (code === 'auto') localStorage.removeItem(MENU_SAVE); else localStorage.setItem(MENU_SAVE, JSON.stringify(code));
   } catch { /* private mode */ }
-  await changeMenu(code === 'auto' ? menuFor(nextLang) ?? browserMenu() : code);
+  await changeMenu(code === 'auto' ? autoMenu(nextLang) : code);
   listLangs();
 };
 
@@ -706,12 +773,18 @@ async function changeMenu(code) {
 function relabel() {
   fillPersonas();
   $('menus').options[0].textContent = tr('Same as the words, if available');
-  $('langs-close').textContent = tr('Close');
+  $('langs-close').textContent = tr('Done');
   renderNet();
 }
 for (const b of document.querySelectorAll('.lang-open')) b.onclick = () => { if (english) openLangs(); };
 $('langs-close').onclick = () => $('langs').close();
-$('langs').addEventListener('close', schedule);
+$('langs').addEventListener('close', () => {
+  // Changed from the table itself: go on to deal a game with it.
+  if (langsBefore !== null && langsBefore !== nextLang && english) {
+    const lang = nextLang;
+    openSetup(lang);
+  } else schedule();
+});
 
 // ---------- online ----------
 const SEAT_INFO = {
@@ -721,7 +794,7 @@ const SEAT_INFO = {
 const seatName = (id) => tr(SEAT_INFO[id][0]);
 const known = {
   // A language not loaded yet is checked again once it is.
-  word: (w, lang) => { const m = lang === 'eng' ? english : packs.get(lang); return m ? m.index.has(w) : typeof w === 'string' && w.length <= 30 && ONE_WORD.test(w); },
+  word: (w, lang) => { const m = lang === 'eng' ? english : blends.find((b) => b.lang === lang); return m ? m.index.has(w) : typeof w === 'string' && w.length <= 30 && ONE_WORD.test(w); },
   persona: (id) => Object.hasOwn(PERSONAS, id), risk: (r) => r === 'persona' || Object.hasOwn(STYLES, r) };
 const tableOf = () => ({ preset: config.preset, seats: config.seats, minds: config.minds, risk: config.risk, pace: config.pace, words: config.words, lang: config.lang });
 const openSeats = (table) => SEATS.filter(([t, r]) => table.seats[t][r] !== 'cpu').map(([t, r]) => `${t}-${r}`);
@@ -857,7 +930,7 @@ function renderNet() {
   const here = room ? room.people().filter((p) => !p.away).length : 0;
   button.className = room ? (room.synced ? 'live' : 'wait') : '';
   button.innerHTML = room ? tr('{n} online', { n: here }) : `<span class="roomy">${tr('Play online')}</span><span class="compact">${tr('Online')}</span>`;
-  document.title = `${room && game && document.hidden && myMove() ? `${tr('Your turn')}: ` : ''}${tr('Codenames with a CPU')}`;
+  document.title = `${room && game && document.hidden && myMove() ? `${tr('Your turn')}: ` : ''}Multilingual Codenames`;
   let text = '', invite = false;
   if (room && !room.synced) {
     text = Date.now() - room.since < 8000 ? tr('Connecting…')
@@ -892,7 +965,7 @@ async function copyLink(button) {
 }
 
 function openOnline() {
-  if (!$('setup').open && !$('langs').open) nextLang = config.lang;
+  if (!$('setup').open) nextLang = config.lang;
   $('player-name').value = room?.me.name ?? savedName();
   $('online-error').textContent = '';
   $('formats').innerHTML = choices(FORMATS.slice(0, -1), 'format', 'coop');
@@ -942,7 +1015,7 @@ $('online').addEventListener('close', () => {
   if (!game && !room) openSetup(); else schedule();
 });
 $('invite-copy').onclick = () => copyLink($('invite-copy'));
-$('invite-share').onclick = () => navigator.share({ title: 'Codenames', text: tr('Play Codenames with me'), url: inviteLink() }).catch(() => {});
+$('invite-share').onclick = () => navigator.share({ title: 'Multilingual Codenames', text: tr('Play Codenames with me'), url: inviteLink() }).catch(() => {});
 $('seat-list').onchange = (e) => {
   const id = e.target.value;
   chosen = true;
@@ -976,7 +1049,7 @@ $('online-form').onsubmit = async (e) => {
     return joined;
   }
   const format = FORMATS.find((f) => f.id === document.querySelector('[name=format]:checked').value);
-  const speech = nextLang === 'eng' ? english : packs.get(nextLang);
+  const speech = modelOf(nextLang);
   if (!speech) return;
   save(); // keep the solo game for later
   config = { ...config, preset: format.id, seats: format.seats, words: nextLang === config.lang ? config.words : '', lang: nextLang };
@@ -1051,7 +1124,7 @@ $('board').innerHTML = BLANK;
 collect(document.body);
 try {
   const saved = read(SAVE)?.config, preferred = read(MENU_SAVE);
-  const first = preferred in MENUS ? preferred : (saved && menuFor(saved.lang ?? 'eng')) || browserMenu();
+  const first = preferred in MENUS ? preferred : (saved && autoMenu(saved.lang ?? 'eng')) || browserMenu();
   await setMenu(first).catch(console.error);
   relabel();
   english = model = await loadModel((p) => { $('bar').value = p; });

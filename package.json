@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Play Codenames in the browser with a CPU spymaster or CPU guessers",
+  "description": "Play multilingual Codenames in the browser with a CPU spymaster or CPU guessers",
   "scripts": {
     "start": "node tools/serve.js",
     "test": "node --test",

@@ -134,7 +134,6 @@
 "Play online": "ऑनलाइन खेलें",
 "Online": "ऑनलाइन",
 "Your turn": "आपकी बारी",
-"Codenames with a CPU": "CPU के साथ Codenames",
 "Connecting…": "जुड़ रहा है…",
 "Waiting for the other player. The game loads as soon as one of them has it open.": "दूसरे खिलाड़ी का इंतज़ार है। आप में से कोई भी खेल खोलेगा तो वह लोड हो जाएगा।",
 "Still trying to connect. Check your internet; some work and school networks block online play.": "जुड़ने की कोशिश जारी है। इंटरनेट जाँचें; कुछ दफ़्तर और स्कूल के नेटवर्क ऑनलाइन खेल रोकते हैं।",
@@ -226,5 +225,9 @@
 "Kid": "बच्चा",
 "Thinks in toys, cartoons and school. Knows only simple words.": "खिलौनों, कार्टून और स्कूल में सोचता है। केवल सरल शब्द जानता है।",
 "Literalist": "शब्दशः",
-"Takes every word at face value. No hobbies, few surprises.": "हर शब्द को जस का तस लेता है। कोई शौक़ नहीं, कम हैरानी।"
+"Takes every word at face value. No hobbies, few surprises.": "हर शब्द को जस का तस लेता है। कोई शौक़ नहीं, कम हैरानी।",
+"{clue} is a translation of {word}, which is on the board.": "{clue} बोर्ड के शब्द {word} का अनुवाद है।",
+"Done": "हो गया",
+"Remove {name}": "{name} हटाएँ",
+"Choose as many as you like. The board mixes them, and clues can be in any of them.": "जितनी चाहें उतनी भाषाएँ चुनें। बोर्ड पर वे मिली-जुली होंगी, और संकेत किसी भी भाषा में हो सकते हैं।"
 }

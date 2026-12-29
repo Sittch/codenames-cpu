@@ -134,7 +134,6 @@
 "Play online": "Main online",
 "Online": "Online",
 "Your turn": "Giliranmu",
-"Codenames with a CPU": "Codenames dengan CPU",
 "Connecting…": "Menyambung…",
 "Waiting for the other player. The game loads as soon as one of them has it open.": "Menunggu pemain lain. Permainan dimuat begitu salah satu dari kalian membukanya.",
 "Still trying to connect. Check your internet; some work and school networks block online play.": "Masih mencoba menyambung. Periksa internetmu; sebagian jaringan kantor dan sekolah memblokir permainan online.",
@@ -226,5 +225,9 @@
 "Kid": "Anak",
 "Thinks in toys, cartoons and school. Knows only simple words.": "Memikirkan mainan, kartun, dan sekolah. Hanya tahu kata sederhana.",
 "Literalist": "Si Harfiah",
-"Takes every word at face value. No hobbies, few surprises.": "Mengartikan setiap kata apa adanya. Tanpa hobi, jarang mengejutkan."
+"Takes every word at face value. No hobbies, few surprises.": "Mengartikan setiap kata apa adanya. Tanpa hobi, jarang mengejutkan.",
+"{clue} is a translation of {word}, which is on the board.": "{clue} adalah terjemahan dari {word}, yang ada di papan.",
+"Done": "Selesai",
+"Remove {name}": "Hapus {name}",
+"Choose as many as you like. The board mixes them, and clues can be in any of them.": "Pilih sebanyak yang kamu mau. Papan mencampur semuanya, dan petunjuk boleh dalam bahasa mana pun di antaranya."
 }

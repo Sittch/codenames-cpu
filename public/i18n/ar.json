@@ -134,7 +134,6 @@
 "Play online": "العب عبر الإنترنت",
 "Online": "عبر الإنترنت",
 "Your turn": "دورك الآن",
-"Codenames with a CPU": "Codenames مع CPU",
 "Connecting…": "جارٍ الاتصال…",
 "Waiting for the other player. The game loads as soon as one of them has it open.": "في انتظار اللاعب الآخر. تُحمَّل اللعبة فور أن يفتحها أحدكما.",
 "Still trying to connect. Check your internet; some work and school networks block online play.": "ما زلنا نحاول الاتصال. تحقق من الإنترنت؛ بعض شبكات العمل والمدارس تحجب اللعب عبر الإنترنت.",
@@ -226,5 +225,9 @@
 "Kid": "الطفل",
 "Thinks in toys, cartoons and school. Knows only simple words.": "يفكر في الدمى والرسوم المتحركة والمدرسة. لا يعرف إلا الكلمات البسيطة.",
 "Literalist": "الملتزم بالحرف",
-"Takes every word at face value. No hobbies, few surprises.": "يأخذ كل كلمة بمعناها الظاهر. بلا هوايات وقليل المفاجآت."
+"Takes every word at face value. No hobbies, few surprises.": "يأخذ كل كلمة بمعناها الظاهر. بلا هوايات وقليل المفاجآت.",
+"{clue} is a translation of {word}, which is on the board.": "{clue} ترجمة للكلمة {word} الموجودة على اللوحة.",
+"Done": "تم",
+"Remove {name}": "إزالة {name}",
+"Choose as many as you like. The board mixes them, and clues can be in any of them.": "اختر ما تشاء من اللغات. تمتزج على اللوحة، ويمكن أن تكون التلميحات بأيٍّ منها."
 }

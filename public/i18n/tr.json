@@ -134,7 +134,6 @@
 "Play online": "Çevrimiçi oyna",
 "Online": "Çevrimiçi",
 "Your turn": "Sıra sende",
-"Codenames with a CPU": "CPU ile Codenames",
 "Connecting…": "Bağlanıyor…",
 "Waiting for the other player. The game loads as soon as one of them has it open.": "Diğer oyuncu bekleniyor. Biriniz oyunu açar açmaz yüklenecek.",
 "Still trying to connect. Check your internet; some work and school networks block online play.": "Hâlâ bağlanmaya çalışıyor. İnternetini kontrol et; bazı iş ve okul ağları çevrimiçi oyunu engeller.",
@@ -226,5 +225,9 @@
 "Kid": "Çocuk",
 "Thinks in toys, cartoons and school. Knows only simple words.": "Oyuncaklar, çizgi filmler ve okulla düşünür. Yalnızca basit kelimeler bilir.",
 "Literalist": "Kelimesi Kelimesine",
-"Takes every word at face value. No hobbies, few surprises.": "Her kelimeyi olduğu gibi alır. Hobisi yok, sürprizi az."
+"Takes every word at face value. No hobbies, few surprises.": "Her kelimeyi olduğu gibi alır. Hobisi yok, sürprizi az.",
+"{clue} is a translation of {word}, which is on the board.": "{clue}, tahtadaki {word} kelimesinin çevirisi.",
+"Done": "Tamam",
+"Remove {name}": "Kaldır: {name}",
+"Choose as many as you like. The board mixes them, and clues can be in any of them.": "İstediğin kadar seç. Tahtada karışırlar, ipuçları da herhangi birinde olabilir."
 }

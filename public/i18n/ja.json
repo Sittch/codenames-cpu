@@ -134,7 +134,6 @@
 "Play online": "オンラインで遊ぶ",
 "Online": "オンライン",
 "Your turn": "あなたの番",
-"Codenames with a CPU": "CPUとCodenames",
 "Connecting…": "接続中…",
 "Waiting for the other player. The game loads as soon as one of them has it open.": "相手を待っています。どちらかがゲームを開くと読み込まれます。",
 "Still trying to connect. Check your internet; some work and school networks block online play.": "接続を試みています。インターネットを確認してください。職場や学校のネットワークでは使えないことがあります。",
@@ -226,5 +225,9 @@
 "Kid": "子ども",
 "Thinks in toys, cartoons and school. Knows only simple words.": "おもちゃ、アニメ、学校で考えます。簡単な言葉しか知りません。",
 "Literalist": "字義派",
-"Takes every word at face value. No hobbies, few surprises.": "どの単語も文字どおりに受け取ります。趣味はなく、意外性も少なめ。"
+"Takes every word at face value. No hobbies, few surprises.": "どの単語も文字どおりに受け取ります。趣味はなく、意外性も少なめ。",
+"{clue} is a translation of {word}, which is on the board.": "{clue}はボードにある{word}の訳語です。",
+"Done": "完了",
+"Remove {name}": "{name}を外す",
+"Choose as many as you like. The board mixes them, and clues can be in any of them.": "いくつでも選べます。ボードにはすべての言語が混ざり、ヒントはどの言語でも出せます。"
 }

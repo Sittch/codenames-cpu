@@ -134,7 +134,6 @@
 "Play online": "Chơi trực tuyến",
 "Online": "Trực tuyến",
 "Your turn": "Đến lượt bạn",
-"Codenames with a CPU": "Codenames với CPU",
 "Connecting…": "Đang kết nối…",
 "Waiting for the other player. The game loads as soon as one of them has it open.": "Đang chờ người chơi kia. Ván sẽ tải ngay khi một trong hai người mở nó.",
 "Still trying to connect. Check your internet; some work and school networks block online play.": "Vẫn đang thử kết nối. Hãy kiểm tra mạng; một số mạng ở công ty và trường học chặn chơi trực tuyến.",
@@ -226,5 +225,9 @@
 "Kid": "Trẻ con",
 "Thinks in toys, cartoons and school. Knows only simple words.": "Nghĩ về đồ chơi, hoạt hình và trường học. Chỉ biết từ đơn giản.",
 "Literalist": "Người nghĩa đen",
-"Takes every word at face value. No hobbies, few surprises.": "Hiểu mọi từ theo nghĩa đen. Không sở thích, ít bất ngờ."
+"Takes every word at face value. No hobbies, few surprises.": "Hiểu mọi từ theo nghĩa đen. Không sở thích, ít bất ngờ.",
+"{clue} is a translation of {word}, which is on the board.": "{clue} là bản dịch của {word}, từ đang có trên bàn.",
+"Done": "Xong",
+"Remove {name}": "Bỏ {name}",
+"Choose as many as you like. The board mixes them, and clues can be in any of them.": "Chọn bao nhiêu tùy thích. Bàn chơi sẽ trộn chúng, và gợi ý có thể bằng bất kỳ ngôn ngữ nào trong đó."
 }

@@ -134,7 +134,6 @@
 "Play online": "Jugar en línea",
 "Online": "En línea",
 "Your turn": "Tu turno",
-"Codenames with a CPU": "Codenames con una CPU",
 "Connecting…": "Conectando…",
 "Waiting for the other player. The game loads as soon as one of them has it open.": "Esperando al otro jugador. La partida se carga en cuanto uno de los dos la tenga abierta.",
 "Still trying to connect. Check your internet; some work and school networks block online play.": "Seguimos intentando conectar. Comprueba tu internet; algunas redes de trabajo o escuela bloquean el juego en línea.",
@@ -226,5 +225,9 @@
 "Kid": "Niño",
 "Thinks in toys, cartoons and school. Knows only simple words.": "Piensa en juguetes, dibujos animados y la escuela. Solo conoce palabras sencillas.",
 "Literalist": "Literal",
-"Takes every word at face value. No hobbies, few surprises.": "Toma cada palabra al pie de la letra. Sin aficiones y con pocas sorpresas."
+"Takes every word at face value. No hobbies, few surprises.": "Toma cada palabra al pie de la letra. Sin aficiones y con pocas sorpresas.",
+"{clue} is a translation of {word}, which is on the board.": "{clue} es una traducción de {word}, que está en el tablero.",
+"Done": "Listo",
+"Remove {name}": "Quitar {name}",
+"Choose as many as you like. The board mixes them, and clues can be in any of them.": "Elige todos los que quieras. El tablero los mezcla y las pistas pueden estar en cualquiera de ellos."
 }

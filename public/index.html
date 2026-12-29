@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Codenames with a CPU</title>
-<meta name="claude:search" content="A playable Codenames-style word association board game against and alongside a computer player. The CPU can be spymaster and give one-word clues, guess from your clues, or act as a guessing partner, with eighteen personas that associate words differently. Friends can join from another device through an invite link. Human spymasters can ask for clue suggestions, sorted by risk or words covered. Shows a five by five grid of word cards on a mustard yellow table with red and blue agents, a clue bar and a turn log.">
+<title>Multilingual Codenames</title>
+<meta name="claude:search" content="A playable multilingual Codenames-style word association board game against and alongside a computer player. The CPU can be spymaster and give one-word clues, guess from your clues, or act as a guessing partner, with eighteen personas that associate words differently. Boards can mix any number of over 3,000 languages, with clues in any of them. Friends can join from another device through an invite link. Human spymasters can ask for clue suggestions, sorted by risk or words covered. Shows a five by five grid of word cards on a mustard yellow table with red and blue agents, a clue bar and a turn log.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4bd1a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='32' fill='%23d3222a'/%3E%3Crect x='16' width='16' height='32' fill='%231d57b5'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yanone+Kaffeesatz:wght@700&family=Fascinate+Inline&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -23,7 +23,7 @@
 </svg>
 
 <header>
-  <h1><svg viewBox="0 0 34 26" aria-hidden="true"><rect x="9" y="1" width="24" height="17" rx="3" fill="#1d57b5"/><rect x="1" y="7" width="24" height="18" rx="3" fill="#d3222a" stroke="var(--bg)" stroke-width="2"/></svg><span data-own>Codenames</span></h1>
+  <h1><svg viewBox="0 0 34 26" aria-hidden="true"><rect x="9" y="1" width="24" height="17" rx="3" fill="#1d57b5"/><rect x="1" y="7" width="24" height="18" rx="3" fill="#d3222a" stroke="var(--bg)" stroke-width="2"/></svg><span data-own lang="en" dir="ltr">Multilingual Codenames</span></h1>
   <nav>
     <button id="help" type="button" class="plain" aria-label="How to play"><span class="long">How to play</span><span class="short" aria-hidden="true">?</span></button>
     <button type="button" class="plain lang-open globe" aria-label="Language"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.500 4 5.500 4 9s-1 6.500-4 9c-3-2.500-4-5.500-4-9s1-6.500 4-9z"/></svg></button>
@@ -129,12 +129,14 @@
 </dialog>
 
 <dialog id="langs" aria-labelledby="langs-title">
-  <div class="top"><h2 id="langs-title">Language</h2><button id="langs-close" type="button" class="plain" data-own>Close</button></div>
+  <div class="top"><h2 id="langs-title">Language</h2><button id="langs-close" type="button" class="main" data-own>Done</button></div>
   <div class="body">
     <div class="finder">
       <div><label for="lang-find">Language of the words</label><input id="lang-find" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name"></div>
       <div><label for="menus">Menus</label><select id="menus" data-own></select></div>
     </div>
+    <p>Choose as many as you like. The board mixes them, and clues can be in any of them.</p>
+    <ul id="chosen" data-own></ul>
     <p id="langs-error" role="alert"></p>
     <p id="lang-count" class="soft" role="status" data-own></p>
     <ul id="lang-list" data-own></ul>

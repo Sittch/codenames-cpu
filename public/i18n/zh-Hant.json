@@ -134,7 +134,6 @@
 "Play online": "線上遊戲",
 "Online": "線上",
 "Your turn": "輪到你了",
-"Codenames with a CPU": "和電腦玩 Codenames",
 "Connecting…": "連線中…",
 "Waiting for the other player. The game loads as soon as one of them has it open.": "正在等待另一位玩家。只要有一人開啟遊戲，就會載入。",
 "Still trying to connect. Check your internet; some work and school networks block online play.": "仍在嘗試連線。請檢查網路；有些公司和學校的網路會遮蔽線上遊戲。",
@@ -226,5 +225,9 @@
 "Kid": "小孩",
 "Thinks in toys, cartoons and school. Knows only simple words.": "聯想玩具、動畫片和學校。只懂簡單的詞。",
 "Literalist": "字面派",
-"Takes every word at face value. No hobbies, few surprises.": "每個詞都按字面理解。沒有愛好，很少有意外。"
+"Takes every word at face value. No hobbies, few surprises.": "每個詞都按字面理解。沒有愛好，很少有意外。",
+"{clue} is a translation of {word}, which is on the board.": "{clue} 是棋盤上 {word} 的翻譯。",
+"Done": "完成",
+"Remove {name}": "移除{name}",
+"Choose as many as you like. The board mixes them, and clues can be in any of them.": "想選幾種都可以。棋盤會混合這些語言，線索可以用其中任何一種。"
 }

@@ -13,7 +13,7 @@
   --black: #17130b;
   --yellow: #f4bd1a;
   --r: 10px;
-  --cond: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --cond: "Yanone Kaffeesatz", "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
 }
 :root[data-theme=light] { color-scheme: light }
 :root[data-theme=dark] { color-scheme: dark }
@@ -46,7 +46,7 @@ button.main:hover { background: #3a301a }
 /* page */
 header, main, footer { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: clamp(12px, 2.5vw, 32px) }
 header { display: flex; justify-content: space-between; align-items: center; padding-block: 12px }
-h1 { display: flex; align-items: center; gap: 10px; font-size: clamp(27px, 4vw, 34px) }
+h1 { display: flex; align-items: center; gap: 12px; font: 400 clamp(26px, 3.5vw, 42px)/1.05 "Fascinate Inline", "Limelight", Georgia, serif; white-space: nowrap }
 h1 svg { height: .85em }
 nav { display: flex; gap: 4px }
 main { display: grid; gap: 24px }
@@ -70,7 +70,7 @@ footer a { color: inherit }
 .choices label:has(:disabled) { opacity: .6; cursor: default }
 
 /* languages */
-.plain-case .w, .plain-case .clue, .plain-case .hint b, .plain-case .head b, .plain-case li { text-transform: none !important }
+.as-is { text-transform: none !important }
 .foreign .card .w, .foreign .hint b, .foreign #action .clue, .foreign #log .head b { line-height: 1.25 }
 .globe { width: 44px; padding: 0; display: grid; place-items: center; font-size: 18px }
 .lang-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-weight: 600 }
@@ -85,8 +85,8 @@ footer a { color: inherit }
 #lang-list button { width: 100%; height: 100%; display: grid; align-content: start; gap: 2px; text-align: start; white-space: normal; padding: 10px 12px; background: var(--well); border-color: transparent; font-weight: 500; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere }
 #lang-list button b { font-size: 16px }
 #lang-list small { color: var(--soft); font-size: 13px }
-#lang-list [aria-current=true] { background: var(--yellow); border-color: var(--ink) }
-#lang-list [aria-current=true] small { color: inherit }
+#lang-list [aria-pressed=true] { background: var(--yellow); border-color: var(--ink) }
+#lang-list [aria-pressed=true] small { color: inherit }
 #lang-list [aria-busy=true] { opacity: .5 }
 
 #lang-list button > span { justify-self: start }
@@ -175,7 +175,7 @@ progress::-moz-progress-bar { background: var(--yellow) }
 /* No colour transitions on cards: a fade would show the key after it is hidden. */
 .card { transition: none; position: relative; min-height: clamp(56px, 13.5cqw, 112px); padding: 0; border: 0; border-radius: 8px; background: var(--card); color: #1c1408; overflow: hidden; box-shadow: 0 1px 0 #0000002e, 0 3px 8px -4px #0006; display: grid; place-items: center }
 .card.blank { opacity: .45; box-shadow: none }
-.card .w { font: 700 min(27px, calc((20cqw - 12px) / (var(--n) * .5)))/1 var(--cond); text-transform: uppercase; white-space: nowrap; z-index: 1 }
+.card .w { font: 700 min(31px, calc((20cqw - 12px) / (var(--n) * .5)))/1 var(--cond); text-transform: uppercase; white-space: nowrap; z-index: 1 }
 .card[aria-disabled=true] { cursor: default }
 .card[aria-disabled=true]:active { transform: none }
 .card:hover:not([aria-disabled=true]) { box-shadow: 0 0 0 3px var(--black) }
@@ -309,7 +309,6 @@ h3 { font-size: 24px; margin-top: 6px }
   .pips i { width: 7px; height: 7px }
 }
 @media (max-width: 480px) {
-  h1 { font-size: 26px; gap: 7px }
   header button { padding-inline: 10px; font-size: 15px }
   .card { min-height: 62px }
   .long { display: none }
@@ -345,7 +344,6 @@ h3 { font-size: 24px; margin-top: 6px }
   .compact { display: inline }
 }
 @media (max-width: 350px) {
-  h1 svg { display: none }
   #suggest { padding-inline: 4px; font-size: 15px }
 }
 
@@ -360,11 +358,27 @@ h3 { font-size: 24px; margin-top: 6px }
 #score em { white-space: nowrap }
 #action button { white-space: normal; line-height: 1.15; overflow-wrap: anywhere }
 @media (max-width: 480px) {
-  h1 span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
-  h1 svg { height: 1.1em }
   #action button { padding-inline: 8px }
 }
 @media (max-width: 480px) {
   #score > div > *, #score li > * { min-width: 0 }
   #score li { overflow-wrap: anywhere; hyphens: auto }
 }
+
+/* the title gets a line of its own where it would not fit beside the buttons */
+@media (max-width: 1020px) {
+  header { flex-wrap: wrap; justify-content: center; gap: 8px 16px }
+  h1 { flex: 1 0 100%; justify-content: center; gap: .3em; font-size: min(42px, 6.4vw) }
+}
+/* games in several languages say which one each word is from */
+#chosen { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 }
+#chosen button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; border-radius: 99px; background: var(--yellow); color: #1c1408; border-color: #1c1408; font-size: 15px }
+#chosen .icon { width: 16px; height: 16px }
+.origin { display: block; font: 500 13px/1.3 Barlow, system-ui, sans-serif; text-transform: none; letter-spacing: 0; opacity: .8 }
+.card .tag { position: absolute; top: clamp(3px, .8cqw, 7px); inset-inline-end: clamp(4px, .9cqw, 9px); max-width: calc(100% - 26px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 clamp(9px, 1.5cqw, 12px)/1.2 Barlow, system-ui, sans-serif; opacity: .8; z-index: 1 }
+.mixed .card:not(.vote, .picked) .w { margin-top: 10px }
+/* an opened card has its word at the top and a figure in the middle */
+.card.open .tag { top: auto; bottom: clamp(3px, .8cqw, 7px); color: #fff; opacity: 1 }
+.card.open.neutral .tag { color: #4a3c1e }
+.card.open .tag .roomy { display: none }
+.card.open .tag .compact { display: inline }

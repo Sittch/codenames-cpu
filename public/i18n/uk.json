@@ -134,7 +134,6 @@
 "Play online": "Грати онлайн",
 "Online": "Онлайн",
 "Your turn": "Ваш хід",
-"Codenames with a CPU": "Codenames із CPU",
 "Connecting…": "З’єднання…",
 "Waiting for the other player. The game loads as soon as one of them has it open.": "Чекаємо на іншого гравця. Гра завантажиться, щойно хтось із вас її відкриє.",
 "Still trying to connect. Check your internet; some work and school networks block online play.": "Досі намагаємося з’єднатися. Перевірте інтернет: деякі робочі та шкільні мережі блокують гру онлайн.",
@@ -226,5 +225,9 @@
 "Kid": "Дитина",
 "Thinks in toys, cartoons and school. Knows only simple words.": "Мислить іграшками, мультиками та школою. Знає лише прості слова.",
 "Literalist": "Буквоїд",
-"Takes every word at face value. No hobbies, few surprises.": "Розуміє кожне слово буквально. Без захоплень і майже без сюрпризів."
+"Takes every word at face value. No hobbies, few surprises.": "Розуміє кожне слово буквально. Без захоплень і майже без сюрпризів.",
+"{clue} is a translation of {word}, which is on the board.": "{clue} — переклад слова {word}, яке є на полі.",
+"Done": "Готово",
+"Remove {name}": "Прибрати: {name}",
+"Choose as many as you like. The board mixes them, and clues can be in any of them.": "Вибирайте скільки завгодно. На полі вони змішаються, а підказки можна давати будь-якою з них."
 }

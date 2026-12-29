@@ -22,13 +22,23 @@ export function shuffle(list, random = Math.random) {
   return a;
 }
 
-/** 25 words, never two where one contains the other (SNOW / SNOWMAN). */
+/**
+ * 25 words, never two where one contains the other (SNOW / SNOWMAN). The pool is a list of
+ * words, or one list per language, which then get as near to equal shares as they can.
+ */
 export function pickWords(pool, random = Math.random, clash = (a, b) => a.includes(b) || b.includes(a)) {
+  const lists = shuffle(Array.isArray(pool[0]) ? pool : [pool], random).map((l) => shuffle(l, random));
   const out = [];
-  for (const w of shuffle(pool, random)) {
-    if (out.some((o) => clash(o, w))) continue;
-    out.push(w);
-    if (out.length === 25) return out;
+  while (lists.some((l) => l.length)) {
+    for (const l of lists) {
+      while (l.length) {
+        const w = l.pop();
+        if (out.some((o) => clash(o, w))) continue;
+        out.push(w);
+        break;
+      }
+      if (out.length === 25) return shuffle(out, random);
+    }
   }
   throw new Error('Need at least 25 distinct words');
 }

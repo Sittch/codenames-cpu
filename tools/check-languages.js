@@ -1,10 +1,11 @@
 // Play CPU games in the language packs: node tools/check-languages.js [games per language] [code ...]
+// Join codes with + to mix languages: eng+spa+afr.
 // Reports packs where a CPU breaks a rule, gets stuck, or barely understands its partner.
 import { readFileSync, readdirSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
-import { Model, ONE_WORD, overlaps, clueProblem } from '../public/js/model.js';
+import { Model, Blend, clashIn, ONE_WORD, clueProblem } from '../public/js/model.js';
 import { Mind, PERSONAS, TOPICS } from '../public/js/personas.js';
 import { chooseClue, chooseGuess } from '../public/js/cpu.js';
 import { newGame, giveClue, guess, pass, publicView, rng } from '../public/js/game.js';
@@ -13,11 +14,11 @@ const file = (f) => new URL(`../public/data/${f}`, import.meta.url);
 const ids = Object.keys(PERSONAS);
 
 function check(english, lang, games) {
-  const m = Model.translated(english, JSON.parse(readFileSync(file(`lang/${lang}.json`))), lang, TOPICS);
-  const t = { lang, words: m.clueIds.length, board: m.board.length, turns: 0, found: 0, wrong: 0, asked: 0, last: 0, problems: [] };
-  for (const w of m.board) if (!ONE_WORD.test(w)) t.problems.push(`odd word ${w}`);
+  const m = new Blend(english, lang.split('+'), Object.fromEntries(lang.split('+').filter((l) => l !== 'eng').map((l) => [l, JSON.parse(readFileSync(file(`lang/${l}.json`)))])), TOPICS);
+  const t = { lang, words: m.clueIds.length, board: m.board.flat().length, turns: 0, found: 0, wrong: 0, asked: 0, last: 0, problems: [] };
+  for (const w of m.board.flat()) if (!ONE_WORD.test(w)) t.problems.push(`odd word ${w}`);
   for (let s = 1; s <= games; s++) {
-    const g = newGame(m.board, rng(s), overlaps);
+    const g = newGame(m.board, rng(s), clashIn(m));
     const cast = [0, 1, 2, 3].map((k) => new Mind(m, ids[(s * 5 + k * 7) % ids.length], s * 4 + k));
     while (g.phase !== 'over') {
       const team = g.turn, side = team === 'red' ? 0 : 2;

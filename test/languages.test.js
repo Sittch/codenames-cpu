@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { Model, clueProblem, cpuMaySay, ONE_WORD, overlaps } from '../public/js/model.js';
+import { Model, Blend, clashIn, clueProblem, cpuMaySay, ONE_WORD } from '../public/js/model.js';
 import { Mind, TOPICS } from '../public/js/personas.js';
 import { chooseClue, chooseGuess } from '../public/js/cpu.js';
 import { newGame, publicView, giveClue, rng } from '../public/js/game.js';
+import { LANGS } from '../public/js/room.js';
 import { MENUS, menuFor, t } from '../public/js/i18n.js';
 import { menuText } from '../tools/menu-text.js';
 
@@ -12,7 +13,7 @@ const url = (f) => new URL(`../public/${f}`, import.meta.url);
 const json = (f) => JSON.parse(readFileSync(url(f)));
 const bytes = readFileSync(url('data/vectors.bin'));
 const english = new Model(json('data/vocab.json'), bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));
-const load = (code) => Model.translated(english, json(`data/lang/${code}.json`), code, TOPICS);
+const load = (code) => new Blend(english, [code], { [code]: json(`data/lang/${code}.json`) }, TOPICS);
 const index = json('data/lang/index.json');
 
 test('every language in the list has a sound pack, and every pack is in the list', () => {
@@ -46,13 +47,13 @@ test('clue rules hold in other languages', () => {
   assert.equal(cpuMaySay('火车', ['车'], zh), false);
   assert.equal(clueProblem('动物', ['狗'], zh), null);
   assert.ok(vi.words.some((w) => w.includes(' ')), 'Vietnamese keeps its two-syllable words');
-  assert.equal(clueProblem(vi.words.find((w) => w.includes(' ')), ['zzz'], vi), null);
+  assert.equal(clueProblem(vi.words.find((w) => w.includes(' ') && vi.sim(w, 'chó') < 0.2), ['chó'], vi), null);
   assert.equal(es.resolve('Corazon'), 'corazón');
 });
 
 test('CPUs can play in languages with few words', () => {
   for (const [code] of index.slice(-15)) {
-    const m = load(code), g = newGame(m.board, rng(3), overlaps);
+    const m = load(code), g = newGame(m.board, rng(3), clashIn(m));
     const c = chooseClue(g, new Mind(m, 'kid', 1), 'bold');
     assert.equal(clueProblem(c.word, g.cards.map((x) => x.word), m), null, code);
     giveClue(g, c.word, c.number);
@@ -81,4 +82,47 @@ test('menus follow the browser or the words', () => {
   assert.equal(menuFor('spa'), 'es');
   assert.equal(menuFor('nav'), null);
   assert.equal(t('{n} words', { n: 5 }), '5 words');
+});
+
+const mix = (...langs) => new Blend(english, langs, Object.fromEntries(langs.filter((l) => l !== 'eng').map((l) => [l, json(`data/lang/${l}.json`)])), TOPICS);
+
+test('a board can mix languages in equal shares, without translations of the same word', () => {
+  const m = mix('eng', 'spa', 'afr');
+  for (let s = 1; s <= 20; s++) {
+    const words = newGame(m.board, rng(s), clashIn(m)).cards.map((c) => c.word);
+    for (const l of m.langs) assert.ok(words.filter((w) => m.langsOf(w).includes(l)).length >= 7, `${l} in game ${s}`);
+    for (const a of words) for (const b of words) assert.ok(a === b || !m.translates(a, b), `${a} ${b}`);
+  }
+});
+
+test('clues may be in any of the languages, but not translate a board word', () => {
+  const m = mix('eng', 'spa', 'afr');
+  assert.equal(clueProblem('animal', ['perro', 'boom'], m), null);
+  assert.equal(clueProblem('bos', ['tree'], m), null);
+  assert.match(clueProblem('dog', ['perro'], m).text, /translation/);
+  assert.match(clueProblem('hond', ['dog'], m).text, /translation/);
+  assert.match(clueProblem('dogs', ['dog'], m).text, /form of/);
+  assert.equal(cpuMaySay('hond', ['dog'], m), false);
+  assert.ok(m.sim('perro', 'hond') > 0.8 && m.sim('perro', 'hond') > m.sim('perro', 'boom') + 0.3);
+  assert.equal(m.resolve('dogs'), 'dogs');
+  assert.ok(!mix('eng', 'deu').board[1].includes('gift'), 'false friends stay off the board');
+});
+
+test('CPUs give clues in every language of a mix, and more languages do not add work', () => {
+  const m = mix('eng', 'spa', 'afr'), seen = { eng: 0, spa: 0, afr: 0 };
+  for (let s = 1; s <= 24; s++) {
+    const g = newGame(m.board, rng(s), clashIn(m));
+    const c = chooseClue(g, new Mind(m, 'cook', s), 'balanced');
+    assert.equal(clueProblem(c.word, g.cards.map((x) => x.word), m), null);
+    for (const l of m.langsOf(c.word)) seen[l]++;
+  }
+  assert.ok(Object.values(seen).every((n) => n >= 2), JSON.stringify(seen));
+  const many = mix('eng', ...index.slice(0, 40).map((l) => l[0]));
+  assert.equal(many.clueIds.length, english.clueIds.length);
+  assert.ok(newGame(many.board, rng(1), clashIn(many)).cards.length === 25);
+});
+
+test('online games accept a list of languages and nothing else', () => {
+  for (const ok of ['eng', 'eng+spa+afr', 'zho-Hans+eng']) assert.ok(LANGS.test(ok), ok);
+  for (const no of ['', 'eng+', '+eng', 'eng spa', '../x', 'eng+<b>']) assert.ok(!LANGS.test(no), no);
 });

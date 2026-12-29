@@ -1,4 +1,4 @@
-# Codenames CPU
+# Multilingual Codenames
 
 Play Codenames in the browser with a CPU in any seat: spymaster, sole guesser, or one guesser among several. The words come in 3,142 languages, and the menus in 18.
 
@@ -41,7 +41,11 @@ There is no server. Each device holds the whole game and sends its moves through
 
 ## Languages
 
-Press the globe, or **Words in** when starting a game, and search for a language. The board, the clues and the CPUs all switch to it. So do the menus, where they are translated; otherwise they stay in the browser's language or English. In an online game everyone shares one language for the words, but each person keeps their own menus.
+Press the globe, or **Words in** when starting a game, and pick one language or several. With English, Spanish and Afrikaans, say, the board holds about eight words of each, every card names its language, and clues can be in any of the three. A clue may not translate a word on the board: no DOG for PERRO.
+
+There is no limit on how many you mix. The CPU's list of possible clues stays at 9,000 words however many languages share it, so a turn took 0.2 to 0.4 seconds with 1 language and with 300. Dealing takes longer as you add more: under a second with 40.
+
+Menus are translated too, in 18 languages. They follow the words where they can; otherwise they stay in the browser's language or English. In an online game everyone shares one language for the words, but each person keeps their own menus.
 
 | Words the CPU knows | Languages | CPU guessers find, of the words asked for |
 | --- | --- | --- |
@@ -50,7 +54,7 @@ Press the globe, or **Words in** when starting a game, and search for a language
 | 150 to 499 | 1,320 | 1.42 of 1.67 |
 | 60 to 149 | 1,446 | 1.22 of 1.46 |
 
-(`npm run check-languages` plays a CPU game in every one and prints this.)
+(`npm run check-languages` plays a CPU game in every one and prints this. `node tools/check-languages.js 5 eng+spa+afr` tries a mix.)
 
 Each pack in `public/data/lang` links words to the English words they translate and borrows their vectors, so all the personas work everywhere. That has limits:
 
