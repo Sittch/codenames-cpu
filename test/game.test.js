@@ -28,15 +28,13 @@ test('a clue allows number + 1 guesses, then the turn passes', () => {
   guess(g, find(g, t)); assert.equal(g.turn, other(t)); assert.equal(g.phase, 'clue');
 });
 
-test('zero and unlimited have no guess cap', () => {
-  for (const n of [0, 'unlimited']) {
-    const g = fresh(); const t = g.turn;
-    giveClue(g, 'x', n);
-    for (let i = 0; i < 8; i++) guess(g, find(g, t));
-    assert.equal(g.turn, t);
-    guess(g, find(g, t));
-    assert.equal(g.winner, t);
-  }
+test('a clue of zero has no guess cap', () => {
+  const g = fresh(); const t = g.turn;
+  giveClue(g, 'x', 0);
+  for (let i = 0; i < 8; i++) guess(g, find(g, t));
+  assert.equal(g.turn, t);
+  guess(g, find(g, t));
+  assert.equal(g.winner, t);
 });
 
 test('a wrong guess ends the turn; passing needs one guess first', () => {
@@ -79,7 +77,7 @@ test('the public view leaks no hidden colour and no intended words', () => {
 
 test('rejects bad clue numbers and repeated guesses', () => {
   const g = fresh();
-  for (const n of [-1, 10, 1.5, '2', NaN]) assert.throws(() => giveClue(g, 'x', n));
+  for (const n of [-1, 10, 1.5, '2', NaN, 'unlimited']) assert.throws(() => giveClue(g, 'x', n));
   giveClue(g, 'x', 2);
   const i = find(g, g.turn);
   guess(g, i);

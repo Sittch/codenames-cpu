@@ -103,6 +103,9 @@ export const PERSONAS = {
   },
 };
 
+/** [id, persona] pairs in alphabetical order, for menus. */
+export const PERSONA_LIST = Object.entries(PERSONAS).sort(([, a], [, b]) => a.name.localeCompare(b.name));
+
 /** Repeatable noise, roughly normal, for a pair of word ids. */
 function quirkOf(seed, a, b) {
   let sum = 0;

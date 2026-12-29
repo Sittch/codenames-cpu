@@ -119,13 +119,13 @@ export function chooseGuess(view, mind, tuning = TUNING) {
   const past = view.turns.slice(0, -1).filter(known);
 
   // Earlier clues of ours that still have words outstanding.
-  const open = past.filter((t) => t.team === view.team && t.number !== 'unlimited' && t.number > 0)
+  const open = past.filter((t) => t.team === view.team && t.number > 0)
     .map((t) => ({ clue: known(t), word: t.word, left: t.number - t.guesses.filter((g) => g.color === view.team).length }))
     .filter((t) => t.left > 0);
   const enemy = past.filter((t) => t.team !== view.team && t.number !== 0);
 
   const right = turn.guesses.filter((g) => g.color === view.team).length;
-  const capped = turn.number !== 'unlimited' && turn.number > 0;
+  const capped = turn.number > 0;
   const bonus = capped && right >= turn.number; // the "+1" guess
   // Clue 0 means "none of ours fit this": steer away from it and lean on older clues.
   const avoid = turn.number === 0;

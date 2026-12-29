@@ -51,14 +51,14 @@ export function newGame(pool, random = Math.random) {
 export const remaining = (g, team) => g.cards.filter((c) => c.color === team && !c.revealed).length;
 export const currentTurn = (g) => g.turns[g.turns.length - 1];
 
-/** number: 0-9, or Infinity-like 'unlimited'. 0 and unlimited both lift the guess cap. */
+/** number: 0-9. A clue of 0 lifts the guess cap. */
 export function giveClue(g, word, number, meta = {}) {
   if (g.phase !== 'clue') throw new Error('Not waiting for a clue');
-  if (number !== 'unlimited' && !(Number.isInteger(number) && number >= 0 && number <= 9)) {
-    throw new Error('Clue number must be 0-9 or unlimited');
+  if (!(Number.isInteger(number) && number >= 0 && number <= 9)) {
+    throw new Error('Clue number must be 0-9');
   }
   g.turns.push({ team: g.turn, word, number, guesses: [], passed: false, ...meta });
-  g.guessesLeft = number === 'unlimited' || number === 0 ? 25 : number + 1;
+  g.guessesLeft = number === 0 ? 25 : number + 1;
   g.phase = 'guess';
 }
 

@@ -1,7 +1,7 @@
 import { newGame, shuffle, giveClue, guess, pass, canPass, currentTurn, remaining, publicView, other } from './game.js';
 import { loadModel, clueProblem } from './model.js';
 import { rankClues, sortClues, chooseClue, chooseGuess, CLUE_SORTS, STYLES } from './cpu.js';
-import { Mind, PERSONAS } from './personas.js';
+import { Mind, PERSONAS, PERSONA_LIST } from './personas.js';
 import { icon, badge } from './emblems.js';
 
 const $ = (id) => document.getElementById(id);
@@ -147,7 +147,7 @@ function humanClue(word, number) {
     ?? (said ? `${w.toUpperCase()} has already been used as a clue this game.` : null)
     ?? (seat(game.turn).ops === 'cpu' && !model.resolve(w) ? `The CPU doesn’t know the word ${w.toUpperCase()}. Try another.` : '');
   if (ui.error) { renderAction(); $('clue-word').focus(); return; }
-  giveClue(game, w, number === 'unlimited' ? number : Number(number), { by: 'human' });
+  giveClue(game, w, Number(number), { by: 'human' });
   Object.assign(ui, { draft: '', number: '2', last: null });
   advance(`${Team[game.turn]} clue: ${w}, ${number}`);
 }
@@ -160,7 +160,6 @@ function render() {
   renderLog();
 }
 
-const numberText = (n) => (n === 'unlimited' ? '∞' : n);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 function seatHtml(team, role) {
@@ -211,11 +210,11 @@ function renderAction() {
 }
 
 function renderClueForm(box, team) {
-  const nums = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'unlimited'];
+  const nums = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
   const ops = minds[game.turn].ops;
   box.innerHTML = `<form id="clue-form"><div class="word"><label for="clue-word">${solo() ? 'Your' : `${team} spymaster, your`} one-word clue</label>
       <input id="clue-word" autocomplete="off" autocapitalize="none" spellcheck="true" maxlength="30" aria-describedby="clue-error" value="${esc(ui.draft)}"></div>
-    <div class="count"><label for="clue-number">Cards</label><select id="clue-number">${nums.map((n) => `<option value="${n}" ${n === ui.number ? 'selected' : ''}>${n === 'unlimited' ? '∞' : n}</option>`).join('')}</select></div>
+    <div class="count"><label for="clue-number">Cards</label><select id="clue-number">${nums.map((n) => `<option value="${n}" ${n === ui.number ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     <button type="submit" class="go">Give clue</button><button type="button" id="suggest" aria-expanded="${config.hints}" aria-controls="hints">${config.hints ? 'Hide suggestions' : 'Suggest clues'}</button>
     <p class="error" id="clue-error" role="alert">${esc(ui.error)}</p>
     ${ops ? `<p class="note who">${badge(game.cpus[game.turn].ops)}<span><b>${ops.persona.name}</b> is guessing. ${ops.persona.blurb}</span></p>` : ''}</form>`;
@@ -238,7 +237,7 @@ function renderGuessing(box, team) {
   }
   if (people && spy) note += ` <span class="from">From <b>${spy.persona.name}</b>. ${spy.persona.blurb}</span>`;
   const top = ui.advice && !ui.advice.pass && model.resolve(turn.word) ? ui.advice.picks[0] : null;
-  box.innerHTML = say(`${esc(turn.word)} <span class="num">${numberText(turn.number)}</span>`, note) + (people ? `<div class="acts">
+  box.innerHTML = say(`${esc(turn.word)} <span class="num">${turn.number}</span>`, note) + (people ? `<div class="acts">
     <button id="guess" class="go" ${ui.picked === null ? 'disabled' : ''}>${ui.picked === null ? 'Pick a card' : `Guess ${esc(game.cards[ui.picked].word)}`}</button>
     ${top ? `<button id="trust">Take ${ops.persona.name}’s pick</button>` : ''}
     <button id="stop" ${canPass(game) ? '' : 'disabled title="Make at least one guess first"'}>End turn</button></div>` : '');
@@ -368,7 +367,7 @@ function renderLog() {
     const guesses = t.guesses.map((g) => `<li class="${g.color}"><svg aria-hidden="true"><use href="#mark-${g.color}"/></svg>${esc(game.cards[g.index].word)}${g.confidence ? ` <small>${Math.round(g.confidence * 100)}%</small>` : ''}<span class="sr">, ${KIND[g.color]}</span></li>`).join('');
     const aim = game.phase === 'over' && t.intended ? `<p>Aimed at ${t.intended.map(esc).join(', ')}</p>` : '';
     const by = t.by === 'cpu' && game.cpus[t.team].spy;
-    return `<li class="turn ${t.team}"><div class="head">${by ? `<span title="${nameOf(t.team, 'spy')}">${icon(by)}</span>` : icon('person')}<b>${esc(t.word)}</b><span class="num">${numberText(t.number)}</span></div>
+    return `<li class="turn ${t.team}"><div class="head">${by ? `<span title="${nameOf(t.team, 'spy')}">${icon(by)}</span>` : icon('person')}<b>${esc(t.word)}</b><span class="num">${t.number}</span></div>
       ${guesses ? `<ul>${guesses}</ul>` : ''}${!guesses && live ? '<p>Guessing now</p>' : ''}${t.passed ? '<p>Stopped there</p>' : ''}${aim}</li>`;
   }).reverse().join('') || '<li class="none">Every clue and guess will be listed here.</li>';
 }
@@ -417,9 +416,9 @@ function showMinds() {
 
 for (const [t, r] of SEATS) {
   $(`${t}-${r}-mind`).innerHTML = '<option value="any">Surprise me</option>'
-    + Object.entries(PERSONAS).map(([id, p]) => `<option value="${id}">${p.name}</option>`).join('');
+    + PERSONA_LIST.map(([id, p]) => `<option value="${id}">${p.name}</option>`).join('');
 }
-$('cast').innerHTML = Object.entries(PERSONAS).map(([id, p]) => `<li>${badge(id)}<span><b>${p.name}</b>${p.blurb}</span></li>`).join('');
+$('cast').innerHTML = PERSONA_LIST.map(([id, p]) => `<li>${badge(id)}<span><b>${p.name}</b>${p.blurb}</span></li>`).join('');
 
 $('presets').onchange = (e) => {
   const p = PRESETS.find((x) => x.id === e.target.value);
