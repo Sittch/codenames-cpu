@@ -23,11 +23,12 @@
 </svg>
 
 <header>
-  <h1><svg viewBox="0 0 34 26" aria-hidden="true"><rect x="9" y="1" width="24" height="17" rx="3" fill="#1d57b5"/><rect x="1" y="7" width="24" height="18" rx="3" fill="#d3222a" stroke="var(--bg)" stroke-width="2"/></svg>Codenames</h1>
+  <h1><svg viewBox="0 0 34 26" aria-hidden="true"><rect x="9" y="1" width="24" height="17" rx="3" fill="#1d57b5"/><rect x="1" y="7" width="24" height="18" rx="3" fill="#d3222a" stroke="var(--bg)" stroke-width="2"/></svg><span data-own>Codenames</span></h1>
   <nav>
     <button id="help" type="button" class="plain" aria-label="How to play"><span class="long">How to play</span><span class="short" aria-hidden="true">?</span></button>
-    <button id="online-open" type="button"><span class="roomy">Play </span>online</button>
-    <button id="new-game" type="button">New<span class="roomy"> game</span></button>
+    <button type="button" class="plain lang-open globe" aria-label="Language"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.500 4 5.500 4 9s-1 6.500-4 9c-3-2.500-4-5.500-4-9s1-6.500 4-9z"/></svg></button>
+    <button id="online-open" type="button" data-own>Play online</button>
+    <button id="new-game" type="button"><span class="roomy">New game</span><span class="compact">New</span></button>
   </nav>
 </header>
 
@@ -35,24 +36,25 @@
   <section id="play" aria-label="Game">
     <div id="net" role="status" hidden></div>
     <div id="hud">
-      <div id="score"></div>
+      <div id="score" data-own></div>
       <div id="action"><div class="say"><p class="clue">Setting up</p><p class="note" id="loading">Loading the CPU’s vocabulary</p></div><progress id="bar" max="1" value="0" aria-label="Loading"></progress></div>
     </div>
-    <section id="hints" aria-label="Clue suggestions" hidden></section>
-    <div id="board" role="group" aria-label="Board"></div>
+    <section id="hints" data-own aria-label="Clue suggestions" hidden></section>
+    <div id="board" data-own role="group" aria-label="Board"></div>
   </section>
   <aside id="side">
-    <section id="turns"><h2>Turns</h2><ol id="log"></ol></section>
+    <section id="turns"><h2>Turns</h2><ol id="log" data-own></ol></section>
   </aside>
 </main>
-<footer>Unofficial fan project, not affiliated with the makers of Codenames. Word associations: <a href="https://github.com/commonsense/conceptnet-numberbatch">ConceptNet Numberbatch</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, reduced) and <a href="https://nlp.stanford.edu/projects/glove/">GloVe</a>.</footer>
+<footer data-own lang="en" dir="ltr">Unofficial fan project, not affiliated with the makers of Codenames. Word associations: <a href="https://github.com/commonsense/conceptnet-numberbatch">ConceptNet Numberbatch</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, reduced) and <a href="https://nlp.stanford.edu/projects/glove/">GloVe</a>. <a href="https://github.com/Sittch/codenames-cpu#languages">Sources for other languages</a>.</footer>
 <p id="live" class="sr" aria-live="polite"></p>
 
 <dialog id="setup" aria-labelledby="setup-title">
   <form id="setup-form">
     <div class="top"><h2 id="setup-title">New game</h2><button id="cancel" type="button" class="plain">Close</button></div>
     <div class="body">
-      <div id="presets" class="choices" role="radiogroup" aria-label="Your role"></div>
+      <div class="lang-row"><span>Words in</span><button type="button" class="lang-open"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.500 4 5.500 4 9s-1 6.500-4 9c-3-2.500-4-5.500-4-9s1-6.500 4-9z"/></svg><span class="lang-name" data-own>English</span></button></div>
+      <div id="presets" data-own class="choices" role="radiogroup" aria-label="Your role"></div>
       <details id="custom">
         <summary>Personas, seats and options</summary>
         <div class="seats">
@@ -61,7 +63,7 @@
             <label for="red-spy">Spymaster</label>
             <div class="picks">
               <select id="red-spy"><option value="human">Person</option><option value="cpu">CPU</option></select>
-              <select id="red-spy-mind" aria-label="Red CPU spymaster persona"></select>
+              <select id="red-spy-mind" data-own aria-label="Red CPU spymaster persona"></select>
             </div>
             <p id="red-spy-about" class="about"></p>
           </div>
@@ -69,7 +71,7 @@
             <label for="red-ops">Guessers</label>
             <div class="picks">
               <select id="red-ops"><option value="human">People</option><option value="mixed">People and a CPU</option><option value="cpu">CPU</option></select>
-              <select id="red-ops-mind" aria-label="Red CPU guesser persona"></select>
+              <select id="red-ops-mind" data-own aria-label="Red CPU guesser persona"></select>
             </div>
             <p id="red-ops-about" class="about"></p>
           </div>
@@ -79,7 +81,7 @@
             <label for="blue-spy">Spymaster</label>
             <div class="picks">
               <select id="blue-spy"><option value="human">Person</option><option value="cpu">CPU</option></select>
-              <select id="blue-spy-mind" aria-label="Blue CPU spymaster persona"></select>
+              <select id="blue-spy-mind" data-own aria-label="Blue CPU spymaster persona"></select>
             </div>
             <p id="blue-spy-about" class="about"></p>
           </div>
@@ -87,7 +89,7 @@
             <label for="blue-ops">Guessers</label>
             <div class="picks">
               <select id="blue-ops"><option value="human">People</option><option value="mixed">People and a CPU</option><option value="cpu">CPU</option></select>
-              <select id="blue-ops-mind" aria-label="Blue CPU guesser persona"></select>
+              <select id="blue-ops-mind" data-own aria-label="Blue CPU guesser persona"></select>
             </div>
             <p id="blue-ops-about" class="about"></p>
           </div>
@@ -99,30 +101,45 @@
           <div><label for="pace">CPU pace</label>
             <select id="pace"><option value="2400">Slow</option><option value="1300">Normal</option><option value="350">Fast</option></select></div>
         </div>
-        <label for="words">Your own words <span class="soft">(optional, at least 25)</span></label>
+        <label for="words" data-t>Your own words <span class="soft">(optional, at least 25)</span></label>
         <textarea id="words" rows="3" placeholder="river, piano, dragon, …"></textarea>
       </details>
     </div>
-    <div class="bottom"><p id="setup-error" role="alert"></p><button class="main" id="deal" type="submit">Deal the cards</button></div>
+    <div class="bottom"><p id="setup-error" role="alert"></p><button class="main" id="deal" type="submit" data-own>Deal the cards</button></div>
   </form>
 </dialog>
 
 <dialog id="online" aria-labelledby="online-title">
   <form id="online-form">
-    <div class="top"><h2 id="online-title">Play online</h2><button id="online-close" type="button" class="plain">Close</button></div>
+    <div class="top"><h2 id="online-title" data-own>Play online</h2><button id="online-close" type="button" class="plain">Close</button></div>
     <div class="body">
-      <p id="online-intro"></p>
+      <p id="online-intro" data-own></p>
       <div id="invite" hidden>
         <label for="invite-link">Invite link</label>
         <div class="link"><input id="invite-link" readonly><button id="invite-copy" type="button" class="main">Copy link</button><button id="invite-share" type="button" hidden>Share</button></div>
         <p class="soft">Anyone with this link can join, so send it only to people you’re playing with.</p>
       </div>
       <div id="name-field"><label for="player-name">Your name</label><input id="player-name" maxlength="20" autocomplete="nickname" placeholder="Player"></div>
-      <div id="formats" class="choices" role="radiogroup" aria-label="Kind of game"></div>
-      <div id="seat-field" hidden><h3>Seats</h3><div id="seat-list" class="choices" role="radiogroup" aria-label="Your seat"></div></div>
+      <div class="lang-row" id="online-lang" hidden><span>Words in</span><button type="button" class="lang-open"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.500 4 5.500 4 9s-1 6.500-4 9c-3-2.500-4-5.500-4-9s1-6.500 4-9z"/></svg><span class="lang-name" data-own>English</span></button></div>
+      <div id="formats" data-own class="choices" role="radiogroup" aria-label="Kind of game"></div>
+      <div id="seat-field" hidden><h3>Seats</h3><div id="seat-list" data-own class="choices" role="radiogroup" aria-label="Your seat"></div></div>
     </div>
-    <div class="bottom"><p id="online-error" role="alert"></p><button id="leave-room" type="button" hidden>Leave game</button><button id="online-go" type="submit" class="main">Create game</button></div>
+    <div class="bottom"><p id="online-error" role="alert"></p><button id="leave-room" type="button" hidden>Leave game</button><button id="online-go" type="submit" class="main" data-own>Create game</button></div>
   </form>
+</dialog>
+
+<dialog id="langs" aria-labelledby="langs-title">
+  <div class="top"><h2 id="langs-title">Language</h2><button id="langs-close" type="button" class="plain" data-own>Close</button></div>
+  <div class="body">
+    <div class="finder">
+      <div><label for="lang-find">Language of the words</label><input id="lang-find" type="search" autocomplete="off" spellcheck="false" placeholder="Search by name"></div>
+      <div><label for="menus">Menus</label><select id="menus" data-own></select></div>
+    </div>
+    <p id="langs-error" role="alert"></p>
+    <p id="lang-count" class="soft" role="status" data-own></p>
+    <ul id="lang-list" data-own></ul>
+    <p class="soft">Languages with few words make for smaller games, and some use linguists’ spelling. The CPU knows words outside English only through their translations, so it will miss some meanings.</p>
+  </div>
 </dialog>
 
 <dialog id="guide" aria-labelledby="guide-title">
@@ -130,9 +147,9 @@
   <div class="body">
     <p>Two teams race to find all their agents, hidden behind 25 words. Only the spymasters know which word is whose.</p>
     <ol class="steps">
-      <li><b>Give a clue.</b> The spymaster says one word and a number: how many cards it points to. It can’t be a word on the board, or a form or part of one.</li>
-      <li><b>Guess.</b> The team picks cards one at a time. It must make at least one guess, and may make one more than the number.</li>
-      <li><b>Know when to stop.</b> A bystander or a rival agent ends the turn. The assassin loses the game.</li>
+      <li data-t><b>Give a clue.</b> The spymaster says one word and a number: how many cards it points to. It can’t be a word on the board, or a form or part of one.</li>
+      <li data-t><b>Guess.</b> The team picks cards one at a time. It must make at least one guess, and may make one more than the number.</li>
+      <li data-t><b>Know when to stop.</b> A bystander or a rival agent ends the turn. The assassin loses the game.</li>
     </ol>
     <p>A clue of 0 means none of your words fit it. The team can then guess as often as it likes.</p>
     <ul class="kinds">
@@ -140,10 +157,10 @@
       <li class="neutral"><svg aria-hidden="true"><use href="#mark-neutral"/></svg>Bystander</li><li class="assassin"><svg aria-hidden="true"><use href="#mark-assassin"/></svg>Assassin</li>
     </ul>
     <h3>Playing with a friend</h3>
-    <p>Choose <b>Play online</b> and send your friend the link. You can be teammates or rivals, and CPUs fill the empty seats. If someone drops out, the same link brings them back.</p>
+    <p data-t>Choose <b>Play online</b> and send your friend the link. You can be teammates or rivals, and CPUs fill the empty seats. If someone drops out, the same link brings them back.</p>
     <h3>Meet the CPUs</h3>
     <p>Each one links words in its own way, so think about who will hear your clue, and who gave you theirs.</p>
-    <ul id="cast"></ul>
+    <ul id="cast" data-own></ul>
   </div>
 </dialog>
 

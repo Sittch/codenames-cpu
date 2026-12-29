@@ -5,6 +5,7 @@
 // Each state has a revision. The higher one wins; if two people move at the same instant,
 // the lower player id wins and the other device adopts that state.
 import { Mqtt } from './mqtt.js';
+import { ONE_WORD } from './model.js';
 
 export const RELAYS = [
   'wss://broker.emqx.io:8084/mqtt',
@@ -193,14 +194,14 @@ export function validBody(body, known) {
       && ROLES.every((r) => (g.cpus[a][r] === undefined ? t.seats[a][r] === 'human' : known.persona(g.cpus[a][r]))));
     const words = new Set(g.cards.map((c) => c.word));
     return seats && known.risk(t.risk) && whole(t.pace, 100, 10000) && typeof t.preset === 'string' && /^[a-z]{1,12}$/.test(t.preset)
-      && typeof t.words === 'string' && t.words.length < 20000
+      && (t.lang === undefined || /^[a-z]{3}(-[A-Z][a-z]{3,11})?$/.test(t.lang)) && typeof t.words === 'string' && t.words.length < 20000
       && g.cards.length === 25 && words.size === 25
-      && g.cards.every((c) => known.word(c.word) && COLORS.includes(c.color) && typeof c.revealed === 'boolean')
+      && g.cards.every((c) => known.word(c.word, t.lang ?? 'eng') && COLORS.includes(c.color) && typeof c.revealed === 'boolean')
       && TEAMS.includes(g.start) && TEAMS.includes(g.turn) && ['clue', 'guess', 'over'].includes(g.phase)
       && whole(g.guessesLeft, 0, 25) && whole(g.seed, 0, 2 ** 31)
       && (g.phase === 'over' ? TEAMS.includes(g.winner) && ['assassin', 'words'].includes(g.reason) : g.winner === null)
       && Array.isArray(g.turns) && g.turns.length <= 60 && (g.phase === 'clue' || g.turns.length > 0)
-      && g.turns.every((x) => TEAMS.includes(x.team) && /^\p{L}{1,30}$/u.test(x.word) && whole(x.number, 0, 9)
+      && g.turns.every((x) => TEAMS.includes(x.team) && x.word.length <= 30 && ONE_WORD.test(x.word) && (t.lang === 'vie' || !x.word.includes(' ')) && whole(x.number, 0, 9)
         && typeof x.passed === 'boolean' && [undefined, 'cpu', 'human'].includes(x.by)
         && (x.intended === undefined || x.intended.every((w) => words.has(w)))
         && x.guesses.every((y) => whole(y.index, 0, 24) && y.color === g.cards[y.index].color

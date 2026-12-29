@@ -8,6 +8,7 @@
     "start": "node tools/serve.js",
     "test": "node --test",
     "eval": "node tools/evaluate.js",
+    "check-languages": "node tools/check-languages.js",
     "check-relays": "node tools/check-relays.js"
   },
   "engines": { "node": ">=20" }

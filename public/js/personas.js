@@ -106,6 +106,9 @@ export const PERSONAS = {
 /** [id, persona] pairs in alphabetical order, for menus. */
 export const PERSONA_LIST = Object.entries(PERSONAS).sort(([, a], [, b]) => a.name.localeCompare(b.name));
 
+/** Every English word the personas are defined by. */
+export const TOPICS = [...new Set(Object.values(PERSONAS).flatMap((p) => p.topics))];
+
 /** Repeatable noise, roughly normal, for a pair of word ids. */
 function quirkOf(seed, a, b) {
   let sum = 0;
@@ -128,7 +131,7 @@ export class Mind {
     const p = PERSONAS[id];
     if (!p) throw new Error(`No persona called ${id}`);
     Object.assign(this, { model, persona: p, seed, quirk: quirks ? p.quirk : 0, words: model.words });
-    this.clueIds = model.clueIds.slice(0, Math.floor(model.clueIds.length * p.vocab));
+    this.clueIds = model.clueIds.slice(0, Math.max(400, Math.floor(model.clueIds.length * p.vocab)));
     this.interests = new Map();
     this.columns = new Map();
   }
@@ -139,7 +142,7 @@ export class Mind {
   interest(word) {
     let v = this.interests.get(word);
     if (v === undefined) {
-      const near = this.persona.topics.map((t) => this.model.sim(word, t, MIX)).sort((a, b) => b - a);
+      const near = this.persona.topics.map((t) => this.model.sim(word, this.model.topic(t), MIX)).sort((a, b) => b - a);
       v = near.length < 2 ? 0 : Math.max(0, (near[0] + near[1]) / 2 - 0.1);
       this.interests.set(word, v);
     }

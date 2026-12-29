@@ -1,14 +1,18 @@
 import { newGame, shuffle, giveClue, guess, pass, canPass, currentTurn, remaining, publicView, other } from './game.js';
-import { loadModel, clueProblem } from './model.js';
+import { loadModel, loadLanguage, clueProblem, overlaps, ONE_WORD } from './model.js';
 import { rankClues, sortClues, chooseClue, chooseGuess, CLUE_SORTS, STYLES } from './cpu.js';
-import { Mind, PERSONAS, PERSONA_LIST } from './personas.js';
+import { Mind, PERSONAS, TOPICS } from './personas.js';
 import { icon, badge } from './emblems.js';
 import { Room, RELAYS, newToken, isToken, validBody } from './room.js';
+import { t as tr, MENUS, menu, menuFor, browserMenu, setMenu, collect } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const Team = { red: 'Red', blue: 'Blue' };
-const KIND = { red: 'red agent', blue: 'blue agent', neutral: 'bystander', assassin: 'assassin' };
+const Team = { get red() { return tr('Red'); }, get blue() { return tr('Blue'); } };
+const KIND = {
+  get red() { return tr('Red agent'); }, get blue() { return tr('Blue agent'); },
+  get neutral() { return tr('Bystander'); }, get assassin() { return tr('Assassin'); },
+};
 const SEATS = [['red', 'spy'], ['red', 'ops'], ['blue', 'spy'], ['blue', 'ops']];
 const SAVE = 'codenames-cpu:v1';
 
@@ -31,17 +35,21 @@ const FORMATS = [
   PRESETS.at(-1),
 ];
 
-let model = null;
+let english = null; // the word model everything else is built on
+let model = null; // the word model of the language in play
 let room = null; // the online game this device is in, if any
 let game = null;
 // minds: a persona id per CPU seat, or 'any' to draw one each game. risk: 'persona' or a STYLES key.
 let config = {
-  preset: 'guess', seats: PRESETS[0].seats, risk: 'persona', pace: 1300, words: '', hints: false, hintSort: 'best',
+  preset: 'guess', seats: PRESETS[0].seats, risk: 'persona', pace: 1300, words: '', lang: 'eng', hints: false, hintSort: 'best',
   minds: { red: { spy: 'any', ops: 'any' }, blue: { spy: 'any', ops: 'any' } },
 };
 let minds = null; // this game's CPU players, by team and role
 const HINTS_SHOWN = 6;
 const HINT_POOL = 60;
+let home = config; // the settings a new player starts with, in their own language
+let nextLang = 'eng'; // the language chosen for the next game
+let switching = false; // while another language loads, nobody can move
 const SORTS = { best: 'Best', risk: 'Lowest risk', words: 'Most words' };
 const wide = matchMedia('(min-width: 1000px)');
 const ui = { picked: null, keyShown: false, draft: '', number: '2', error: '', advice: null, last: null, hints: null, hintCount: HINTS_SHOWN };
@@ -66,13 +74,38 @@ function save() {
   }
   try { localStorage.setItem(SAVE, JSON.stringify({ config, game })); } catch { /* private mode: play on without saving */ }
 }
-function restore() {
+async function restore() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE));
-    if (s?.config?.seats?.red) config = { ...config, ...s.config };
-    if (s?.game?.cards?.length === 25 && s.game.cards.every((c) => model.index.has(c.word))) game = s.game;
+    config = s?.config?.seats?.red ? { ...home, lang: 'eng', ...s.config, ...(s.config.lang === undefined && !s.game ? { lang: home.lang } : {}) }
+      : { ...home, hints: config.hints, hintSort: config.hintSort };
+    try { speak(await modelFor(config.lang)); } catch { config.lang = 'eng'; config.words = ''; speak(english); }
+    if (model.lang === config.lang && s?.game?.cards?.length === 25 && s.game.cards.every((c) => model.index.has(c.word))) game = s.game;
   } catch { /* nothing usable saved */ }
 }
+
+// ---------- languages ----------
+const packs = new Map();
+/** The word model for a language, loading it the first time. */
+async function modelFor(lang) {
+  if (lang === 'eng') return english;
+  if (!packs.has(lang)) packs.set(lang, await loadLanguage(english, lang, TOPICS));
+  return packs.get(lang);
+}
+const locale = (lang) => { try { return Intl.getCanonicalLocales(lang)[0]; } catch { return lang.split('-')[0]; } };
+/** Words as they look on the cards. Phonetic spellings and Georgian have no capitals to speak of. */
+const plainCase = () => model.ling || model.lang === 'kat';
+const up = (w) => (plainCase() ? w : w.toLocaleUpperCase(locale(model.lang)));
+function speak(next) {
+  model = next;
+  for (const id of ['board', 'action', 'hints', 'log']) $(id).classList.toggle('plain-case', plainCase());
+  document.body.classList.toggle('foreign', model.lang !== 'eng');
+}
+/** Marks text as being in the language of the words, for fonts, capitals and screen readers. */
+const word = (w) => `<span lang="${locale(model.lang)}" dir="auto">${esc(w)}</span>`;
+/** Roughly how wide a word is, in Latin letters, so that it can be made to fit its card. */
+const widthOf = (w) => [...w].reduce((n, c) => n + (/\p{M}/u.test(c) ? 0 : /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(c) ? 2.3
+  : /[a-z' -]/i.test(c) ? 1 : /[\p{Script=Latin}\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Thai}]/u.test(c) ? 1.25 : 1.6), 0);
 
 // ---------- CPU players ----------
 /** Give every CPU seat a persona, all different unless the player chose otherwise. */
@@ -96,7 +129,7 @@ function wakeMinds() {
   }));
 }
 
-const nameOf = (team, role) => minds[team][role].persona.name;
+const nameOf = (team, role) => tr(minds[team][role].persona.name);
 const riskOf = (mind) => (config.risk in STYLES ? config.risk : mind.persona.style);
 
 /** Clue ideas for a human spymaster. Knows a CPU guesser's interests, not its private quirks. */
@@ -115,7 +148,7 @@ const solo = () => !room && SEATS.filter(([t, r]) => seat(t)[r] !== 'cpu').lengt
 const humanSpies = () => ['red', 'blue'].filter((t) => seat(t).spy === 'human').length;
 const cpuActs = () => (game.phase === 'clue' ? seat(game.turn).spy === 'cpu' : game.phase === 'guess' && seat(game.turn).ops === 'cpu');
 /** Does this device play that seat? Online, only its own, and only while connected. */
-const mine = (team, role) => seat(team)[role] !== 'cpu' && (!room || (room.synced && room.me.seat === `${team}-${role}`));
+const mine = (team, role) => seat(team)[role] !== 'cpu' && !switching && (!room || (room.synced && room.me.seat === `${team}-${role}`));
 const guessing = () => game.phase === 'guess' && mine(game.turn, 'ops');
 // Offline, a lone human spymaster always sees the key. If a person is guessing on the same
 // device, it shows only on request. Online, spymasters see it and nobody else does.
@@ -144,8 +177,8 @@ function takeAdvice() {
 
 function schedule() {
   clearTimeout(timer);
-  if (!game || !cpuActs()) return;
-  if (room ? !room.synced : $('setup').open || $('guide').open || $('online').open) return;
+  if (!game || switching || !cpuActs()) return;
+  if (room ? !room.synced : document.querySelector('dialog[open]')) return;
   // Online, one device plays the CPUs. The others wait a little longer, in case it is gone.
   timer = setTimeout(cpuMove, config.pace + (room && !room.leads ? 3000 : 0));
 }
@@ -157,7 +190,7 @@ function cpuMove() {
     const c = chooseClue(game, mind, riskOf(mind));
     giveClue(game, c.word, c.number, { by: 'cpu', intended: c.intended });
     ui.last = null;
-    return advance(`${Team[team]} clue: ${c.word}, ${c.number}`);
+    return advance(`${Team[team]}: ${c.word}, ${c.number}`);
   }
   const { picks, pass: stop } = chooseGuess(publicView(game), minds[game.turn].ops);
   if (stop) return doPass();
@@ -170,28 +203,31 @@ function doGuess(index, confidence) {
   const color = guess(game, index);
   if (confidence !== undefined) turn.guesses.at(-1).confidence = confidence;
   ui.last = index;
-  advance(`${Team[team]} guessed ${game.cards[index].word}: ${KIND[color]}.${game.winner ? ` ${Team[game.winner]} wins.` : ''}`);
+  advance(`${Team[team]}: ${game.cards[index].word}. ${KIND[color]}.${game.winner ? ` ${wins(game.winner)}.` : ''}`);
 }
+
+const wins = (team) => (team === 'red' ? tr('Red wins') : tr('Blue wins'));
 
 function doPass() {
   const team = game.turn;
   pass(game);
-  advance(`${Team[team]} stops guessing.`);
+  advance(`${Team[team]}: ${tr('Stopped there')}`);
 }
 
-function humanClue(word, number) {
+function humanClue(typed, number) {
   const visible = game.cards.filter((c) => !c.revealed).map((c) => c.word);
-  const w = word.trim().toLowerCase();
+  const w = typed.trim().toLowerCase().normalize('NFC');
   const said = game.turns.some((t) => t.word === w);
-  ui.draft = word;
+  ui.draft = typed;
   ui.number = number;
-  ui.error = clueProblem(w, visible, model)
-    ?? (said ? `${w.toUpperCase()} has already been used as a clue this game.` : null)
-    ?? (seat(game.turn).ops === 'cpu' && !model.resolve(w) ? `The CPU doesn’t know the word ${w.toUpperCase()}. Try another.` : '');
+  const problem = clueProblem(w, visible, model)
+    ?? (said ? { text: '{clue} has already been used as a clue this game.', clue: w } : null)
+    ?? (seat(game.turn).ops === 'cpu' && !model.resolve(w) ? { text: 'The CPU doesn’t know the word {clue}. Try another.', clue: w } : null);
+  ui.error = problem ? tr(problem.text, { clue: up(problem.clue ?? ''), word: up(problem.word ?? '') }) : '';
   if (ui.error) { renderAction(); $('clue-word').focus(); return; }
   giveClue(game, w, Number(number), { by: 'human' });
   Object.assign(ui, { draft: '', number: '2', last: null });
-  advance(`${Team[game.turn]} clue: ${w}, ${number}`);
+  advance(`${Team[game.turn]}: ${w}, ${number}`);
 }
 
 // ---------- drawing ----------
@@ -202,24 +238,25 @@ function render() {
   renderLog();
 }
 
-const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+/** How a player in the room is shown. */
+const called = (p) => (p.me ? tr('You') : p.away ? tr('{name} (away)', { name: esc(p.name) }) : esc(p.name));
 
 function seatHtml(team, role) {
   const who = seat(team)[role];
   const cpu = minds[team][role]?.persona;
   const here = room && who !== 'cpu' ? sitting(team, role) : [];
-  const people = room ? here.map((p) => (p.me ? 'You' : esc(p.name) + (p.away ? ' (away)' : ''))).join(', ') || 'Open seat'
-    : solo() ? 'You' : role === 'spy' ? 'Person' : 'People';
-  const name = who === 'cpu' ? cpu.name : who === 'mixed' ? `${people} + ${cpu.name}` : people;
+  const people = room ? here.map((p) => called(p)).join(', ') || tr('Open seat')
+    : solo() ? tr('You') : role === 'spy' ? tr('Person') : tr('People');
+  const name = who === 'cpu' ? tr(cpu.name) : who === 'mixed' ? `${people} + ${tr(cpu.name)}` : people;
   const busy = game.turn === team && game.phase === (role === 'spy' ? 'clue' : 'guess');
-  return `<li class="${busy ? 'busy' : ''}"${cpu ? ` title="${esc(cpu.blurb)}"` : ''}>${badge(cpu ? game.cpus[team][role] : 'person')}<span><small>${role === 'spy' ? 'Clues' : 'Guesses'}</small>${name}${cpu ? '<span class="sr"> (CPU)</span>' : ''}</span></li>`;
+  return `<li class="${busy ? 'busy' : ''}"${cpu ? ` title="${esc(tr(cpu.blurb))}"` : ''}>${badge(cpu ? game.cpus[team][role] : 'person')}<span><small>${role === 'spy' ? tr('Clues') : tr('Guesses')}</small>${name}${cpu ? ` <span class="sr">(${tr('CPU')})</span>` : ''}</span></li>`;
 }
 
 function renderScore() {
   $('score').innerHTML = ['red', 'blue'].map((t) => {
     const left = remaining(game, t), all = game.start === t ? 9 : 8;
-    const state = game.phase === 'over' ? (game.winner === t ? 'Winner' : '') : game.turn === t ? 'Playing' : '';
-    return `<div class="${t} ${state ? 'now' : ''}"><b class="left">${left}<span class="sr"> words left</span></b>
+    const state = game.phase === 'over' ? (game.winner === t ? tr('Winner') : '') : game.turn === t ? tr('Playing') : '';
+    return `<div class="${t} ${state ? 'now' : ''}"><b class="left">${left} <span class="sr">${tr('words left')}</span></b>
       <div class="team"><p><strong>${Team[t]}</strong>${state ? `<em>${state}</em>` : ''}</p>
       <span class="pips" aria-hidden="true">${Array.from({ length: all }, (_, i) => `<i class="${i < all - left ? 'on' : ''}"></i>`).join('')}</span></div>
       <ul>${seatHtml(t, 'spy')}${seatHtml(t, 'ops')}</ul></div>`;
@@ -230,26 +267,25 @@ const say = (title, note) => `<div class="say"><p class="clue">${title}</p><p cl
 
 function renderAction() {
   const box = $('action');
-  const team = Team[game.turn];
   box.className = game.phase === 'over' ? `won ${game.winner}` : '';
   const clueForm = game.phase === 'clue' && mine(game.turn, 'spy') && !needsHandoff();
   renderNet();
   if (game.phase === 'over') {
-    const why = game.reason === 'assassin' ? `${Team[other(game.winner)]} uncovered the assassin.` : `All ${game.winner} words are found.`;
-    const aims = game.turns.some((t) => t.intended) ? ' The turn list now shows what each CPU clue was aiming at.' : '';
-    box.innerHTML = `${say(`${Team[game.winner]} wins`, `${why} ${plural(game.turns.length, 'clue')} given.${aims}`)}<div class="acts"><button id="again" class="go">Deal again</button></div>`;
+    const why = game.reason === 'assassin' ? tr('The other team uncovered the assassin.') : tr('All their words are found.');
+    const aims = game.turns.some((t) => t.intended) ? ` ${tr('The turn list now shows what each CPU clue was aiming at.')}` : '';
+    box.innerHTML = `${say(wins(game.winner), `${why} ${tr('Clues given: {n}.', { n: game.turns.length })}${aims}`)}<div class="acts"><button id="again" class="go">${tr('Deal again')}</button></div>`;
     $('again').disabled = room && !room.synced;
     $('again').onclick = () => deal();
   } else if (needsHandoff()) {
-    box.innerHTML = `${say(`${team} spymaster`, 'Take the device. Guessers, look away: the next screen shows the key.')}<div class="acts"><button id="show-key" class="go">Show me the key</button></div>`;
+    box.innerHTML = `${say(seatName(`${game.turn}-spy`), tr('Take the device. Guessers, look away: the next screen shows the key.'))}<div class="acts"><button id="show-key" class="go">${tr('Show me the key')}</button></div>`;
     $('show-key').onclick = () => { ui.keyShown = true; render(); $('clue-word').focus(); };
   } else if (clueForm) {
-    renderClueForm(box, team);
+    renderClueForm(box);
   } else if (game.phase === 'clue') {
-    const note = seat(game.turn).spy === 'cpu' ? `${nameOf(game.turn, 'spy')} is thinking of a clue for ${game.turn}.` : waitingOn(game.turn, 'spy', 'thinking of a clue');
-    box.innerHTML = say('<span class="dots" role="img" aria-label="Thinking"><i></i><i></i><i></i></span>', note);
+    const note = seat(game.turn).spy === 'cpu' ? tr('{name} is thinking of a clue.', { name: nameOf(game.turn, 'spy') }) : waitingOn(game.turn, 'spy');
+    box.innerHTML = say(`<span class="dots" role="img" aria-label="${tr('Thinking')}"><i></i><i></i><i></i></span>`, note);
   } else {
-    renderGuessing(box, team);
+    renderGuessing(box);
   }
   $('hints').hidden = !(clueForm && config.hints);
   if ($('hints').hidden) $('hints').innerHTML = ''; // they reveal the key
@@ -257,45 +293,46 @@ function renderAction() {
 }
 
 /** What the other devices show while a person takes their turn online. */
-function waitingOn(team, role, doing) {
-  if (!room.synced) return 'Your turn waits until you’re connected again.';
-  const here = sitting(team, role).filter((p) => !p.away);
-  if (!here.length) return `Waiting for a ${SEAT_INFO[`${team}-${role}`][0].toLowerCase()} to join.`;
-  return `${here.map((p) => esc(p.name)).join(' and ')} ${here.length > 1 ? 'are' : 'is'} ${doing} for ${team}.`;
+function waitingOn(team, role) {
+  if (!room.synced) return tr('Your turn waits until you’re connected again.');
+  const name = sitting(team, role).filter((p) => !p.away).map((p) => esc(p.name)).join(', ');
+  if (!name) return tr('Waiting for someone to take this seat: {seat}.', { seat: seatName(`${team}-${role}`) });
+  return role === 'spy' ? tr('{name} is thinking of a clue.', { name }) : tr('{name} is guessing.', { name });
 }
 
-function renderClueForm(box, team) {
+function renderClueForm(box) {
   const nums = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
   const ops = minds[game.turn].ops;
-  box.innerHTML = `<form id="clue-form"><div class="word"><label for="clue-word">${solo() || room ? 'Your' : `${team} spymaster, your`} one-word clue</label>
-      <input id="clue-word" autocomplete="off" autocapitalize="none" spellcheck="true" maxlength="30" aria-describedby="clue-error" value="${esc(ui.draft)}"></div>
-    <div class="count"><label for="clue-number">Cards</label><select id="clue-number">${nums.map((n) => `<option value="${n}" ${n === ui.number ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-    <button type="submit" class="go">Give clue</button><button type="button" id="suggest" aria-expanded="${config.hints}" aria-controls="hints">${config.hints ? 'Hide suggestions' : 'Suggest clues'}</button>
+  box.innerHTML = `<form id="clue-form"><div class="word"><label for="clue-word">${tr('Your one-word clue')}</label>
+      <input id="clue-word" lang="${locale(model.lang)}" dir="auto" autocomplete="off" autocapitalize="none" spellcheck="true" maxlength="30" aria-describedby="clue-error" value="${esc(ui.draft)}"></div>
+    <div class="count"><label for="clue-number">${tr('Cards')}</label><select id="clue-number">${nums.map((n) => `<option value="${n}" ${n === ui.number ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <button type="submit" class="go">${tr('Give clue')}</button><button type="button" id="suggest" aria-expanded="${config.hints}" aria-controls="hints">${config.hints ? tr('Hide suggestions') : tr('Suggest clues')}</button>
     <p class="error" id="clue-error" role="alert">${esc(ui.error)}</p>
-    ${ops ? `<p class="note who">${badge(game.cpus[game.turn].ops)}<span><b>${ops.persona.name}</b> is guessing. ${ops.persona.blurb}</span></p>` : ''}</form>`;
+    ${ops ? `<p class="note who">${badge(game.cpus[game.turn].ops)}<span>${tr('{name} is guessing.', { name: `<b>${tr(ops.persona.name)}</b>` })} ${tr(ops.persona.blurb)}</span></p>` : ''}</form>`;
   $('clue-form').onsubmit = (e) => { e.preventDefault(); humanClue($('clue-word').value, $('clue-number').value); };
   $('clue-word').oninput = (e) => { ui.draft = e.target.value; markHint(); };
   $('clue-number').onchange = (e) => { ui.number = e.target.value; markHint(); };
   $('suggest').onclick = () => { config.hints = !config.hints; save(); renderAction(); $('suggest').focus(); };
 }
 
-function renderGuessing(box, team) {
+function renderGuessing(box) {
   const turn = currentTurn(game);
   const people = guessing();
   const spy = minds[game.turn].spy, ops = minds[game.turn].ops;
   const n = game.guessesLeft;
-  const left = n > 10 ? 'Guess as often as you like.' : n === 1 && turn.guesses.length ? 'One bonus guess left.' : `${plural(n, 'guess', 'guesses')} left.`;
-  let note = people ? left : seat(game.turn).ops === 'cpu' ? `${ops.persona.name} is guessing for ${game.turn}.` : waitingOn(game.turn, 'ops', 'guessing');
+  const left = n > 10 ? tr('Guess as often as you like.') : n === 1 && turn.guesses.length ? tr('One bonus guess left.') : tr('Guesses left: {n}.', { n });
+  const name = ops ? tr(ops.persona.name) : '';
+  let note = people ? left : seat(game.turn).ops === 'cpu' ? tr('{name} is guessing.', { name }) : waitingOn(game.turn, 'ops');
   if (ui.advice && people) {
-    note += !model.resolve(turn.word) ? ` ${ops.persona.name} doesn’t know this word.`
-      : ui.advice.pass ? ` ${ops.persona.name} would stop here.` : ` ${ops.persona.name}’s picks are marked on the board.`;
+    note += ` ${!model.resolve(turn.word) ? tr('{name} doesn’t know this word.', { name })
+      : ui.advice.pass ? tr('{name} would stop here.', { name }) : tr('The CPU’s picks are marked on the board.')}`;
   }
-  if (people && spy) note += ` <span class="from">From <b>${spy.persona.name}</b>. ${spy.persona.blurb}</span>`;
+  if (people && spy) note += ` <span class="from">${tr('Clue from {name}.', { name: `<b>${tr(spy.persona.name)}</b>` })} ${tr(spy.persona.blurb)}</span>`;
   const top = ui.advice && !ui.advice.pass && model.resolve(turn.word) ? ui.advice.picks[0] : null;
-  box.innerHTML = say(`${esc(turn.word)} <span class="num">${turn.number}</span>`, note) + (people ? `<div class="acts">
-    <button id="guess" class="go" ${ui.picked === null ? 'disabled' : ''}>${ui.picked === null ? 'Pick a card' : `Guess ${esc(game.cards[ui.picked].word)}`}</button>
-    ${top ? `<button id="trust">Take ${ops.persona.name}’s pick</button>` : ''}
-    <button id="stop" ${canPass(game) ? '' : 'disabled title="Make at least one guess first"'}>End turn</button></div>` : '');
+  box.innerHTML = say(`${word(turn.word)} <span class="num">${turn.number}</span>`, note) + (people ? `<div class="acts">
+    <button id="guess" class="go" ${ui.picked === null ? 'disabled' : ''}>${ui.picked === null ? tr('Pick a card') : tr('Guess {word}', { word: word(game.cards[ui.picked].word) })}</button>
+    ${top ? `<button id="trust">${tr('Take the CPU’s pick')}</button>` : ''}
+    <button id="stop" ${canPass(game) ? '' : `disabled title="${tr('Make at least one guess first')}"`}>${tr('End turn')}</button></div>` : '');
   if (!people) return;
   $('guess').onclick = () => doGuess(ui.picked);
   $('stop').onclick = doPass;
@@ -307,16 +344,16 @@ function renderHints(focusId) {
   const box = $('hints');
   const shown = sortClues(ui.hints, config.hintSort).slice(0, ui.hintCount);
   const level = (r) => (r < 0.1 ? 'low' : r < 0.3 ? 'mid' : 'high');
-  box.innerHTML = `<div class="bar"><h2>Suggestions</h2><div class="sort" role="group" aria-label="Sort suggestions">${Object.entries(SORTS).map(([id, name]) => `<button type="button" id="sort-${id}" aria-pressed="${id === config.hintSort}">${name}</button>`).join('')}</div></div>
+  box.innerHTML = `<div class="bar"><h2>${tr('Suggestions')}</h2><div class="sort" role="group" aria-label="${tr('Sort suggestions')}">${Object.entries(SORTS).map(([id, name]) => `<button type="button" id="sort-${id}" aria-pressed="${id === config.hintSort}">${tr(name)}</button>`).join('')}</div></div>
     <div class="list">${shown.map((h, i) => {
     const pct = Math.round(h.risk * 100);
     return `<button type="button" class="hint" id="hint-${i}" data-word="${esc(h.word)}" data-number="${h.number}">
-      <span class="line"><b>${esc(h.word)}</b><span class="num">${h.number}</span></span>
-      <span>${h.intended.map(esc).join(', ')}</span>
-      <span class="risk ${level(h.risk)}"><i><i style="width:${Math.max(3, pct)}%"></i></i>${pct < 1 ? 'Under 1' : pct}% risk</span>
-      ${h.danger && pct >= 1 ? `<span class="odds">Could be read as ${esc(h.danger.word)} (${KIND[h.danger.color]})</span>` : ''}</button>`;
+      <span class="line"><b>${word(h.word)}</b><span class="num">${h.number}</span></span>
+      <span>${h.intended.map(word).join(', ')}</span>
+      <span class="risk ${level(h.risk)}"><i><i style="width:${Math.max(3, pct)}%"></i></i>${tr('Risk: {n}%', { n: pct < 1 ? '<1'.replace('<', '&lt;') : pct })}</span>
+      ${h.danger && pct >= 1 ? `<span class="odds">${tr('Could be read as {word} ({kind})', { word: word(h.danger.word), kind: KIND[h.danger.color] })}</span>` : ''}</button>`;
   }).join('')}
-    ${shown.length < ui.hints.length ? '<button type="button" id="more-hints">Show more</button>' : ''}</div>`;
+    ${shown.length < ui.hints.length ? `<button type="button" id="more-hints">${tr('Show more')}</button>` : ''}</div>`;
   for (const id of Object.keys(SORTS)) {
     $(`sort-${id}`).onclick = () => {
       Object.assign(config, { hintSort: id });
@@ -358,9 +395,12 @@ function buildBoard() {
   $('board').replaceChildren(...game.cards.map((c, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.style.setProperty('--n', Math.max(4, c.word.length));
+    b.style.setProperty('--n', Math.max(4, widthOf(c.word)));
     b.innerHTML = '<svg class="mark" aria-hidden="true"><use/></svg><span class="w"></span><svg class="art" viewBox="0 0 100 60" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use/></svg><span class="tip"></span>';
-    b.querySelector('.w').textContent = c.word;
+    const w = b.querySelector('.w');
+    w.textContent = c.word;
+    w.lang = locale(model.lang);
+    w.dir = 'auto';
     b.onclick = () => tapCard(i);
     return b;
   }));
@@ -385,7 +425,7 @@ function unpick() {
 $('board').onkeydown = (e) => {
   if (e.key === 'Escape') return unpick();
   const cards = [...$('board').children], i = cards.indexOf(e.target);
-  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -5, ArrowDown: 5 }[e.key];
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -5, ArrowDown: 5 }[e.key] * (document.dir === 'rtl' && /Left|Right/.test(e.key) ? -1 : 1);
   if (i < 0 || !step) return;
   e.preventDefault();
   const sameRow = Math.floor((i + step) / 5) === Math.floor(i / 5);
@@ -410,28 +450,28 @@ function renderBoard() {
     b.setAttribute('aria-disabled', String(c.revealed || !canTap));
     b.querySelector('.mark use').setAttribute('href', key ? `#mark-${c.color}` : '');
     b.querySelector('.art use').setAttribute('href', c.revealed ? `#art-${c.color}` : '');
-    b.querySelector('.tip').textContent = ui.picked === i ? 'Tap again' : votes.has(i) ? `${votes.get(i)}%` : '';
-    b.setAttribute('aria-label', [c.word, c.revealed ? `revealed, ${KIND[c.color]}` : key ? KIND[c.color] : '',
-      ui.picked === i ? 'selected, press again to guess' : '', votes.has(i) ? `CPU partner’s pick, ${votes.get(i)} percent` : ''].filter(Boolean).join(', '));
+    b.querySelector('.tip').textContent = ui.picked === i ? tr('Tap again') : votes.has(i) ? `${votes.get(i)}%` : '';
+    b.setAttribute('aria-label', [c.word, c.revealed || key ? KIND[c.color] : '',
+      ui.picked === i ? tr('Tap again') : '', votes.has(i) ? `${tr('CPU')} ${votes.get(i)}%` : ''].filter(Boolean).join(', '));
   });
 }
 
 function renderLog() {
   $('log').innerHTML = game.turns.map((t, k) => {
     const live = game.phase === 'guess' && k === game.turns.length - 1;
-    const guesses = t.guesses.map((g) => `<li class="${g.color}"><svg aria-hidden="true"><use href="#mark-${g.color}"/></svg>${esc(game.cards[g.index].word)}${g.confidence ? ` <small>${Math.round(g.confidence * 100)}%</small>` : ''}<span class="sr">, ${KIND[g.color]}</span></li>`).join('');
-    const aim = game.phase === 'over' && t.intended ? `<p>Aimed at ${t.intended.map(esc).join(', ')}</p>` : '';
+    const guesses = t.guesses.map((g) => `<li class="${g.color}"><svg aria-hidden="true"><use href="#mark-${g.color}"/></svg>${word(game.cards[g.index].word)}${g.confidence ? ` <small>${Math.round(g.confidence * 100)}%</small>` : ''}<span class="sr">, ${KIND[g.color]}</span></li>`).join('');
+    const aim = game.phase === 'over' && t.intended ? `<p>${tr('Aimed at: {words}', { words: t.intended.map(word).join(', ') })}</p>` : '';
     const by = t.by === 'cpu' && game.cpus[t.team].spy;
-    return `<li class="turn ${t.team}"><div class="head">${by ? `<span title="${nameOf(t.team, 'spy')}">${icon(by)}</span>` : icon('person')}<b>${esc(t.word)}</b><span class="num">${t.number}</span></div>
-      ${guesses ? `<ul>${guesses}</ul>` : ''}${!guesses && live ? '<p>Guessing now</p>' : ''}${t.passed ? '<p>Stopped there</p>' : ''}${aim}</li>`;
-  }).reverse().join('') || '<li class="none">Every clue and guess will be listed here.</li>';
+    return `<li class="turn ${t.team}"><div class="head">${by ? `<span title="${nameOf(t.team, 'spy')}">${icon(by)}</span>` : icon('person')}<b>${word(t.word)}</b><span class="num">${t.number}</span></div>
+      ${guesses ? `<ul>${guesses}</ul>` : ''}${!guesses && live ? `<p>${tr('Guessing now')}</p>` : ''}${t.passed ? `<p>${tr('Stopped there')}</p>` : ''}${aim}</li>`;
+  }).reverse().join('') || `<li class="none">${tr('Every clue and guess will be listed here.')}</li>`;
 }
 
 // ---------- new game ----------
 function freshGame() {
   const own = parseWords(config.words);
   clearTimeout(timer);
-  game = newGame(own.length ? own : model.board);
+  game = newGame(own.length ? own : model.board, Math.random, model.lang === 'eng' ? undefined : overlaps);
   Object.assign(ui, { draft: '', number: '2', last: null, keyShown: false });
   wakeMinds();
   buildBoard();
@@ -440,14 +480,16 @@ function freshGame() {
 function deal() {
   freshGame();
   if (room) takeSeat(); // the new game may not have this player's old seat
-  advance(`New game. ${Team[game.turn]} starts.`);
+  advance(`${tr('New game')}. ${Team[game.turn]}: ${tr('Playing')}`);
 }
 
-const parseWords = (text) => [...new Set(text.toLowerCase().split(/[\s,;]+/).filter(Boolean))];
+const parseWords = (text, lang = config.lang) => [...new Set(text.toLowerCase().normalize('NFC').split(lang === 'vie' ? /\s*[\n,;，、]\s*/ : /[\s,;，、،]+/).map((w) => w.trim()).filter(Boolean))];
 
-const choices = (list, name, chosen) => list.map((p) => `<label><input type="radio" name="${name}" id="${name}-${p.id}" value="${p.id}" ${p.id === chosen ? 'checked' : ''}>${icon(p.icon ?? p.id)}<b>${p.name}</b><span>${p.text}</span></label>`).join('');
+const choices = (list, name, chosen) => list.map((p) => `<label><input type="radio" name="${name}" id="${name}-${p.id}" value="${p.id}" ${p.id === chosen ? 'checked' : ''}>${icon(p.icon ?? p.id)}<b>${p.raw ? p.name : tr(p.name)}</b><span>${p.raw ? p.text : tr(p.text)}</span></label>`).join('');
 
 function openSetup() {
+  if (!$('langs').open) nextLang = config.lang;
+  showLang();
   const list = room ? FORMATS : PRESETS;
   $('presets').innerHTML = choices(list, 'preset', list.some((p) => p.id === config.preset) ? config.preset : 'custom');
   for (const [t, r] of SEATS) $(`${t}-${r}-mind`).value = config.minds[t][r];
@@ -472,7 +514,7 @@ function fillSeats(s) {
 function showSetupStep() {
   const online = $('preset-online')?.checked ?? false;
   $('custom').hidden = online;
-  $('deal').textContent = online ? 'Continue' : 'Deal the cards';
+  $('deal').textContent = online ? tr('Continue') : tr('Deal the cards');
 }
 
 /** Only seats with a CPU in them offer a persona. */
@@ -481,15 +523,20 @@ function showMinds() {
     const human = $(`${t}-${r}`).value === 'human';
     const id = $(`${t}-${r}-mind`).value;
     $(`${t}-${r}-mind`).hidden = human;
-    $(`${t}-${r}-about`).innerHTML = human ? '' : `${badge(id)}<span>${PERSONAS[id]?.blurb ?? 'A different persona each game.'}</span>`;
+    $(`${t}-${r}-about`).innerHTML = human ? '' : `${badge(id)}<span>${tr(PERSONAS[id]?.blurb ?? 'A different persona each game.')}</span>`;
   }
 }
 
-for (const [t, r] of SEATS) {
-  $(`${t}-${r}-mind`).innerHTML = '<option value="any">Surprise me</option>'
-    + PERSONA_LIST.map(([id, p]) => `<option value="${id}">${p.name}</option>`).join('');
+/** Menus that list the personas, in the order of the alphabet in use. */
+function fillPersonas() {
+  const list = Object.keys(PERSONAS).map((id) => [id, tr(PERSONAS[id].name), tr(PERSONAS[id].blurb)]).sort((a, b) => a[1].localeCompare(b[1], menu));
+  for (const [t, r] of SEATS) {
+    const box = $(`${t}-${r}-mind`), was = box.value || 'any';
+    box.innerHTML = `<option value="any">${tr('Surprise me')}</option>` + list.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
+    box.value = was;
+  }
+  $('cast').innerHTML = list.map(([id, name, blurb]) => `<li>${badge(id)}<span><b>${name}</b>${blurb}</span></li>`).join('');
 }
-$('cast').innerHTML = PERSONA_LIST.map(([id, p]) => `<li>${badge(id)}<span><b>${p.name}</b>${p.blurb}</span></li>`).join('');
 
 $('presets').onchange = (e) => {
   const p = (room ? FORMATS : PRESETS).find((x) => x.id === e.target.value);
@@ -509,24 +556,27 @@ $('setup-form').onsubmit = (e) => {
     $('setup').close();
     return;
   }
-  const words = parseWords($('words').value);
-  const unknown = words.filter((w) => !model.index.has(w));
+  const speech = nextLang === 'eng' ? english : packs.get(nextLang);
+  if (!speech) return;
+  const words = parseWords($('words').value, nextLang);
+  const unknown = words.filter((w) => !speech.index.has(w));
   let error = '';
-  if (unknown.length) error = `The CPU doesn’t know: ${unknown.slice(0, 8).join(', ')}. Remove or replace ${unknown.length === 1 ? 'it' : 'them'}.`;
+  if (unknown.length) error = tr('The CPU doesn’t know: {words}. Remove or replace.', { words: unknown.slice(0, 8).join(', ') });
   const next = {
     ...config,
     preset: document.querySelector('[name=preset]:checked').value,
     seats: seats($('red-spy').value, $('red-ops').value, $('blue-spy').value, $('blue-ops').value),
     risk: $('risk').value,
     minds: { red: { spy: $('red-spy-mind').value, ops: $('red-ops-mind').value }, blue: { spy: $('blue-spy-mind').value, ops: $('blue-ops-mind').value } },
-    pace: Number($('pace').value), words: words.join(', '),
+    pace: Number($('pace').value), words: words.join(', '), lang: nextLang,
   };
   if (!error && words.length) {
-    try { newGame(words); } catch { error = 'Your list needs at least 25 words, not counting ones that contain each other, like snow and snowman.'; }
+    try { newGame(words); } catch { error = tr('Your list needs at least 25 words, not counting ones that contain each other, like snow and snowman.'); }
   }
   if (error) { $('custom').open = true; $('setup-error').textContent = error; $('words').focus(); return; }
-  if (room && !room.synced) { $('setup-error').textContent = 'You’re offline right now. Try again once you’re reconnected.'; return; }
+  if (room && !room.synced) { $('setup-error').textContent = tr('You’re offline right now. Try again once you’re reconnected.'); return; }
   config = next;
+  speak(speech);
   $('setup').close();
   deal();
 };
@@ -538,22 +588,142 @@ $('new-game').onclick = () => { if (model) openSetup(); };
 $('help').onclick = () => { $('guide').showModal(); schedule(); };
 $('guide-close').onclick = () => $('guide').close();
 $('guide').addEventListener('close', schedule);
-for (const d of [$('setup'), $('guide'), $('online')]) {
+for (const d of [$('setup'), $('guide'), $('online'), $('langs')]) {
   // A click on the dimmed page closes the dialog, unless there is no game to go back to.
   d.addEventListener('pointerdown', (e) => {
     const r = d.getBoundingClientRect();
     const outside = e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
-    if (outside && (game || d.id === 'guide')) d.close();
+    if (outside && (game || d.id === 'guide' || d.id === 'langs')) d.close();
   });
 }
+
+// ---------- choosing a language ----------
+const MENU_SAVE = 'codenames-cpu:menus';
+const LISTED = 60;
+let index = null; // [code, English name, own name, words, 1 if in linguists' spelling]
+const plain = (x) => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+/** A language's name in the menu language, where the browser knows it. */
+function nameIn(code, fallback) {
+  if (menu === 'en' || /-(?!Han)/.test(code)) return fallback;
+  try { return new Intl.DisplayNames([menu], { type: 'language', fallback: 'none' }).of(locale(code)) ?? fallback; } catch { return fallback; }
+}
+const langRow = (code) => (code === 'eng' ? ['eng', 'English', '', 9000, 0] : index?.find((l) => l[0] === code));
+function showLang() {
+  const row = langRow(nextLang), own = Object.values(MENUS).find((m) => m[1] === nextLang)?.[0];
+  const name = own ?? (row ? row[2] || row[1] : nextLang);
+  for (const b of document.querySelectorAll('.lang-name')) b.textContent = name;
+  if (!row && !own) loadIndex().then(showLang, () => {});
+}
+async function loadIndex() {
+  if (index) return;
+  const r = await fetch('data/lang/index.json');
+  if (!r.ok) throw new Error(`Could not load the languages (${r.status})`);
+  const list = await r.json();
+  index = [['eng', 'English', '', 9000, 0], ...list].map((l) => [...l, plain(`${l[1]} ${l[2]} ${l[0]}`)]);
+}
+
+async function openLangs() {
+  $('langs-error').textContent = '';
+  $('lang-find').value = '';
+  $('menus').value = read(MENU_SAVE) ?? 'auto';
+  $('langs').showModal();
+  try { await loadIndex(); listLangs(); } catch (err) {
+    console.error(err);
+    $('langs-error').textContent = tr('The word data didn’t arrive. Check your connection and reload.');
+  }
+}
+
+function listLangs() {
+  const q = plain($('lang-find').value.trim());
+  let rows = index;
+  if (q) {
+    const named = (l) => (menu === 'en' || l[3] < 150 ? '' : plain(nameIn(l[0], '')));
+    rows = index.map((l) => [l, `${l[5]} ${named(l)}`]).filter(([, x]) => x.includes(q))
+      .sort(([, a], [, b]) => Number(` ${b}`.includes(` ${q}`)) - Number(` ${a}`.includes(` ${q}`))).map(([l]) => l);
+  } else {
+    // Languages with translated menus first, and this browser's before those.
+    const mine = (navigator.languages ?? []).map((x) => MENUS[menuFor(x)]?.[1]);
+    const rank = (l) => (l[0] === nextLang ? 0 : mine.includes(l[0]) ? 1 : menuFor(l[0]) ? 2 : 3);
+    rows = [...index].sort((a, b) => rank(a) - rank(b));
+  }
+  const shown = rows.slice(0, LISTED);
+  $('lang-list').innerHTML = shown.map((l) => {
+    const name = esc(nameIn(l[0], l[1])), own = l[2] && l[2] !== name ? `<span lang="${locale(l[0])}" dir="auto">${esc(l[2])}</span>` : '';
+    return `<li><button type="button" data-lang="${l[0]}" aria-current="${l[0] === nextLang}"><b>${name}</b>${own}<small>${tr('{n} words', { n: l[3].toLocaleString(menu) })}${l[4] ? ` · ${tr('phonetic spelling')}` : ''}</small></button></li>`;
+  }).join('');
+  $('lang-count').textContent = shown.length ? tr('Languages: {n}', { n: rows.length.toLocaleString(menu) }) + (rows.length > LISTED ? `. ${tr('Search to find more.')}` : '')
+    : tr('No language found. Try its English name or its three-letter code.');
+}
+$('lang-find').oninput = () => { if (index) listLangs(); };
+$('lang-find').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('lang-list').querySelector('button')?.click(); } };
+$('lang-list').onclick = async (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const lang = b.dataset.lang;
+  $('langs-error').textContent = '';
+  b.setAttribute('aria-busy', 'true');
+  try { await modelFor(lang); } catch (err) {
+    console.error(err);
+    b.removeAttribute('aria-busy');
+    $('langs-error').textContent = tr('The word data didn’t arrive. Check your connection and reload.');
+    return;
+  }
+  if (!$('langs').open) return;
+  if (lang !== nextLang) $('words').value = ''; // a word list belongs to its language
+  nextLang = lang;
+  if (read(MENU_SAVE) === null) await changeMenu(menuFor(lang) ?? browserMenu());
+  if (!$('setup').open && !$('online').open) { openSetup(); nextLang = lang; $('words').value = lang === config.lang ? config.words : ''; }
+  showLang();
+  $('langs').close();
+};
+$('menus').innerHTML = `<option value="auto"></option>${Object.entries(MENUS).map(([id, [name]]) => `<option value="${id}">${name}</option>`).join('')}`;
+$('menus').onchange = async (e) => {
+  const code = e.target.value;
+  try {
+    if (code === 'auto') localStorage.removeItem(MENU_SAVE); else localStorage.setItem(MENU_SAVE, JSON.stringify(code));
+  } catch { /* private mode */ }
+  await changeMenu(code === 'auto' ? menuFor(nextLang) ?? browserMenu() : code);
+  listLangs();
+};
+
+/** Switch the interface and redraw whatever is showing. */
+async function changeMenu(code) {
+  if (code === menu) return;
+  try { await setMenu(code); } catch (err) { console.error(err); return; }
+  relabel();
+  if (game && !switching) render();
+  if ($('setup').open) {
+    const at = document.querySelector('[name=preset]:checked')?.value;
+    $('presets').innerHTML = choices(room ? FORMATS : PRESETS, 'preset', at);
+    showSetupStep();
+    showMinds();
+  }
+  if ($('online').open) {
+    if (!room) $('formats').innerHTML = choices(FORMATS.slice(0, -1), 'format', document.querySelector('[name=format]:checked')?.value ?? 'coop');
+    renderOnline();
+  }
+}
+function relabel() {
+  fillPersonas();
+  $('menus').options[0].textContent = tr('Same as the words, if available');
+  $('langs-close').textContent = tr('Close');
+  renderNet();
+}
+for (const b of document.querySelectorAll('.lang-open')) b.onclick = () => { if (english) openLangs(); };
+$('langs-close').onclick = () => $('langs').close();
+$('langs').addEventListener('close', schedule);
 
 // ---------- online ----------
 const SEAT_INFO = {
   'red-spy': ['Red spymaster', 'person'], 'red-ops': ['Red guesser', 'guess'],
   'blue-spy': ['Blue spymaster', 'person'], 'blue-ops': ['Blue guesser', 'guess'],
 };
-const known = { word: (w) => model.index.has(w), persona: (id) => Object.hasOwn(PERSONAS, id), risk: (r) => r === 'persona' || Object.hasOwn(STYLES, r) };
-const tableOf = () => ({ preset: config.preset, seats: config.seats, minds: config.minds, risk: config.risk, pace: config.pace, words: config.words });
+const seatName = (id) => tr(SEAT_INFO[id][0]);
+const known = {
+  // A language not loaded yet is checked again once it is.
+  word: (w, lang) => { const m = lang === 'eng' ? english : packs.get(lang); return m ? m.index.has(w) : typeof w === 'string' && w.length <= 30 && ONE_WORD.test(w); },
+  persona: (id) => Object.hasOwn(PERSONAS, id), risk: (r) => r === 'persona' || Object.hasOwn(STYLES, r) };
+const tableOf = () => ({ preset: config.preset, seats: config.seats, minds: config.minds, risk: config.risk, pace: config.pace, words: config.words, lang: config.lang });
 const openSeats = (table) => SEATS.filter(([t, r]) => table.seats[t][r] !== 'cpu').map(([t, r]) => `${t}-${r}`);
 const roomInHash = () => { const t = location.hash.replace('#room-', ''); return isToken(t) ? t : null; };
 const inviteLink = () => `${location.href.split('#')[0]}#room-${room.token}`;
@@ -573,7 +743,7 @@ function savedName() { return read('codenames-cpu:name') || ''; }
 
 /** Start or join a room. Without a state, it waits for one from the other players. */
 async function enterRoom(token, seatId, state = null) {
-  const name = $('player-name').value.trim() || savedName() || 'Player';
+  const name = $('player-name').value.trim() || savedName() || tr('Player');
   try { localStorage.setItem('codenames-cpu:name', JSON.stringify(name)); } catch { /* fine */ }
   clearTimeout(timer);
   room?.leave();
@@ -597,10 +767,27 @@ async function enterRoom(token, seatId, state = null) {
 }
 
 /** Another device moved, or dealt a new game. */
-function receive(body) {
+async function receive(body) {
+  const lang = body.table.lang ?? 'eng', from = room;
+  if (lang !== model.lang) {
+    // Hold everything until the words are here, or this device might act on the old game.
+    clearTimeout(timer);
+    switching = body;
+    let next = null;
+    try { next = await modelFor(lang); } catch (err) { console.error(err); }
+    if (room !== from || switching !== body) return; // left, or something newer came
+    if (!next || !body.game.cards.every((c) => next.index.has(c.word))) {
+      switching = false;
+      $('live').textContent = '';
+      $('action').innerHTML = say(tr('Couldn’t load'), tr('The word data didn’t arrive. Check your connection and reload.'));
+      return;
+    }
+    speak(next);
+  }
+  switching = false;
   const before = game;
   game = body.game;
-  Object.assign(config, body.table);
+  Object.assign(config, { lang }, body.table);
   const fresh = !minds || !before || before.seed !== game.seed || before.cards.some((c, i) => c.word !== game.cards[i].word)
     || JSON.stringify(before.cpus) !== JSON.stringify(game.cpus);
   if (fresh) {
@@ -618,8 +805,8 @@ function receive(body) {
   if ($('online').open) renderOnline();
   if (last) {
     const g = last.guesses.at(-1);
-    $('live').textContent = game.phase === 'over' ? `${Team[game.winner]} wins.`
-      : g ? `${Team[last.team]} guessed ${game.cards[g.index].word}: ${KIND[g.color]}.` : `${Team[last.team]} clue: ${last.word}, ${last.number}`;
+    $('live').textContent = game.phase === 'over' ? wins(game.winner)
+      : g ? `${Team[last.team]}: ${game.cards[g.index].word}. ${KIND[g.color]}.` : `${Team[last.team]}: ${last.word}, ${last.number}`;
   }
   schedule();
 }
@@ -642,8 +829,7 @@ function seatNewcomer(from) {
   takeSeat();
   save();
   render();
-  const s = SEAT_INFO[room.me.seat];
-  $('live').textContent = s ? `You are the ${s[0].toLowerCase()}.` : 'Every seat is taken, so you are watching.';
+  $('live').textContent = room.me.seat in SEAT_INFO ? `${tr('Your seat')}: ${seatName(room.me.seat)}` : tr('Every seat is taken, so you are watching.');
 }
 
 let lastPeople = '';
@@ -670,22 +856,22 @@ function renderNet() {
   const button = $('online-open'), strip = $('net');
   const here = room ? room.people().filter((p) => !p.away).length : 0;
   button.className = room ? (room.synced ? 'live' : 'wait') : '';
-  button.innerHTML = room ? `${here} online` : '<span class="roomy">Play </span>online';
-  document.title = `${room && game && document.hidden && myMove() ? 'Your turn: ' : ''}Codenames with a CPU`;
+  button.innerHTML = room ? tr('{n} online', { n: here }) : `<span class="roomy">${tr('Play online')}</span><span class="compact">${tr('Online')}</span>`;
+  document.title = `${room && game && document.hidden && myMove() ? `${tr('Your turn')}: ` : ''}${tr('Codenames with a CPU')}`;
   let text = '', invite = false;
   if (room && !room.synced) {
-    text = Date.now() - room.since < 8000 ? 'Connecting…'
-      : room.connected && !game ? 'Waiting for the other player. The game loads as soon as one of them has it open.'
-        : 'Still trying to connect. Check your internet; some work and school networks block online play.';
+    text = Date.now() - room.since < 8000 ? tr('Connecting…')
+      : room.connected && !game ? tr('Waiting for the other player. The game loads as soon as one of them has it open.')
+        : tr('Still trying to connect. Check your internet; some work and school networks block online play.');
   } else if (room && game && game.phase !== 'over') {
     const empty = openSeats(config).filter((s) => !room.people().some((p) => p.seat === s));
     if (empty.length) {
-      text = `Open: ${empty.map((s) => SEAT_INFO[s][0].toLowerCase()).join(', ')}. Send a friend the link.`;
+      text = tr('Open seats: {seats}. Send a friend the link.', { seats: empty.map(seatName).join(', ') });
       invite = true;
     }
   }
   strip.hidden = !text;
-  const html = `<span>${text}</span>${invite ? '<button type="button" id="net-copy">Copy link</button>' : ''}`;
+  const html = `<span>${text}</span>${invite ? `<button type="button" id="net-copy">${tr('Copy link')}</button>` : ''}`;
   if (strip.dataset.html !== html) { strip.dataset.html = html; strip.innerHTML = html; }
   if ($('net-copy')) $('net-copy').onclick = () => copyLink($('net-copy'));
 }
@@ -695,18 +881,18 @@ async function copyLink(button) {
   try {
     await navigator.clipboard.writeText(inviteLink());
     const was = button.textContent;
-    if (was === 'Copied') return;
-    button.textContent = 'Copied';
-    $('live').textContent = 'Invite link copied.';
+    if (was === tr('Copied')) return;
+    button.textContent = $('live').textContent = tr('Copied');
     setTimeout(() => { button.textContent = was; }, 1600);
   } catch {
     if (!$('online').open) openOnline();
     $('invite-link').select();
-    $('online-error').textContent = 'Copy the selected link by hand.';
+    $('online-error').textContent = tr('Copy the selected link by hand.');
   }
 }
 
 function openOnline() {
+  if (!$('setup').open && !$('langs').open) nextLang = config.lang;
   $('player-name').value = room?.me.name ?? savedName();
   $('online-error').textContent = '';
   $('formats').innerHTML = choices(FORMATS.slice(0, -1), 'format', 'coop');
@@ -718,16 +904,18 @@ function openOnline() {
 /** One dialog, three uses: start a room, accept an invite, or manage the room you are in. */
 function renderOnline() {
   const mode = room ? 'room' : invited ? 'invited' : 'new';
-  $('online-title').textContent = { room: 'Online game', invited: 'You’re invited', new: 'Play online' }[mode];
+  $('online-title').textContent = tr({ room: 'Online game', invited: 'You’re invited', new: 'Play online' }[mode]);
   $('online-intro').innerHTML = inClaude ? `Online play can’t run inside Claude. It works on <a href="${SITE}">the public site</a>.`
-    : { room: '', invited: 'A friend wants to play Codenames with you.', new: 'Create a game, then send a friend the link. They can join from any device.' }[mode];
+    : tr({ room: '', invited: 'A friend wants to play Codenames with you.', new: 'Create a game, then send a friend the link. They can join from any device.' }[mode]);
   $('online-intro').hidden = mode === 'room';
   $('invite').hidden = mode !== 'room';
   $('formats').hidden = mode !== 'new' || inClaude;
   $('name-field').hidden = inClaude;
   $('leave-room').hidden = mode !== 'room';
   $('online-go').hidden = inClaude;
-  $('online-go').textContent = { room: 'Play', invited: 'Join game', new: 'Create game' }[mode];
+  $('online-go').textContent = tr({ room: 'Play', invited: 'Join game', new: 'Create game' }[mode]);
+  $('online-lang').hidden = mode !== 'new' || inClaude;
+  showLang();
   $('online-close').hidden = mode === 'invited' && !game;
   $('seat-field').hidden = mode !== 'room' || !game;
   if (mode !== 'room') return;
@@ -735,9 +923,9 @@ function renderOnline() {
   $('invite-share').hidden = !navigator.share;
   if (!game) return;
   const people = room.people();
-  const names = (id) => people.filter((p) => p.seat === id).map((p) => (p.me ? 'You' : esc(p.name) + (p.away ? ' (away)' : ''))).join(', ');
-  const list = openSeats(config).map((id) => ({ id, name: SEAT_INFO[id][0], icon: SEAT_INFO[id][1], text: names(id) || 'Open' }));
-  list.push({ id: 'watch', name: 'Just watch', text: names('watch') || 'See the board, but not the key' });
+  const names = (id) => people.filter((p) => p.seat === id).map(called).join(', ');
+  const list = openSeats(config).map((id) => ({ id, raw: true, name: seatName(id), icon: SEAT_INFO[id][1], text: names(id) || tr('Open seat') }));
+  list.push({ id: 'watch', raw: true, name: tr('Just watch'), text: names('watch') || tr('See the board, but not the key') });
   const focused = document.activeElement?.name === 'seat';
   $('seat-list').innerHTML = choices(list, 'seat', room.me.seat);
   if (focused) $(`seat-${room.me.seat}`)?.focus();
@@ -754,7 +942,7 @@ $('online').addEventListener('close', () => {
   if (!game && !room) openSetup(); else schedule();
 });
 $('invite-copy').onclick = () => copyLink($('invite-copy'));
-$('invite-share').onclick = () => navigator.share({ title: 'Codenames', text: 'Play Codenames with me', url: inviteLink() }).catch(() => {});
+$('invite-share').onclick = () => navigator.share({ title: 'Codenames', text: tr('Play Codenames with me'), url: inviteLink() }).catch(() => {});
 $('seat-list').onchange = (e) => {
   const id = e.target.value;
   chosen = true;
@@ -765,7 +953,7 @@ $('seat-list').onchange = (e) => {
 };
 $('player-name').onchange = (e) => {
   if (!room) return;
-  const name = e.target.value.trim() || 'Player';
+  const name = e.target.value.trim() || tr('Player');
   try { localStorage.setItem('codenames-cpu:name', JSON.stringify(name)); } catch { /* fine */ }
   room.update({ name });
 };
@@ -773,7 +961,7 @@ $('online-form').onsubmit = async (e) => {
   e.preventDefault();
   if (room) return $('online').close();
   if (inClaude) return;
-  if (!globalThis.crypto?.subtle) { $('online-error').textContent = 'Online play needs a secure (https) page.'; return; }
+  if (!globalThis.crypto?.subtle) { $('online-error').textContent = tr('Online play needs a secure (https) page.'); return; }
   if (invited) {
     const token = invited;
     game = minds = null;
@@ -781,15 +969,18 @@ $('online-form').onsubmit = async (e) => {
     $('score').innerHTML = $('log').innerHTML = $('hints').innerHTML = '';
     $('hints').hidden = true;
     $('action').className = '';
-    $('action').innerHTML = say('Joining', 'Looking for your friend’s game.');
+    $('action').innerHTML = say(tr('Joining'), tr('Looking for your friend’s game.'));
     const joined = enterRoom(token, null);
     $('online').close();
     renderNet();
     return joined;
   }
   const format = FORMATS.find((f) => f.id === document.querySelector('[name=format]:checked').value);
+  const speech = nextLang === 'eng' ? english : packs.get(nextLang);
+  if (!speech) return;
   save(); // keep the solo game for later
-  config = { ...config, preset: format.id, seats: format.seats };
+  config = { ...config, preset: format.id, seats: format.seats, words: nextLang === config.lang ? config.words : '', lang: nextLang };
+  speak(speech);
   freshGame();
   const state = { rev: 1, by: playerId(), body: { game, table: tableOf() } };
   const entered = enterRoom(newToken(), openSeats(config)[0], structuredClone(state));
@@ -802,25 +993,26 @@ function leaveRoom() {
   clearTimeout(timer);
   room?.leave();
   room = null;
+  switching = false;
   game = minds = null;
   try { localStorage.removeItem(ROOM_SAVE); } catch { /* fine */ }
   history.replaceState(null, '', location.pathname + location.search);
   Object.assign(ui, { draft: '', number: '2', last: null, keyShown: false });
   renderNet();
 }
-$('leave-room').onclick = () => {
+$('leave-room').onclick = async () => {
   leaveRoom();
-  startSolo();
+  await startSolo();
   $('online').close();
 };
 
-window.addEventListener('hashchange', () => {
+window.addEventListener('hashchange', async () => {
   const token = roomInHash();
   if (!model || !token || token === room?.token) return;
   if (room) leaveRoom();
   history.replaceState(null, '', `#room-${token}`);
   invited = token;
-  if (!game) restore();
+  if (!game) await restore();
   openOnline();
 });
 document.addEventListener('visibilitychange', () => {
@@ -842,34 +1034,44 @@ placeHints();
 const BLANK = '<span class="card blank"></span>'.repeat(25);
 
 /** Pick up the saved solo game, or ask how to play. */
-function startSolo() {
-  restore();
+async function startSolo() {
+  await restore();
   if (game) {
     wakeMinds(); buildBoard(); advance();
   } else {
     $('board').innerHTML = BLANK;
     $('score').innerHTML = $('log').innerHTML = '';
     $('action').className = '';
-    $('action').innerHTML = say('Ready to play', 'Choose New game to deal the first board.');
+    $('action').innerHTML = say(tr('Ready to play'), tr('Choose New game to deal the first board.'));
     if (!$('online').open) openSetup();
   }
 }
 
 $('board').innerHTML = BLANK;
+collect(document.body);
 try {
-  model = await loadModel((p) => { $('bar').value = p; });
+  const saved = read(SAVE)?.config, preferred = read(MENU_SAVE);
+  const first = preferred in MENUS ? preferred : (saved && menuFor(saved.lang ?? 'eng')) || browserMenu();
+  await setMenu(first).catch(console.error);
+  relabel();
+  english = model = await loadModel((p) => { $('bar').value = p; });
+  if (!saved?.lang && !read(SAVE)?.game) { // a first visit: start in the visitor's language
+    const lang = MENUS[first][1];
+    try { speak(await modelFor(lang)); config.lang = lang; } catch (err) { console.error(err); }
+  }
+  home = structuredClone(config);
   const token = roomInHash(), last = read(ROOM_SAVE);
   if (token && last?.token === token && last.seat && (!last.state || validBody(last.state.body, known))) {
-    restore(); // for this player's own preferences
+    await restore(); // for this player's own preferences
     game = null;
     enterRoom(token, last.seat, last.state);
   } else if (token) {
-    restore();
-    if (game) { wakeMinds(); buildBoard(); render(); } else $('action').innerHTML = say('You’re invited', 'Join the game to see the board.');
+    await restore();
+    if (game) { wakeMinds(); buildBoard(); render(); } else $('action').innerHTML = say(tr('You’re invited'), tr('Join the game to see the board.'));
     invited = token;
     openOnline();
-  } else startSolo();
+  } else await startSolo();
 } catch (err) {
   console.error(err);
-  $('action').innerHTML = say('Couldn’t load', 'The word data didn’t arrive. Check your connection and reload. If you opened the file directly, start it with <code>npm start</code>.');
+  $('action').innerHTML = say(tr('Couldn’t load'), `${tr('The word data didn’t arrive. Check your connection and reload.')}`);
 }

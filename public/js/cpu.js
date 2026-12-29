@@ -47,6 +47,7 @@ export function rankClues(game, mind, { style = 'balanced', count = 1, tuning = 
   const badCost = bad.map((c) => (c.color === 'neutral' ? cost.neutral : c.color === 'assassin' ? cost.assassin : cost.opponent));
   const stop = Math.exp(STOP / T);
 
+  const base = mind.model ?? mind;
   const found = [];
   const sims = new Float64Array(own.length);
   for (let k = 0; k < mind.clueIds.length; k++) {
@@ -88,7 +89,7 @@ export function rankClues(game, mind, { style = 'balanced', count = 1, tuning = 
     const word = mind.words[mind.clueIds[f.k]];
     const intended = f.targets.map((i) => own[i].word);
     const aim = [...intended].sort().join();
-    if (aims.has(aim) || used.has(word) || !cpuMaySay(word, words)) continue;
+    if (aims.has(aim) || used.has(word) || !cpuMaySay(word, words, base)) continue;
     aims.add(aim);
     const danger = bad[f.worst] ? { word: bad[f.worst].word, color: bad[f.worst].color } : null;
     out.push({ word, number: f.number, intended, risk: (1 - f.chance) ** RISK_POWER, danger, score: f.score });
@@ -104,7 +105,21 @@ export const CLUE_SORTS = {
 };
 export const sortClues = (list, by) => [...list].sort(CLUE_SORTS[by] ?? CLUE_SORTS.best);
 
-export const chooseClue = (game, mind, style) => rankClues(game, mind, { style })[0];
+/** A CPU's clue. In a language with few words it may run out of good ones, so it then takes any legal one. */
+export function chooseClue(game, mind, style) {
+  const best = rankClues(game, mind, { style })[0];
+  if (best) return best;
+  const tuning = { ...(mind.persona ? PERSONA_TUNING : TUNING), FLOOR: -1 };
+  for (const m of [mind, mind.model ?? mind]) {
+    const any = rankClues(game, m, { style, tuning })[0];
+    if (any) return any;
+  }
+  // Every legal word has been said: repeat one.
+  const words = game.cards.filter((c) => !c.revealed).map((c) => c.word);
+  const model = mind.model ?? mind;
+  const id = model.clueIds.find((i) => cpuMaySay(model.words[i], words, model)) ?? model.clueIds.find((i) => !words.includes(model.words[i]));
+  return { word: model.words[id], number: 0, intended: [], risk: 1, danger: null, score: 0 };
+}
 
 /**
  * Rank the hidden cards for the current clue, using only a publicView().

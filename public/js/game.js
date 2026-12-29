@@ -23,19 +23,19 @@ export function shuffle(list, random = Math.random) {
 }
 
 /** 25 words, never two where one contains the other (SNOW / SNOWMAN). */
-export function pickWords(pool, random = Math.random) {
+export function pickWords(pool, random = Math.random, clash = (a, b) => a.includes(b) || b.includes(a)) {
   const out = [];
   for (const w of shuffle(pool, random)) {
-    if (out.some((o) => o.includes(w) || w.includes(o))) continue;
+    if (out.some((o) => clash(o, w))) continue;
     out.push(w);
     if (out.length === 25) return out;
   }
   throw new Error('Need at least 25 distinct words');
 }
 
-export function newGame(pool, random = Math.random) {
+export function newGame(pool, random = Math.random, clash) {
   const start = random() < 0.5 ? 'red' : 'blue';
-  const words = pickWords(pool, random);
+  const words = pickWords(pool, random, clash);
   const colors = shuffle([
     ...Array(9).fill(start), ...Array(8).fill(other(start)),
     ...Array(7).fill('neutral'), 'assassin',

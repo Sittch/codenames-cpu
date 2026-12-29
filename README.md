@@ -1,6 +1,6 @@
 # Codenames CPU
 
-Play Codenames in the browser with a CPU in any seat: spymaster, sole guesser, or one guesser among several.
+Play Codenames in the browser with a CPU in any seat: spymaster, sole guesser, or one guesser among several. The words come in 3,142 languages, and the menus in 18.
 
 **Play it: https://sittch.github.io/codenames-cpu/**
 
@@ -39,6 +39,38 @@ There is no server. Each device holds the whole game and sends its moves through
 
 `npm run check-relays` tests the real relays from your computer.
 
+## Languages
+
+Press the globe, or **Words in** when starting a game, and search for a language. The board, the clues and the CPUs all switch to it. So do the menus, where they are translated; otherwise they stay in the browser's language or English. In an online game everyone shares one language for the words, but each person keeps their own menus.
+
+| Words the CPU knows | Languages | CPU guessers find, of the words asked for |
+| --- | --- | --- |
+| 2,000 or more | 69 | 1.76 of 2.12 per clue |
+| 500 to 1,999 | 308 | 1.57 of 1.87 |
+| 150 to 499 | 1,320 | 1.42 of 1.67 |
+| 60 to 149 | 1,446 | 1.22 of 1.46 |
+
+(`npm run check-languages` plays a CPU game in every one and prints this.)
+
+Each pack in `public/data/lang` links words to the English words they translate and borrows their vectors, so all the personas work everywhere. That has limits:
+
+- The CPU knows a word only through its translations. It misses puns, idioms and local culture, and some links are wrong. No native speakers have checked the packs, or the menus, which were machine-translated.
+- Small languages have basic vocabulary only, so games there repeat words and clues are simple.
+- Where the best source is a linguist's word list, words are in its spelling, often phonetic and without tone marks. The language list says so. Some of these lists are old, and some languages no longer have speakers.
+- The rule against clues that are forms of a board word is a guess based on shared letters and meaning.
+
+The rest of the world's 7,000 or so languages are missing because I found no open word list for them with at least 60 usable words.
+
+To rebuild the packs, download these into one folder, then run `python3 tools/build_languages.py FOLDER` (about 2 minutes):
+
+- `cn_tr.tsv`: the two term columns of every `/r/Synonym` row between English and another language in [ConceptNet 5.7 assertions](https://s3.amazonaws.com/conceptnet/downloads/2019/edges/conceptnet-assertions-5.7.0.csv.gz)
+- `sw.zip`: [PanLex Swadesh lists](https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/panlex_swadesh.zip)
+- `src/NAME.forms.csv`, `.languages.csv` and `.parameters.csv`: the `cldf` files of the [Lexibank](https://github.com/lexibank) datasets listed under Credits
+- `wn.zip`: as below; `bad/`: the unpacked [LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) lists
+- `py/`: `pip install --target py wordfreq python-iso639 opencc-python-reimplemented`
+
+To translate the menus into another language, run `node tools/menu-text.js` for the English text, add `public/i18n/CODE.json`, and list it in `MENUS` in `public/js/i18n.js`. The tests check that nothing is missing.
+
 ## How the CPU thinks
 
 `public/data` holds vectors for 36,000 words, in two halves: ConceptNet Numberbatch and GloVe. Related words have a high dot product.
@@ -72,8 +104,10 @@ To add a persona, add an entry to `personas.js` and an icon with the same id to 
 - `public/js/emblems.js`: icons
 - `public/js/room.js`: online games: syncing, encryption, checking what arrives
 - `public/js/mqtt.js`: a small MQTT client
+- `public/js/i18n.js`: menu translations
 - `public/js/app.js`: interface
 - `tools/build_model.py`: rebuilds `public/data` (Python 3 with numpy)
+- `tools/build_languages.py`: rebuilds `public/data/lang`
 - `tools/board-words.txt`: the board words; rebuild after editing
 
 To rebuild the data, download these into one folder, then run `python3 tools/build_model.py FOLDER`:
@@ -86,5 +120,7 @@ To rebuild the data, download these into one folder, then run `python3 tools/bui
 ## Credits
 
 `public/data` is derived from [ConceptNet Numberbatch](https://github.com/commonsense/conceptnet-numberbatch) (CC BY-SA 4.0, so the derived data carries the same licence) and [GloVe](https://nlp.stanford.edu/projects/glove/) (PDDL). Clue candidates are filtered with WordNet.
+
+`public/data/lang` is derived from [ConceptNet 5](https://conceptnet.io) (CC BY-SA 4.0), whose translations come largely from Wiktionary; the [PanLex](https://panlex.org) Swadesh corpus (CC0); [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0); and these [Lexibank](https://github.com/lexibank) datasets (CC BY 4.0), each citing its original authors: [abvd](https://github.com/lexibank/abvd), [bantubvd](https://github.com/lexibank/bantubvd), [birchallchapacuran](https://github.com/lexibank/birchallchapacuran), [bodtkhobwa](https://github.com/lexibank/bodtkhobwa), [bowernpny](https://github.com/lexibank/bowernpny), [carvalhopurus](https://github.com/lexibank/carvalhopurus), [castroyi](https://github.com/lexibank/castroyi), [chaconarawakan](https://github.com/lexibank/chaconarawakan), [clarkkimmun](https://github.com/lexibank/clarkkimmun), [diacl](https://github.com/lexibank/diacl), [dravlex](https://github.com/lexibank/dravlex), [dunnaslian](https://github.com/lexibank/dunnaslian), [galuciotupi](https://github.com/lexibank/galuciotupi), [gerarditupi](https://github.com/lexibank/gerarditupi), [hantganbangime](https://github.com/lexibank/hantganbangime), [hubercolumbian](https://github.com/lexibank/hubercolumbian), [ids](https://github.com/lexibank/ids), [iecor](https://github.com/lexibank/iecor), [johanssonsoundsymbolic](https://github.com/lexibank/johanssonsoundsymbolic), [liusinitic](https://github.com/lexibank/liusinitic), [mannburmish](https://github.com/lexibank/mannburmish), [marrisonnaga](https://github.com/lexibank/marrisonnaga), [mcelhanonhuon](https://github.com/lexibank/mcelhanonhuon), [naganorgyalrongic](https://github.com/lexibank/naganorgyalrongic), [northeuralex](https://github.com/lexibank/northeuralex), [peirosaustroasiatic](https://github.com/lexibank/peirosaustroasiatic), [polyglottaafricana](https://github.com/lexibank/polyglottaafricana), [robinsonap](https://github.com/lexibank/robinsonap), [sagartst](https://github.com/lexibank/sagartst), [savelyevturkic](https://github.com/lexibank/savelyevturkic), [sidwellvietic](https://github.com/lexibank/sidwellvietic), [simsrma](https://github.com/lexibank/simsrma), [smithborneo](https://github.com/lexibank/smithborneo), [starostinhmongmien](https://github.com/lexibank/starostinhmongmien), [starostinkaren](https://github.com/lexibank/starostinkaren), [suntb](https://github.com/lexibank/suntb), [tls](https://github.com/lexibank/tls), [transnewguineaorg](https://github.com/lexibank/transnewguineaorg), [tryonsolomon](https://github.com/lexibank/tryonsolomon), [utoaztecan](https://github.com/lexibank/utoaztecan), [walworthpolynesian](https://github.com/lexibank/walworthpolynesian), [wichmannmixezoquean](https://github.com/lexibank/wichmannmixezoquean), [wold](https://github.com/lexibank/wold), [zgraggenmadang](https://github.com/lexibank/zgraggenmadang). The packs were changed from the sources (reduced, cleaned and linked to English) and carry CC BY-SA 4.0.
 
 This is an unofficial fan project, not affiliated with the makers of Codenames. The board words are an original list.
