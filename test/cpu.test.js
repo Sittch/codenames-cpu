@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Model, sameFamily, clueProblem, cpuMaySay } from '../public/js/model.js';
+import { Links } from '../public/js/links.js';
 import { Mind, PERSONAS } from '../public/js/personas.js';
 import { rankClues, sortClues, chooseClue, chooseGuess, STYLES } from '../public/js/cpu.js';
 import { icon } from '../public/js/emblems.js';
@@ -10,6 +11,7 @@ import { newGame, giveClue, guess, pass, publicView, rng } from '../public/js/ga
 const url = (f) => new URL(`../public/data/${f}`, import.meta.url);
 const bytes = readFileSync(url('vectors.bin'));
 const model = new Model(JSON.parse(readFileSync(url('vocab.json'))), bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));
+model.links = new Links(new Uint8Array(readFileSync(url('links.bin'))), model.words.length);
 
 const view = (words, word, number, extra = {}) => ({
   team: 'red', guessesLeft: number + 1,

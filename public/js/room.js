@@ -190,7 +190,8 @@ const whole = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
 
 /**
  * Is this a well-formed { game, table }? Peers can send anything, and parts of it are drawn
- * on the page, so every field the app uses is checked. known: { word, persona, risk } tests.
+ * on the page, so every field the app uses is checked. known: { word, persona, risk } tests,
+ * and `ids`, how many English words there are.
  */
 export function validBody(body, known) {
   try {
@@ -207,8 +208,9 @@ export function validBody(body, known) {
       && whole(g.guessesLeft, 0, 25) && whole(g.seed, 0, 2 ** 31)
       && (g.phase === 'over' ? TEAMS.includes(g.winner) && ['assassin', 'words'].includes(g.reason) : g.winner === null)
       && Array.isArray(g.turns) && g.turns.length <= 60 && (g.phase === 'clue' || g.turns.length > 0)
-      && g.turns.every((x) => TEAMS.includes(x.team) && x.word.length <= 30 && ONE_WORD.test(x.word) && (t.lang?.split('+').includes('vie') || !x.word.includes(' ')) && whole(x.number, 0, 9)
+      && g.turns.every((x) => TEAMS.includes(x.team) && x.word.length <= 30 && ONE_WORD.test(x.word) && (t.lang?.split('+').includes('vie') || x.say?.lang === 'vie' || !x.word.includes(' ')) && whole(x.number, 0, 9)
         && typeof x.passed === 'boolean' && [undefined, 'cpu', 'human'].includes(x.by)
+        && (x.say === undefined || (LANGS.test(x.say.lang) && !x.say.lang.includes('+') && x.say.ids.length > 0 && x.say.ids.length <= 12 && x.say.ids.every((id) => whole(id, 0, known.ids - 1))))
         && (x.intended === undefined || x.intended.every((w) => words.has(w)))
         && x.guesses.every((y) => whole(y.index, 0, 24) && y.color === g.cards[y.index].color
           && (y.confidence === undefined || (y.confidence >= 0 && y.confidence <= 1))));

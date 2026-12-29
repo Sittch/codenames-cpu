@@ -161,7 +161,6 @@
 "You each give clues to a CPU guesser.": "Cada uno da pistas a una CPU que adivina.",
 "A person in every seat. Best with four or more.": "Una persona en cada puesto. Mejor con cuatro o más.",
 "{clue} has already been used as a clue this game.": "{clue} ya se ha usado como pista en esta partida.",
-"The CPU doesn’t know the word {clue}. Try another.": "La CPU no conoce la palabra {clue}. Prueba con otra.",
 "I guess": "Yo adivino",
 "I give clues": "Yo doy pistas",
 "I guess with a partner": "Adivino con ayuda",
@@ -230,5 +229,7 @@
 "Done": "Listo",
 "Remove {name}": "Quitar {name}",
 "Choose as many as you like. The board mixes them, and clues can be in any of them.": "Elige todos los que quieras. El tablero los mezcla y las pistas pueden estar en cualquiera de ellos.",
-"English meanings": "Significados en inglés"
+"English meanings": "Significados en inglés",
+"Meaning": "Significado",
+"The word {clue} isn’t in any of the languages here. Check the spelling, or try another word.": "La palabra {clue} no está en ninguno de los idiomas del juego. Revisa la ortografía o prueba otra."
 }

@@ -161,7 +161,6 @@
 "You each give clues to a CPU guesser.": "Mỗi người gợi ý cho một CPU đoán.",
 "A person in every seat. Best with four or more.": "Mỗi chỗ một người. Hay nhất khi có bốn người trở lên.",
 "{clue} has already been used as a clue this game.": "{clue} đã được dùng làm gợi ý trong ván này.",
-"The CPU doesn’t know the word {clue}. Try another.": "CPU không biết từ {clue}. Hãy thử từ khác.",
 "I guess": "Tôi đoán",
 "I give clues": "Tôi gợi ý",
 "I guess with a partner": "Tôi đoán cùng đồng đội",
@@ -230,5 +229,7 @@
 "Done": "Xong",
 "Remove {name}": "Bỏ {name}",
 "Choose as many as you like. The board mixes them, and clues can be in any of them.": "Chọn bao nhiêu tùy thích. Bàn chơi sẽ trộn chúng, và gợi ý có thể bằng bất kỳ ngôn ngữ nào trong đó.",
-"English meanings": "Nghĩa tiếng Anh"
+"English meanings": "Nghĩa tiếng Anh",
+"Meaning": "Nghĩa",
+"The word {clue} isn’t in any of the languages here. Check the spelling, or try another word.": "Từ {clue} không có trong ngôn ngữ nào ở đây. Hãy kiểm tra chính tả hoặc thử từ khác."
 }

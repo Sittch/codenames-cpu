@@ -161,7 +161,6 @@
 "You each give clues to a CPU guesser.": "それぞれがCPUの回答者にヒントを出します。",
 "A person in every seat. Best with four or more.": "すべての席に人が座ります。4人以上がおすすめです。",
 "{clue} has already been used as a clue this game.": "{clue}はこのゲームですでに使われました。",
-"The CPU doesn’t know the word {clue}. Try another.": "CPUは{clue}を知りません。別の単語をお試しください。",
 "I guess": "推理する",
 "I give clues": "ヒントを出す",
 "I guess with a partner": "CPUと一緒に推理する",
@@ -230,5 +229,7 @@
 "Done": "完了",
 "Remove {name}": "{name}を外す",
 "Choose as many as you like. The board mixes them, and clues can be in any of them.": "いくつでも選べます。ボードにはすべての言語が混ざり、ヒントはどの言語でも出せます。",
-"English meanings": "英語の意味"
+"English meanings": "英語の意味",
+"Meaning": "意味",
+"The word {clue} isn’t in any of the languages here. Check the spelling, or try another word.": "「{clue}」はここにあるどの言語にも見つかりません。つづりを確かめるか、別の単語を試してください。"
 }

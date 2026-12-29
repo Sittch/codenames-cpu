@@ -161,7 +161,6 @@
 "You each give clues to a CPU guesser.": "كل منكما يلمّح لمخمّن CPU.",
 "A person in every seat. Best with four or more.": "شخص في كل مقعد. الأفضل بأربعة لاعبين أو أكثر.",
 "{clue} has already been used as a clue this game.": "سبق استخدام {clue} تلميحًا في هذه اللعبة.",
-"The CPU doesn’t know the word {clue}. Try another.": "لا تعرف CPU الكلمة {clue}. جرّب غيرها.",
 "I guess": "أنا أخمّن",
 "I give clues": "أنا ألمّح",
 "I guess with a partner": "أخمّن مع زميل",
@@ -230,5 +229,7 @@
 "Done": "تم",
 "Remove {name}": "إزالة {name}",
 "Choose as many as you like. The board mixes them, and clues can be in any of them.": "اختر ما تشاء من اللغات. تمتزج على اللوحة، ويمكن أن تكون التلميحات بأيٍّ منها.",
-"English meanings": "المعاني بالإنجليزية"
+"English meanings": "المعاني بالإنجليزية",
+"Meaning": "المعنى",
+"The word {clue} isn’t in any of the languages here. Check the spelling, or try another word.": "الكلمة {clue} ليست في أي من اللغات هنا. تحقّق من الإملاء أو جرّب كلمة أخرى."
 }

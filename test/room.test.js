@@ -151,7 +151,7 @@ test('relays see no game data, and strangers cannot join in', async (t) => {
 
 test('only well-formed games are accepted', () => {
   const pool = Array.from({ length: 30 }, (_, i) => 'w' + String.fromCharCode(97 + i % 26) + 'abcd'[Math.floor(i / 26)]);
-  const known = { word: (w) => pool.includes(w), persona: (p) => p === 'cook', risk: (r) => r === 'persona' };
+  const known = { ids: 1000, word: (w) => pool.includes(w), persona: (p) => p === 'cook', risk: (r) => r === 'persona' };
   const make = () => {
     const game = newGame(pool, rng(2));
     Object.assign(game, { seed: 5, cpus: { red: { spy: 'cook' }, blue: { spy: 'cook', ops: 'cook' } } });

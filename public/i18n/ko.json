@@ -161,7 +161,6 @@
 "You each give clues to a CPU guesser.": "각자 CPU 추리자에게 힌트를 줍니다.",
 "A person in every seat. Best with four or more.": "모든 자리에 사람이 앉습니다. 네 명 이상이 좋습니다.",
 "{clue} has already been used as a clue this game.": "{clue}: 이번 게임에서 이미 쓴 힌트입니다.",
-"The CPU doesn’t know the word {clue}. Try another.": "CPU가 모르는 단어입니다: {clue}. 다른 단어를 써 보세요.",
 "I guess": "내가 추리하기",
 "I give clues": "내가 힌트 주기",
 "I guess with a partner": "CPU와 함께 추리하기",
@@ -230,5 +229,7 @@
 "Done": "완료",
 "Remove {name}": "{name} 빼기",
 "Choose as many as you like. The board mixes them, and clues can be in any of them.": "원하는 만큼 고르세요. 게임판에 섞여 나오고, 힌트는 그중 어떤 언어로도 줄 수 있습니다.",
-"English meanings": "영어 뜻"
+"English meanings": "영어 뜻",
+"Meaning": "뜻",
+"The word {clue} isn’t in any of the languages here. Check the spelling, or try another word.": "{clue}: 여기 있는 어떤 언어에도 없는 단어예요. 철자를 확인하거나 다른 단어를 써 보세요."
 }

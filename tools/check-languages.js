@@ -6,6 +6,7 @@ import { availableParallelism } from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { Model, Blend, clashIn, ONE_WORD, clueProblem } from '../public/js/model.js';
+import { Links } from '../public/js/links.js';
 import { Mind, PERSONAS, TOPICS } from '../public/js/personas.js';
 import { chooseClue, chooseGuess } from '../public/js/cpu.js';
 import { newGame, giveClue, guess, pass, publicView, rng } from '../public/js/game.js';
@@ -61,6 +62,7 @@ if (isMainThread) {
 } else {
   const b = readFileSync(file('vectors.bin'));
   const english = new Model(JSON.parse(readFileSync(file('vocab.json'))), b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+  english.links = new Links(new Uint8Array(readFileSync(file('links.bin'))), english.words.length);
   parentPort.postMessage(workerData.list.map((l) => {
     try { return check(english, l, workerData.games); } catch (e) { return { lang: l, words: 0, board: 0, turns: 0, found: 0, wrong: 0, asked: 0, last: 0, problems: [e.stack.split('\n').slice(0, 3).join(' ')] }; }
   }));

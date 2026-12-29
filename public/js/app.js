@@ -1,5 +1,6 @@
 import { newGame, shuffle, giveClue, guess, pass, canPass, currentTurn, remaining, publicView, other } from './game.js';
-import { loadModel, loadPack, Blend, clueProblem, clashIn, ONE_WORD } from './model.js';
+import { loadModel, loadPack, Blend, clueProblem, clashIn, findEnglish, ONE_WORD } from './model.js';
+import { find, meanings } from './finder.js';
 import { rankClues, sortClues, chooseClue, chooseGuess, CLUE_SORTS, STYLES } from './cpu.js';
 import { Mind, PERSONAS, TOPICS } from './personas.js';
 import { icon, badge } from './emblems.js';
@@ -115,7 +116,7 @@ const locale = (lang) => { try { return Intl.getCanonicalLocales(lang)[0]; } cat
 /** The language to show a word in. Words spelled alike in several count as the first; unknown ones as anyone's guess. */
 const langOf = (w) => model.langsOf(model.resolve(w) ?? w)[0] ?? model.langs[0];
 /** Phonetic spellings and Georgian have no capitals to speak of. */
-const plainCase = (lang) => lang === 'kat' || Boolean(packs.get(lang)?.ling);
+const plainCase = (lang) => lang === 'kat' || Boolean(packs.get(lang)?.ling ?? langRow(lang)?.[4]);
 const up = (w) => (plainCase(langOf(w)) ? w : w.toLocaleUpperCase(locale(langOf(w))));
 function speak(next) {
   model = next;
@@ -133,10 +134,89 @@ const shortName = (code) => locale(code).replace('-Hans', '-S').replace('-Hant',
 const longName = (code) => nameIn(code, langRow(code)?.[1] ?? shortName(code));
 /** What a word means in English, if the player wants to see that. */
 const glossOf = (w) => { const k = config.gloss && model.lang !== 'eng' && model.resolve(w); return k ? model.gloss(k) : ''; };
-const originTag = (w) => {
-  const parts = [origin(w).map(longName).join(', '), glossOf(w)].filter(Boolean);
+const originTag = (w, say) => {
+  const parts = say ? [longName(say.lang), say.lang === 'eng' ? '' : idsText(say.ids)].filter(Boolean) : [origin(w).map(longName).join(', '), glossOf(w)].filter(Boolean);
   return parts.length ? `<span class="origin">${esc(parts.join(' · '))}</span>` : '';
 };
+const idsText = (ids) => ids.slice(0, 3).map((id) => english.words[id]).join(', ');
+
+// ---------- clues in any language ----------
+let anyWords = null; // English again, but able to take in words from other languages
+/**
+ * Teach the model the clues people gave in languages that are not in play. Every device does
+ * this from the turn list. True if the CPU players now need waking with a different model.
+ */
+function hear(trying) {
+  const said = [...game.turns, trying].filter((t) => t?.say);
+  const swap = model === english && said.length > 0;
+  if (swap) model = anyWords ??= new Blend(english, ['eng'], {}, TOPICS);
+  model.unlearn?.();
+  for (const t of said) model.learn(t.word, t.say.lang, t.say.ids);
+  if (said.length && !index) loadIndex().then(() => { if (game) render(); }, () => {});
+  return swap;
+}
+
+/**
+ * What a typed clue could mean, likeliest first: [{ ids, langs, own }]. `own` marks a word of
+ * a language in play. Those come first, then everyday English, then every other language.
+ */
+async function readingsOf(w) {
+  const english1 = findEnglish(english, w), own = model.solid ? model.solid(w) : english1?.everyday;
+  const eng = english1 && { ids: english1.ids, langs: ['eng'] };
+  if (own) {
+    const k = model.resolve(w), mine = { ids: model.senses ? model.senses(k).flatMap((s) => s.ids) : english1.ids, langs: model.langsOf(k), own: true };
+    return english1?.everyday && !mine.langs.includes('eng') && !mine.ids.includes(eng.ids[0]) ? [mine, eng] : [mine];
+  }
+  if (!ONE_WORD.test(w)) return [];
+  const [finds] = await Promise.all([find(w), loadIndex()]);
+  // Languages with a written tradition before those known from linguists' word lists, then by size.
+  const weight = ({ lang }) => { const l = langRow(lang); return (l?.[4] ? 0 : 1e5) + (l?.[2] ? 1e4 : 0) + (l?.[3] ?? 0); };
+  const list = meanings(finds.sort((a, b) => weight(b) - weight(a)), model.langs);
+  if (eng) {
+    // A name like AGUA is in the English list too, but a large language that has the word is likelier.
+    const same = list.find((g) => g.ids.includes(eng.ids[0]));
+    if (same) { list.splice(list.indexOf(same), 1); eng.langs.push(...same.langs); }
+    const big = english1.everyday ? -1 : list.findLastIndex((g) => g.langs.some((l) => langRow(l)?.[3] >= 2000));
+    list.splice(big + 1, 0, eng);
+  }
+  return list.slice(0, 9);
+}
+
+const reading = { word: '', list: null, pick: 0, wait: null, timer: 0 };
+const typedClue = () => ui.draft.trim().toLowerCase().normalize('NFC');
+/** Look up the clue being typed, once per word. */
+function readClue() {
+  const w = typedClue();
+  if (reading.word === w && reading.wait && reading.model === model) return reading.wait;
+  Object.assign(reading, { word: w, list: null, pick: 0, model });
+  const mine = reading.wait = readingsOf(w).then((list) => {
+    if (reading.wait === mine) { reading.list = list; showReading(); }
+    return list;
+  });
+  mine.catch(() => { if (reading.wait === mine) reading.wait = null; }); // try again next time
+  return mine;
+}
+function clueTyped() {
+  clearTimeout(reading.timer);
+  if (reading.word !== typedClue()) {
+    reading.list = null;
+    showReading();
+    ui.error = $('clue-error').textContent = ''; // it was about the last word
+  }
+  if (typedClue().length > 1) reading.timer = setTimeout(() => readClue().catch(() => {}), 250);
+}
+/** Under the clue box: how a word from another language will be understood, with a choice if it has several meanings. */
+function showReading() {
+  const box = $('reading');
+  if (!box) return;
+  const list = reading.word === typedClue() ? reading.list ?? [] : [];
+  const label = (g) => (g.langs[0] === 'eng' ? longName('eng') : `${g.langs.slice(0, 2).map(longName).join(', ')}${g.langs.length > 2 ? ` +${g.langs.length - 2}` : ''} · ${idsText(g.ids)}`);
+  box.hidden = !list.length || (list.length === 1 && list[0].own);
+  box.innerHTML = box.hidden ? '' : list.length === 1 ? `<span>${esc(label(list[0]))}</span>`
+    : `<label for="reading-pick">${tr('Meaning')}</label><select id="reading-pick">${list.map((g, i) => `<option value="${i}" ${i === reading.pick ? 'selected' : ''}>${esc(label(g))}</option>`).join('')}</select>`;
+  if ($('reading-pick')) $('reading-pick').onchange = (e) => { reading.pick = Number(e.target.value); };
+}
+
 /** Roughly how wide a word is, in Latin letters, so that it can be made to fit its card. */
 const widthOf = (w) => [...w].reduce((n, c) => n + (/\p{M}/u.test(c) ? 0 : /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(c) ? 2.3
   : /[a-z' -]/i.test(c) ? 1 : /[\p{Script=Latin}\p{Script=Hebrew}\p{Script=Thai}]/u.test(c) ? 1.25 : /\p{Script=Arabic}/u.test(c) ? 1.8 : 1.6), 0);
@@ -153,10 +233,11 @@ function castPersonas() {
   return cast;
 }
 
-function wakeMinds() {
+function wakeMinds(trying) {
   // Also covers games saved before personas existed.
   game.cpus ??= castPersonas();
   game.seed ??= Math.floor(Math.random() * 2 ** 31);
+  hear(trying);
   minds = { red: {}, blue: {} };
   ['red', 'blue'].forEach((t, i) => ['spy', 'ops'].forEach((r, j) => {
     if (game.cpus[t][r]) minds[t][r] = new Mind(model, game.cpus[t][r], game.seed + i * 2 + j);
@@ -248,19 +329,28 @@ function doPass() {
   advance(`${Team[team]}: ${tr('Stopped there')}`);
 }
 
-function humanClue(typed, number) {
+async function humanClue(typed, number) {
+  ui.draft = typed;
+  ui.number = number;
+  const from = game, turns = game.turns.length;
+  let g = null, lost = false;
+  try { g = (await readClue())[reading.pick]; } catch (err) { console.error(err); lost = true; }
+  if (game !== from || game.turns.length !== turns || game.phase !== 'clue' || !mine(game.turn, 'spy')) return; // something came in meanwhile
   const visible = game.cards.filter((c) => !c.revealed).map((c) => c.word);
   const w = typed.trim().toLowerCase().normalize('NFC');
   const same = (x) => model.resolve(x) ?? x; // CORAZON is CORAZÓN
   const said = game.turns.some((t) => t.word === w || (model.lang !== 'eng' && same(t.word) === same(w)));
-  ui.draft = typed;
-  ui.number = number;
+  // A word from a language that is not in play: learn it first, so that the rules apply to it as well.
+  const say = g && !g.own ? { lang: g.langs[0], ids: g.ids.slice(0, 12) } : undefined;
+  if (say && hear({ word: w, say })) wakeMinds({ word: w, say });
   const problem = clueProblem(w, visible, model)
     ?? (said ? { text: '{clue} has already been used as a clue this game.', clue: w } : null)
-    ?? (seat(game.turn).ops === 'cpu' && !model.resolve(w) ? { text: 'The CPU doesn’t know the word {clue}. Try another.', clue: w } : null);
+    ?? (seat(game.turn).ops === 'cpu' && !model.resolve(w)
+      ? lost ? { text: 'The word data didn’t arrive. Check your connection and reload.' }
+        : { text: 'The word {clue} isn’t in any of the languages here. Check the spelling, or try another word.', clue: w } : null);
   ui.error = problem ? tr(problem.text, { clue: up(problem.clue ?? ''), word: up(problem.word ?? '') }) : '';
-  if (ui.error) { renderAction(); $('clue-word').focus(); return; }
-  giveClue(game, w, Number(number), { by: 'human' });
+  if (ui.error) { hear(); renderAction(); $('clue-word').focus(); return; }
+  giveClue(game, w, Number(number), { by: 'human', ...(say && { say }) });
   Object.assign(ui, { draft: '', number: '2', last: null });
   advance(`${Team[game.turn]}: ${w}, ${number}`);
 }
@@ -346,13 +436,15 @@ function renderClueForm(box) {
   const nums = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
   const ops = minds[game.turn].ops;
   box.innerHTML = `<form id="clue-form"><div class="word"><label for="clue-word">${tr('Your one-word clue')}</label>
-      <input id="clue-word" ${model.langs.length > 1 ? '' : `lang="${locale(model.lang)}"`} dir="auto" autocomplete="off" autocapitalize="none" spellcheck="true" maxlength="30" aria-describedby="clue-error" value="${esc(ui.draft)}"></div>
+      <input id="clue-word" ${model.langs.length > 1 ? '' : `lang="${locale(model.lang)}"`} dir="auto" autocomplete="off" autocapitalize="none" spellcheck="true" maxlength="30" aria-describedby="clue-error reading" value="${esc(ui.draft)}"></div>
     <div class="count"><label for="clue-number">${tr('Cards')}</label><select id="clue-number">${nums.map((n) => `<option value="${n}" ${n === ui.number ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     <button type="submit" class="go">${tr('Give clue')}</button><button type="button" id="suggest" aria-expanded="${config.hints}" aria-controls="hints">${config.hints ? tr('Hide suggestions') : tr('Suggest clues')}</button>
+    <div id="reading" role="status" hidden></div>
     <p class="error" id="clue-error" role="alert">${esc(ui.error)}</p>
     ${ops ? `<p class="note who">${badge(game.cpus[game.turn].ops)}<span>${tr('{name} is guessing.', { name: `<b>${tr(ops.persona.name)}</b>` })} ${tr(ops.persona.blurb)}</span></p>` : ''}</form>`;
   $('clue-form').onsubmit = (e) => { e.preventDefault(); humanClue($('clue-word').value, $('clue-number').value); };
-  $('clue-word').oninput = (e) => { ui.draft = e.target.value; markHint(); };
+  $('clue-word').oninput = (e) => { ui.draft = e.target.value; markHint(); clueTyped(); };
+  showReading();
   $('clue-number').onchange = (e) => { ui.number = e.target.value; markHint(); };
   $('suggest').onclick = () => { config.hints = !config.hints; save(); renderAction(); $('suggest').focus(); };
 }
@@ -371,7 +463,7 @@ function renderGuessing(box) {
   }
   if (people && spy) note += ` <span class="from">${tr('Clue from {name}.', { name: `<b>${tr(spy.persona.name)}</b>` })} ${tr(spy.persona.blurb)}</span>`;
   const top = ui.advice && !ui.advice.pass && model.resolve(turn.word) ? ui.advice.picks[0] : null;
-  box.innerHTML = say(`${word(turn.word)} <span class="num">${turn.number}</span>${originTag(turn.word)}`, note) + (people ? `<div class="acts">
+  box.innerHTML = say(`${word(turn.word)} <span class="num">${turn.number}</span>${originTag(turn.word, turn.say)}`, note) + (people ? `<div class="acts">
     <button id="guess" class="go" ${ui.picked === null ? 'disabled' : ''}>${ui.picked === null ? tr('Pick a card') : tr('Guess {word}', { word: word(game.cards[ui.picked].word) })}</button>
     ${top ? `<button id="trust">${tr('Take the CPU’s pick')}</button>` : ''}
     <button id="stop" ${canPass(game) ? '' : `disabled title="${tr('Make at least one guess first')}"`}>${tr('End turn')}</button></div>` : '');
@@ -410,6 +502,7 @@ function renderHints(focusId) {
       ui.draft = $('clue-word').value = h.word;
       ui.number = $('clue-number').value = String(h.number);
       markHint();
+      clueTyped();
     };
   });
   if ($('more-hints')) {
@@ -817,6 +910,7 @@ const seatName = (id) => tr(SEAT_INFO[id][0]);
 const known = {
   // A language not loaded yet is checked again once it is.
   word: (w, lang) => { const m = lang === 'eng' ? english : blends.find((b) => b.lang === lang); return m ? m.index.has(w) : typeof w === 'string' && w.length <= 30 && ONE_WORD.test(w); },
+  get ids() { return english.words.length; },
   persona: (id) => Object.hasOwn(PERSONAS, id), risk: (r) => r === 'persona' || Object.hasOwn(STYLES, r) };
 const tableOf = () => ({ preset: config.preset, seats: config.seats, minds: config.minds, risk: config.risk, pace: config.pace, words: config.words, lang: config.lang });
 const openSeats = (table) => SEATS.filter(([t, r]) => table.seats[t][r] !== 'cpu').map(([t, r]) => `${t}-${r}`);
@@ -890,6 +984,7 @@ async function receive(body) {
     wakeMinds();
     buildBoard();
   }
+  else if (hear()) wakeMinds();
   const last = currentTurn(game);
   Object.assign(ui, { picked: null, error: '', hints: null, hintCount: HINTS_SHOWN, keyShown: false, last: last?.guesses.at(-1)?.index ?? null });
   if (room.me.seat) takeSeat();

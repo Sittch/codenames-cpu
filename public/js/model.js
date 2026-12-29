@@ -2,6 +2,9 @@
 // Each vector has two halves, one per source: ConceptNet Numberbatch (meanings, as in a
 // dictionary) and GloVe (which words turn up together in news and encyclopedia text).
 
+import { Links } from './links.js';
+import { unmarked } from './finder.js';
+
 /** Default share of the Numberbatch half in a similarity. */
 export const MIX = 0.6;
 
@@ -42,7 +45,13 @@ export class Model {
     return singular(word.toLowerCase()).find((t) => this.index.has(t)) ?? null;
   }
 
-  sim(a, b, mix = MIX) {
+  /** How closely two words go together: what they mean, plus what people link. */
+  sim(a, b, mix = MIX) { return this.meaning(a, b, mix) + this.linked(a, b); }
+
+  linked(a, b) { return this.links ? this.links.row(this.index.get(b))[this.index.get(a)] : 0; }
+
+  /** Closeness by the word vectors alone, from about 0 to 1. The rules go by this. */
+  meaning(a, b, mix = MIX) {
     const x = this.index.get(a) * this.dims, y = this.index.get(b) * this.dims;
     let m = 0, t = 0;
     for (let d = 0; d < this.half; d++) m += this.vec[x + d] * this.vec[y + d];
@@ -73,7 +82,7 @@ export class Blend extends Model {
     super();
     const { dims, half } = english;
     Object.assign(this, {
-      english, langs, lang: langs.join('+'), dims, half, lemmas: english.lemmas, columns: new Map(),
+      english, langs, lang: langs.join('+'), tongues: [...langs], learned: [], dims, half, lemmas: english.lemmas, columns: new Map(),
       words: [], index: new Map(), means: [], from: [], rows: [], plain: new Map(),
     });
     const lists = langs.map((lang, at) => {
@@ -117,9 +126,46 @@ export class Blend extends Model {
     this.from[i].push(at);
   }
 
+  /**
+   * Take in a word from a language that is not in play, because someone used it as a clue.
+   * It is no part of the CPU's own clue list. unlearn() forgets the last, or all.
+   */
+  learn(word, lang, ids) {
+    let at = this.tongues.indexOf(lang);
+    if (at < 0) at = this.tongues.push(lang) - 1;
+    const i = this.index.get(word);
+    if (i !== undefined && this.from[i].includes(at) && this.means[i].some((m) => m.join() === ids.join())) return;
+    const fresh = i === undefined, { size } = this.plain;
+    this.add(word, ids, at);
+    const k = this.index.get(word);
+    delete this.rows[k];
+    this.learned.push(() => {
+      this.means[k].pop();
+      this.from[k].pop();
+      delete this.rows[k];
+      if (!fresh) return;
+      this.words.pop();
+      this.means.pop();
+      this.from.pop();
+      this.index.delete(word);
+      if (this.plain.size > size) this.plain.delete(unmarked(word));
+    });
+  }
+
+  unlearn(count = this.learned.length) {
+    while (count-- > 0) this.learned.pop()?.();
+    if (!this.learned.length) this.tongues.length = this.langs.length;
+  }
+
+  /** Is this one of the words of a language in play? The English list also holds names, like AGUA, which do not count. */
+  solid(word) {
+    const w = this.resolve(word);
+    return w !== null && this.langsOf(w).some((l) => this.langs.includes(l) && (l !== 'eng' || singular(w).some((t) => this.english.lemmas.has(t))));
+  }
+
   topic(word) { return `en:${word}`; }
 
-  langsOf(word) { return (this.from[this.index.get(word)] ?? []).map((at) => this.langs[at]); }
+  langsOf(word) { return (this.from[this.index.get(word)] ?? []).map((at) => this.tongues[at]); }
 
   /**
    * A word's separate meanings, each as English word ids, with the languages it has them in.
@@ -140,21 +186,21 @@ export class Blend extends Model {
   alike(a, b) {
     if (a.some((id) => b.includes(id))) return true;
     const { words } = this.english;
-    return a.some((x) => b.some((y) => this.english.sim(words[x], words[y]) >= 0.5));
+    return a.some((x) => b.some((y) => this.english.meaning(words[x], words[y]) >= 0.5));
   }
 
   /** Do two words of different languages say the same thing? */
   translates(a, b) {
-    if (this.langs.length < 2 || !this.index.has(a) || !this.index.has(b)) return false;
+    if (this.tongues.length < 2 || !this.index.has(a) || !this.index.has(b)) return false;
     const y = this.senses(b);
     return this.senses(a).some((s) => y.some((t) => s.ids.some((id) => t.ids.includes(id)) && !s.from.some((at) => t.from.includes(at))))
-      && this.sim(a, b) >= 0.5;
+      && this.meaning(a, b) >= 0.5;
   }
 
   /** What a word means, in English, or '' if it is plain English already. Unrelated meanings are parted by a slash. */
   gloss(word) {
     const senses = this.senses(word);
-    if (senses.length < 2 && senses[0]?.from.some((at) => this.langs[at] === 'eng')) return '';
+    if (senses.length < 2 && senses[0]?.from.some((at) => this.tongues[at] === 'eng')) return '';
     const text = senses.map((s) => s.lists.reduce((x, y) => (y.length < x.length ? y : x)).slice(0, 2).map((id) => this.english.words[id]).join(', ')).join(' / ');
     return text === word ? '' : text;
   }
@@ -163,6 +209,14 @@ export class Blend extends Model {
     const w = word.toLowerCase();
     if (this.index.has(w)) return w;
     return (this.langs.includes('eng') ? singular(w).find((t) => this.english.index.has(t)) : null) ?? this.plain.get(unmarked(w)) ?? null;
+  }
+
+  linked(a, b) {
+    const { links } = this.english, from = this.means[this.index.get(b)], to = this.means[this.index.get(a)];
+    if (!links) return 0;
+    let best = 0;
+    for (const x of from) for (const id of x) { const row = links.row(id); for (const y of to) for (const k of y) if (row[k] > best) best = row[k]; }
+    return best;
   }
 
   /** One vector for each separate meaning. */
@@ -184,7 +238,7 @@ export class Blend extends Model {
   }
 
   /** A word with separate meanings is as close as its closest one, so a clue can play on any of them. */
-  sim(a, b, mix = MIX) {
+  meaning(a, b, mix = MIX) {
     let best = -Infinity;
     for (const x of this.row(this.index.get(a))) {
       for (const y of this.row(this.index.get(b))) {
@@ -199,7 +253,6 @@ export class Blend extends Model {
 }
 
 const singular = (w) => [w, w.replace(/s$/, ''), w.replace(/es$/, ''), w.replace(/ies$/, 'y')];
-const unmarked = (w) => w.normalize('NFD').replace(/[\p{M}'’ʼʻ-]/gu, '').normalize('NFC');
 
 /** One word: letters, with any marks, apostrophes or hyphens inside. Vietnamese words may hold a space. */
 export const ONE_WORD = /^\p{L}[\p{L}\p{M}'’ʼʻ·་\u200c\u200d-]*( \p{L}[\p{L}\p{M}]*)?$/u;
@@ -229,7 +282,7 @@ function sharedRun(a, b) {
  * most of their letters, at either end, and mean nearly the same.
  */
 function kin(a, b, model) {
-  if (model.sim(a, b) < 0.5) return false;
+  if (model.meaning(a, b) < 0.5) return false;
   const run = sharedRun(a, b);
   return run >= 3 && run >= 0.6 * Math.min(a.length, b.length);
 }
@@ -264,20 +317,20 @@ const bothEnglish = (a, b, model) => [a, b].every((w) => (model.index.has(w) ? m
 export function clueProblem(clue, visibleWords, model) {
   const c = clue.trim().toLowerCase();
   if (!c) return { text: 'Type a one-word clue.' };
-  if (!(model.lang === 'eng' ? /^\p{L}+$/u : ONE_WORD).test(c) || (c.includes(' ') && !model.langs.includes('vie'))) return { text: 'A clue is a single word: letters only.' };
-  const said = model.lang === 'eng' ? c : model.resolve(c) ?? c;
+  if (!(bothEnglish(c, c, model) ? /^\p{L}+$/u : ONE_WORD).test(c) || (c.includes(' ') && !(model.tongues ?? model.langs).includes('vie'))) return { text: 'A clue is a single word: letters only.' };
+  const said = model.tongues ? model.resolve(c) ?? c : c;
   for (const w of visibleWords) {
     if (c === w || said === w) return { text: '{word} is on the board.', word: w };
-    if (model.lang !== 'eng' && model.translates(said, w)) return { text: '{clue} is a translation of {word}, which is on the board.', clue: c, word: w };
+    if (model.translates?.(said, w)) return { text: '{clue} is a translation of {word}, which is on the board.', clue: c, word: w };
     if (!bothEnglish(said, w, model)) {
-      const close = model.index.has(said) ? model.sim(said, w) : 1;
+      const close = model.index.has(said) ? model.meaning(said, w) : 1;
       if ((overlaps(said, w) && (close >= RELATED || DENSE.test(w))) || (model.index.has(said) && kin(said, w, model))) {
         return { text: '{clue} is too close to {word}, which is on the board.', clue: c, word: w };
       }
       continue;
     }
     // Spelling alone would tie HAMMER to HAM, so related forms must also be close in meaning.
-    if (sameFamily(c, w) && !(model.index.has(c) && model.sim(c, w) < RELATED)) return { text: '{clue} is a form of {word}, which is on the board.', clue: c, word: w };
+    if (sameFamily(c, w) && !(model.index.has(c) && model.meaning(c, w) < RELATED)) return { text: '{clue} is a form of {word}, which is on the board.', clue: c, word: w };
     // Compounds: SNOWMAN contains SNOW and MAN. CARBON is fine, as BON is not a word here.
     const [short, long] = c.length < w.length ? [c, w] : [w, c];
     if (short.length < 3) continue;
@@ -291,7 +344,7 @@ export function clueProblem(clue, visibleWords, model) {
 export function cpuMaySay(clue, visibleWords, model) {
   return visibleWords.every((w) => {
     if (model && !bothEnglish(clue, w, model)) {
-      return !overlaps(clue, w) && !kin(clue, w, model) && !model.translates(clue, w)
+      return !overlaps(clue, w) && !kin(clue, w, model) && !model.translates?.(clue, w)
         && !(DENSE.test(clue) && [...clue].some((ch) => /\p{Script=Han}/u.test(ch) && w.includes(ch)));
     }
     if (clue.includes(w) || w.includes(clue) || sameFamily(clue, w)) return false;
@@ -311,7 +364,7 @@ export async function loadModel(onProgress = () => {}, base = 'data/') {
     if (!r.ok) throw new Error(`Could not load ${name} (${r.status})`);
     return r;
   };
-  const [meta, res] = await Promise.all([get('vocab.json').then((r) => r.json()), get('vectors.bin')]);
+  const [meta, res, links] = await Promise.all([get('vocab.json').then((r) => r.json()), get('vectors.bin'), get('links.bin').then((r) => r.arrayBuffer())]);
   const total = meta.words.split(' ').length * meta.dims;
   const data = new Uint8Array(total);
   let n = 0;
@@ -324,7 +377,19 @@ export async function loadModel(onProgress = () => {}, base = 'data/') {
     onProgress(n / total);
   }
   if (n !== total) throw new Error('Word data is incomplete');
-  return new Model(meta, data.buffer);
+  const model = new Model(meta, data.buffer);
+  model.links = new Links(links, model.words.length);
+  return model;
+}
+
+/** The English word someone means, everyday words first, for clues in games without English. */
+export function findEnglish(english, word) {
+  const tries = singular(word);
+  const w = tries.find((t) => english.lemmas.has(t)) ?? tries.find((t) => english.index.has(t));
+  if (!w) return null;
+  // COWS is COW as well, though NEWS is not NEW.
+  const forms = singular(w).filter((t) => t === w || (english.index.has(t) && english.meaning(t, w) >= 0.5));
+  return { ids: [...new Set(forms)].map((t) => english.index.get(t)), everyday: forms.some((t) => english.lemmas.has(t)) };
 }
 
 /** Fetch one language's words, for a Blend. */

@@ -161,7 +161,6 @@
 "You each give clues to a CPU guesser.": "Każde z was daje wskazówki zgadującemu CPU.",
 "A person in every seat. Best with four or more.": "Człowiek na każdym miejscu. Najlepiej w cztery osoby lub więcej.",
 "{clue} has already been used as a clue this game.": "{clue}: ta wskazówka już padła w tej grze.",
-"The CPU doesn’t know the word {clue}. Try another.": "CPU nie zna słowa {clue}. Spróbuj innego.",
 "I guess": "Zgaduję",
 "I give clues": "Daję wskazówki",
 "I guess with a partner": "Zgaduję z partnerem",
@@ -230,5 +229,7 @@
 "Done": "Gotowe",
 "Remove {name}": "Usuń: {name}",
 "Choose as many as you like. The board mixes them, and clues can be in any of them.": "Wybierz, ile chcesz. Plansza je miesza, a wskazówki mogą być w dowolnym z nich.",
-"English meanings": "Znaczenia po angielsku"
+"English meanings": "Znaczenia po angielsku",
+"Meaning": "Znaczenie",
+"The word {clue} isn’t in any of the languages here. Check the spelling, or try another word.": "Słowa {clue} nie ma w żadnym z dostępnych języków. Sprawdź pisownię lub spróbuj innego słowa."
 }

@@ -7,14 +7,17 @@ import { other } from './game.js';
  * proportional to exp(similarity / T), or lose faith and stop with weight exp(STOP / T).
  */
 export const TUNING = { T: 0.05, STOP: 0.2, FLOOR: 0.2 };
-/** Spymasters with a persona allow for a teammate who sees things differently. */
-export const PERSONA_TUNING = { T: 0.06, STOP: 0.25, FLOOR: 0.27 };
+/** Spymasters with a persona allow for a teammate who sees things differently. FLOOR is high enough
+ * that a clue rests on links a person could name, rather than faint ones. */
+export const PERSONA_TUNING = { T: 0.06, STOP: 0.25, FLOOR: 0.35 };
+
+const FAINT = 0.27;
 
 /**
  * Turns the odds of a perfect read into the odds of a wrong pick. Fitted to 3,000 suggested
  * clues played out by CPU guessers: tools/evaluate.js prints the comparison ("risk check").
  */
-const RISK_POWER = 2.6;
+const RISK_POWER = 1.95;
 
 // What a wrong pick costs, measured in own words found.
 export const STYLES = {
@@ -93,6 +96,13 @@ export function rankClues(game, mind, { style = 'balanced', count = 1, tuning = 
     aims.add(aim);
     const danger = bad[f.worst] ? { word: bad[f.worst].word, color: bad[f.worst].color } : null;
     out.push({ word, number: f.number, intended, risk: (1 - f.chance) ** RISK_POWER, danger, score: f.score });
+  }
+  // A list of suggestions may go on to fainter links once the clear ones run out.
+  if (count > 1 && out.length < count && FLOOR > FAINT) {
+    const more = rankClues(game, mind, { style, count: count + out.length, tuning: { ...tuning, FLOOR: FAINT } });
+    const last = out.at(-1)?.score ?? Infinity; // they come after the clear ones
+    out.push(...more.filter((m) => !aims.has([...m.intended].sort().join()) && !out.some((o) => o.word === m.word)).slice(0, count - out.length)
+      .map((m) => ({ ...m, score: Math.min(m.score, last) })));
   }
   return out;
 }

@@ -412,3 +412,8 @@ h3 { font-size: 24px; margin-top: 6px }
 .card:not(.open):has(.gloss) .w { font-size: min(clamp(20px, 3.5cqw, 31px), calc((20cqw - 12px) / (var(--n) * .5))); line-height: 1 }
 .card:is(.vote, .picked):not(.open):has(.gloss) .w { font-size: min(clamp(14px, 2.4cqw, 21px), calc((20cqw - 12px) / (var(--n) * .5))); margin-bottom: 16px }
 .mixed .card:is(.vote, .picked):not(.open, :has(.gloss)) .w { font-size: min(clamp(16px, 2.8cqw, 26px), calc((20cqw - 12px) / (var(--n) * .5))) }
+#reading { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 15px; color: #fff; order: 1 }
+#reading[hidden] { display: none }
+#clue-form #reading label { margin: 0 }
+#clue-form #reading select { width: auto; max-width: 100%; min-height: 40px; padding-block: 6px; flex: 0 1 auto }
+#clue-form :is(.error, .who) { order: 2 }

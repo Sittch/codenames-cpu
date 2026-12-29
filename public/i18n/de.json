@@ -161,7 +161,6 @@
 "You each give clues to a CPU guesser.": "Jeder von euch gibt einer ratenden CPU Hinweise.",
 "A person in every seat. Best with four or more.": "Ein Mensch auf jedem Platz. Am besten ab vier Personen.",
 "{clue} has already been used as a clue this game.": "{clue} war in diesem Spiel schon ein Hinweis.",
-"The CPU doesn’t know the word {clue}. Try another.": "Die CPU kennt das Wort {clue} nicht. Versuch ein anderes.",
 "I guess": "Ich rate",
 "I give clues": "Ich gebe Hinweise",
 "I guess with a partner": "Ich rate mit Partner",
@@ -230,5 +229,7 @@
 "Done": "Fertig",
 "Remove {name}": "{name} entfernen",
 "Choose as many as you like. The board mixes them, and clues can be in any of them.": "Wähle so viele, wie du magst. Das Spielfeld mischt sie, und Hinweise dürfen in jeder davon sein.",
-"English meanings": "Englische Bedeutungen"
+"English meanings": "Englische Bedeutungen",
+"Meaning": "Bedeutung",
+"The word {clue} isn’t in any of the languages here. Check the spelling, or try another word.": "Das Wort {clue} gibt es in keiner der Sprachen hier. Prüfe die Schreibweise oder nimm ein anderes Wort."
 }

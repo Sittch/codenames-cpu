@@ -161,7 +161,6 @@
 "You each give clues to a CPU guesser.": "Кожен дає підказки CPU, що вгадує.",
 "A person in every seat. Best with four or more.": "Людина на кожному місці. Найкраще від чотирьох гравців.",
 "{clue} has already been used as a clue this game.": "Підказка {clue} у цій грі вже була.",
-"The CPU doesn’t know the word {clue}. Try another.": "CPU не знає слова {clue}. Спробуйте інше.",
 "I guess": "Я вгадую",
 "I give clues": "Я даю підказки",
 "I guess with a partner": "Вгадую з напарником",
@@ -230,5 +229,7 @@
 "Done": "Готово",
 "Remove {name}": "Прибрати: {name}",
 "Choose as many as you like. The board mixes them, and clues can be in any of them.": "Вибирайте скільки завгодно. На полі вони змішаються, а підказки можна давати будь-якою з них.",
-"English meanings": "Значення англійською"
+"English meanings": "Значення англійською",
+"Meaning": "Значення",
+"The word {clue} isn’t in any of the languages here. Check the spelling, or try another word.": "Слова {clue} немає в жодній із мов гри. Перевірте написання або спробуйте інше слово."
 }

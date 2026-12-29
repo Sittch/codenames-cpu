@@ -161,7 +161,6 @@
 "You each give clues to a CPU guesser.": "你們各自給電腦猜詞者線索。",
 "A person in every seat. Best with four or more.": "每個座位都是真人。最好有四人以上。",
 "{clue} has already been used as a clue this game.": "{clue} 在這局裡已經用過了。",
-"The CPU doesn’t know the word {clue}. Try another.": "電腦不認識 {clue}。換一個試試。",
 "I guess": "我來猜",
 "I give clues": "我給線索",
 "I guess with a partner": "和電腦搭檔一起猜",
@@ -230,5 +229,7 @@
 "Done": "完成",
 "Remove {name}": "移除{name}",
 "Choose as many as you like. The board mixes them, and clues can be in any of them.": "想選幾種都可以。棋盤會混合這些語言，線索可以用其中任何一種。",
-"English meanings": "英文含義"
+"English meanings": "英文含義",
+"Meaning": "含義",
+"The word {clue} isn’t in any of the languages here. Check the spelling, or try another word.": "這裡的任何語言中都沒有「{clue}」這個詞。請檢查拼寫，或換一個詞。"
 }

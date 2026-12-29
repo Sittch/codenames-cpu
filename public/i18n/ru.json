@@ -161,7 +161,6 @@
 "You each give clues to a CPU guesser.": "Каждый даёт подсказки угадывающему CPU.",
 "A person in every seat. Best with four or more.": "Человек на каждом месте. Лучше всего от четырёх игроков.",
 "{clue} has already been used as a clue this game.": "Подсказка {clue} в этой игре уже была.",
-"The CPU doesn’t know the word {clue}. Try another.": "CPU не знает слова {clue}. Попробуйте другое.",
 "I guess": "Я угадываю",
 "I give clues": "Я даю подсказки",
 "I guess with a partner": "Угадываю с напарником",
@@ -230,5 +229,7 @@
 "Done": "Готово",
 "Remove {name}": "Убрать: {name}",
 "Choose as many as you like. The board mixes them, and clues can be in any of them.": "Выбирайте сколько угодно. На поле они смешаются, а подсказки можно давать на любом из них.",
-"English meanings": "Значения по-английски"
+"English meanings": "Значения по-английски",
+"Meaning": "Значение",
+"The word {clue} isn’t in any of the languages here. Check the spelling, or try another word.": "Слова {clue} нет ни в одном из языков игры. Проверьте написание или попробуйте другое слово."
 }

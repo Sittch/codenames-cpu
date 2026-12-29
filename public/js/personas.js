@@ -109,6 +109,9 @@ export const PERSONA_LIST = Object.entries(PERSONAS).sort(([, a], [, b]) => a.na
 /** Every English word the personas are defined by. */
 export const TOPICS = [...new Set(Object.values(PERSONAS).flatMap((p) => p.topics))];
 
+/** How much a link's strength varies from one CPU to the next, so that they misread each other now and then. */
+const RECALL = 0.3;
+
 /** Repeatable noise, roughly normal, for a pair of word ids. */
 function quirkOf(seed, a, b) {
   let sum = 0;
@@ -142,7 +145,7 @@ export class Mind {
   interest(word) {
     let v = this.interests.get(word);
     if (v === undefined) {
-      const near = this.persona.topics.map((t) => this.model.sim(word, this.model.topic(t), MIX)).sort((a, b) => b - a);
+      const near = this.persona.topics.map((t) => this.model.meaning(word, this.model.topic(t), MIX)).sort((a, b) => b - a);
       v = near.length < 2 ? 0 : Math.max(0, (near[0] + near[1]) / 2 - 0.1);
       this.interests.set(word, v);
     }
@@ -150,11 +153,14 @@ export class Mind {
   }
 
   sim(clue, word) {
-    const s = this.model.sim(clue, word, this.persona.mix);
+    const noise = this.quirk ? quirkOf(this.seed, this.model.index.get(clue), this.model.index.get(word)) : 0;
+    // Not every link comes to everyone's mind, so each is a little stronger or weaker here.
+    const link = this.model.linked(clue, word) * Math.max(0, 1 + RECALL * noise);
+    const s = this.model.meaning(clue, word, this.persona.mix) + link;
     const lens = this.persona.lens * this.interest(clue) * this.interest(word);
     // Strong links are common knowledge; private ones only sway the uncertain middle.
     const doubt = Math.min(1, Math.max(0, (0.5 - s) / 0.25));
-    const quirk = this.quirk && doubt ? this.quirk * doubt * quirkOf(this.seed, this.model.index.get(clue), this.model.index.get(word)) : 0;
+    const quirk = this.quirk * doubt * noise;
     return s + lens + quirk;
   }
 

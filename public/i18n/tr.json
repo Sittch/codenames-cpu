@@ -161,7 +161,6 @@
 "You each give clues to a CPU guesser.": "Her biriniz bir CPU tahminciye ipucu verir.",
 "A person in every seat. Best with four or more.": "Her yerde bir insan. En iyisi dört kişi ve üzeri.",
 "{clue} has already been used as a clue this game.": "{clue} bu oyunda zaten ipucu olarak kullanıldı.",
-"The CPU doesn’t know the word {clue}. Try another.": "CPU {clue} kelimesini bilmiyor. Başka bir tane dene.",
 "I guess": "Ben tahmin ederim",
 "I give clues": "Ben ipucu veririm",
 "I guess with a partner": "Ortakla tahmin ederim",
@@ -230,5 +229,7 @@
 "Done": "Tamam",
 "Remove {name}": "Kaldır: {name}",
 "Choose as many as you like. The board mixes them, and clues can be in any of them.": "İstediğin kadar seç. Tahtada karışırlar, ipuçları da herhangi birinde olabilir.",
-"English meanings": "İngilizce anlamlar"
+"English meanings": "İngilizce anlamlar",
+"Meaning": "Anlamı",
+"The word {clue} isn’t in any of the languages here. Check the spelling, or try another word.": "{clue} kelimesi buradaki dillerin hiçbirinde yok. Yazımını kontrol edin ya da başka bir kelime deneyin."
 }

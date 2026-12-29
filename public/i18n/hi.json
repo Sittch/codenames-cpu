@@ -161,7 +161,6 @@
 "You each give clues to a CPU guesser.": "आप दोनों एक-एक CPU अनुमानक को संकेत देते हैं।",
 "A person in every seat. Best with four or more.": "हर सीट पर एक इंसान। चार या ज़्यादा लोगों के लिए बढ़िया।",
 "{clue} has already been used as a clue this game.": "{clue} इस खेल में पहले ही संकेत बन चुका है।",
-"The CPU doesn’t know the word {clue}. Try another.": "CPU को {clue} शब्द नहीं पता। दूसरा आज़माएँ।",
 "I guess": "मैं अनुमान लगाऊँ",
 "I give clues": "मैं संकेत दूँ",
 "I guess with a partner": "साथी के साथ अनुमान",
@@ -230,5 +229,7 @@
 "Done": "हो गया",
 "Remove {name}": "{name} हटाएँ",
 "Choose as many as you like. The board mixes them, and clues can be in any of them.": "जितनी चाहें उतनी भाषाएँ चुनें। बोर्ड पर वे मिली-जुली होंगी, और संकेत किसी भी भाषा में हो सकते हैं।",
-"English meanings": "अंग्रेज़ी अर्थ"
+"English meanings": "अंग्रेज़ी अर्थ",
+"Meaning": "अर्थ",
+"The word {clue} isn’t in any of the languages here. Check the spelling, or try another word.": "{clue} शब्द यहाँ की किसी भी भाषा में नहीं है। वर्तनी जाँचें या कोई दूसरा शब्द आज़माएँ।"
 }

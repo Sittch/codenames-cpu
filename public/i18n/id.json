@@ -161,7 +161,6 @@
 "You each give clues to a CPU guesser.": "Masing-masing memberi petunjuk kepada CPU penebak.",
 "A person in every seat. Best with four or more.": "Satu orang di setiap kursi. Paling seru berempat atau lebih.",
 "{clue} has already been used as a clue this game.": "{clue} sudah dipakai sebagai petunjuk di permainan ini.",
-"The CPU doesn’t know the word {clue}. Try another.": "CPU tidak tahu kata {clue}. Coba yang lain.",
 "I guess": "Aku menebak",
 "I give clues": "Aku memberi petunjuk",
 "I guess with a partner": "Aku menebak bersama CPU",
@@ -230,5 +229,7 @@
 "Done": "Selesai",
 "Remove {name}": "Hapus {name}",
 "Choose as many as you like. The board mixes them, and clues can be in any of them.": "Pilih sebanyak yang kamu mau. Papan mencampur semuanya, dan petunjuk boleh dalam bahasa mana pun di antaranya.",
-"English meanings": "Arti dalam bahasa Inggris"
+"English meanings": "Arti dalam bahasa Inggris",
+"Meaning": "Arti",
+"The word {clue} isn’t in any of the languages here. Check the spelling, or try another word.": "Kata {clue} tidak ada dalam bahasa mana pun di sini. Periksa ejaannya atau coba kata lain."
 }

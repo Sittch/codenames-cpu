@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { Model, Blend, clashIn, clueProblem, cpuMaySay, ONE_WORD } from '../public/js/model.js';
+import { Model, Blend, clashIn, clueProblem, cpuMaySay, findEnglish, ONE_WORD } from '../public/js/model.js';
+import { fileOf, readFinds, unmarked, meanings, FILES } from '../public/js/finder.js';
+import { Links, LINK } from '../public/js/links.js';
 import { Mind, TOPICS } from '../public/js/personas.js';
 import { chooseClue, chooseGuess } from '../public/js/cpu.js';
 import { newGame, publicView, giveClue, rng } from '../public/js/game.js';
@@ -13,6 +15,7 @@ const url = (f) => new URL(`../public/${f}`, import.meta.url);
 const json = (f) => JSON.parse(readFileSync(url(f)));
 const bytes = readFileSync(url('data/vectors.bin'));
 const english = new Model(json('data/vocab.json'), bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));
+english.links = new Links(new Uint8Array(readFileSync(url('data/links.bin'))), english.words.length);
 const load = (code) => new Blend(english, [code], { [code]: json(`data/lang/${code}.json`) }, TOPICS);
 const index = json('data/lang/index.json');
 
@@ -138,4 +141,58 @@ test('false friends keep both meanings, and clues can play on either', () => {
   assert.equal(m.gloss('perro'), 'dog');
   assert.equal(m.gloss('piano'), '');
   assert.ok(m.board.flat().some((w) => m.senses(w).length > 1), 'they are dealt too');
+});
+
+const lookUp = (w) => readFinds(readFileSync(url(`data/find/${fileOf(unmarked(w))}.txt`), 'utf8'), w);
+
+test('any word of any language can be looked up', () => {
+  assert.equal(readdirSync(url('data/find/')).length, FILES);
+  for (const [code] of index.filter((_, i) => i % 97 === 0)) {
+    const p = json(`data/lang/${code}.json`), means = p.means.split(' ');
+    p.words.split(',').forEach((w, i) => {
+      if (i % 211) return;
+      const f = lookUp(w).find((x) => x.lang === code);
+      assert.equal(f?.ids.map((id) => id.toString(36)).join('.'), means[i], `${code} ${w}`);
+    });
+  }
+  assert.ok(lookUp('corazon').some((f) => f.lang === 'spa'), 'accents can be left out');
+  assert.deepEqual(lookUp('blorptang'), []);
+  const leer = meanings(lookUp('leer'));
+  assert.notEqual(leer.find((g) => g.langs.includes('deu')), leer.find((g) => g.langs.includes('spa')));
+});
+
+test('a clue may come from a language that is not in play', () => {
+  const kin = load('kin'), was = [kin.words.length, kin.tongues.length, kin.plain.size];
+  assert.equal(kin.solid('money'), false);
+  const cow = findEnglish(english, 'cows');
+  assert.deepEqual(cow.ids.map((i) => english.words[i]), ['cows', 'cow']);
+  assert.deepEqual(findEnglish(english, 'news').ids.map((i) => english.words[i]), ['news']);
+  kin.learn('cow', 'eng', cow.ids);
+  assert.ok(kin.sim('cow', 'amata') > kin.sim('cow', 'amafaranga') + 0.1, 'cow goes with milk, not money');
+  assert.match(clueProblem('cow', ['inka'], kin).text, /translation/);
+  assert.equal(clueProblem('cow', ['amafaranga'], kin), null);
+  const view = { team: 'red', guessesLeft: 2, cards: ['amafaranga', 'amata', 'igitabo'].map((word) => ({ word, revealed: false, color: null })), turns: [{ team: 'red', word: 'cow', number: 1, guesses: [] }] };
+  assert.equal(chooseGuess(view, new Mind(kin, 'literalist', 1)).picks[0].word, 'amata');
+  kin.unlearn();
+  assert.equal(kin.resolve('cow'), null);
+  assert.deepEqual([kin.words.length, kin.tongues.length, kin.plain.size], was);
+
+  const any = new Blend(english, ['eng'], {}, TOPICS);
+  any.learn('inka', 'kin', lookUp('inka').find((f) => f.lang === 'kin').ids);
+  assert.ok(any.sim('inka', 'milk') > any.sim('inka', 'piano') + 0.1);
+  assert.match(clueProblem('inka', ['cow'], any).text, /translation/);
+  any.learn('gift', 'deu', lookUp('gift').find((f) => f.lang === 'deu').ids);
+  assert.equal(any.senses('gift').length, 2);
+  any.unlearn();
+  assert.equal(any.senses('gift').length, 1);
+});
+
+test('links add what people connect', () => {
+  const links = new Links(new Uint8Array(readFileSync(url('data/links.bin'))), english.words.length);
+  const at = (a, b) => links.row(english.index.get(b))[english.index.get(a)];
+  for (const [a, b, c] of [['fish', 'sea', 'piano'], ['ice', 'cream', 'judge'], ['money', 'bank', 'frog']]) {
+    assert.ok(at(a, b) > at(a, c) + 0.1, `${a} ${b}`);
+    assert.ok(Math.abs(at(a, b) - at(b, a)) < 1e-4, 'the same both ways');
+  }
+  for (const w of ['bank', 'ice', 'dog']) for (const v of links.row(english.index.get(w))) assert.ok(v >= 0 && v <= LINK.most + 1e-6);
 });
