@@ -1,17 +1,17 @@
-// Self-play benchmark: node tools/evaluate.js [games per pairing] [spymaster persona]
-// Every persona gives clues to every persona. One team plays alone; the other always skips.
+// Self-play benchmark: node tools/evaluate.js [games per spymaster] [persona ... | risk]
+// Each persona gives clues to every other in rotation. One team plays alone; the other always skips.
 import { readFileSync } from 'node:fs';
 import { Model } from '../public/js/model.js';
 import { Mind, PERSONAS } from '../public/js/personas.js';
-import { PERSONA_TUNING, chooseClue, chooseGuess } from '../public/js/cpu.js';
+import { PERSONA_TUNING, rankClues, chooseClue, chooseGuess } from '../public/js/cpu.js';
 import { newGame, giveClue, guess, pass, publicView, rng } from '../public/js/game.js';
 
 Object.assign(PERSONA_TUNING, JSON.parse(process.env.TUNE || '{}'));
-const only = process.argv[3];
+const only = process.argv.slice(3);
 const url = (f) => new URL(`../public/data/${f}`, import.meta.url);
 const b = readFileSync(url('vectors.bin'));
 const model = new Model(JSON.parse(readFileSync(url('vocab.json'))), b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
-const games = Number(process.argv[2]) || 4;
+const games = Number(process.argv[2]) || 17;
 const mind = (id, seed) => (id === 'none' ? model : new Mind(model, id, seed));
 
 function play(spyId, opsId, s, t, sample) {
@@ -41,16 +41,39 @@ const row = (name, t) => console.log(`${name.padEnd(22)} turns/game ${(t.turns /
   `wrong/turn ${(t.wrong / t.turns).toFixed(2)}  clue fully read ${(100 * t.perfect / t.turns).toFixed(0)}%  assassin ${(100 * t.assassin / t.games).toFixed(0)}%`);
 
 const ids = Object.keys(PERSONAS);
+
+/** Does the risk shown to a human spymaster match how often CPU guessers slip? */
+function riskCheck(n) {
+  const bins = Array.from({ length: 10 }, () => ({ n: 0, said: 0, wrong: 0 }));
+  for (let s = 1; s <= n; s++) {
+    const id = ids[s % ids.length];
+    const g = newGame(model.board, rng(s + 9000));
+    const ops = mind(id, s + 9000);
+    for (const h of rankClues(g, new Mind(model, id, 0, { quirks: false }), { count: 40 })) {
+      const c = structuredClone(g), team = c.turn;
+      giveClue(c, h.word, h.number);
+      while (c.phase === 'guess') {
+        const r = chooseGuess(publicView(c), ops);
+        if (r.pass) pass(c); else guess(c, r.picks[0].index);
+      }
+      const b = bins[Math.min(9, Math.floor(h.risk * 10))];
+      b.n++; b.said += h.risk; b.wrong += c.turns[0].guesses.some((x) => x.color !== team);
+    }
+  }
+  for (const b of bins) if (b.n) console.log(`risk check: shown ${(100 * b.said / b.n).toFixed(0).padStart(3)}%  actual ${(100 * b.wrong / b.n).toFixed(0).padStart(3)}%  (${b.n} clues)`);
+}
+
 const base = zero(), all = zero();
-if (!only) {
-  for (let s = 1; s <= games * 6; s++) play('none', 'none', s, base);
+if (!only.length) {
+  for (let s = 1; s <= games; s++) play('none', 'none', s, base);
   row('no personas', base);
 }
-for (const spy of only ? [only] : ids) {
-  const t = zero(), sample = [];
-  for (const ops of ids) for (let s = 1; s <= games; s++) play(spy, ops, s + 1000 * ids.indexOf(ops), t, ops === ids[(ids.indexOf(spy) + 1) % 6] && s === 1 ? sample : null);
+for (const spy of only.length ? only.filter((x) => x in PERSONAS) : ids) {
+  const t = zero(), sample = [], rivals = ids.filter((x) => x !== spy);
+  for (let s = 1; s <= games; s++) play(spy, rivals[s % rivals.length], s + 1000 * ids.indexOf(spy), t, s === 1 ? sample : null);
   row(`${spy} gives clues`, t);
   if (process.env.SHOW) console.log(sample.join('\n'));
   for (const k in t) all[k] += t[k];
 }
-if (!only) row('all pairings', all);
+if (!only.length) row('all personas', all);
+if (!only.length || only.includes('risk')) riskCheck(90);

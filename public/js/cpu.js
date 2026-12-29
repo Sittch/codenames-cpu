@@ -10,6 +10,12 @@ export const TUNING = { T: 0.05, STOP: 0.2, FLOOR: 0.2 };
 /** Spymasters with a persona allow for a teammate who sees things differently. */
 export const PERSONA_TUNING = { T: 0.06, STOP: 0.25, FLOOR: 0.27 };
 
+/**
+ * Turns the odds of a perfect read into the odds of a wrong pick. Fitted to 3,000 suggested
+ * clues played out by CPU guessers: tools/evaluate.js prints the comparison ("risk check").
+ */
+const RISK_POWER = 2.6;
+
 // What a wrong pick costs, measured in own words found.
 export const STYLES = {
   cautious: { neutral: 0.9, opponent: 1.8, assassin: 14, depth: 0.9 },
@@ -20,8 +26,8 @@ export const STYLES = {
 /**
  * Clues for the team to move, best first. Reads the key, as a spymaster does.
  * `mind` is a Model, or a Mind that sees associations its own way.
- * Returns up to `count` of { word, number, intended, chance, danger, score }, each aimed at
- * a different set of words. `chance` is how likely a teammate is to get them all, and
+ * Returns up to `count` of { word, number, intended, risk, danger, score }, each aimed at a
+ * different set of words. `risk` is how likely a teammate is to pick a wrong card, and
  * `danger` the wrong word they are most likely to pick instead: { word, color }.
  */
 export function rankClues(game, mind, { style = 'balanced', count = 1, tuning = mind.persona ? PERSONA_TUNING : TUNING } = {}) {
@@ -85,10 +91,18 @@ export function rankClues(game, mind, { style = 'balanced', count = 1, tuning = 
     if (aims.has(aim) || used.has(word) || !cpuMaySay(word, words)) continue;
     aims.add(aim);
     const danger = bad[f.worst] ? { word: bad[f.worst].word, color: bad[f.worst].color } : null;
-    out.push({ word, number: f.number, intended, chance: f.chance, danger, score: f.score });
+    out.push({ word, number: f.number, intended, risk: (1 - f.chance) ** RISK_POWER, danger, score: f.score });
   }
   return out;
 }
+
+/** Suggestion orders. Ties fall back to the next most useful thing. */
+export const CLUE_SORTS = {
+  best: (a, b) => b.score - a.score,
+  risk: (a, b) => a.risk - b.risk || b.number - a.number,
+  words: (a, b) => b.number - a.number || a.risk - b.risk,
+};
+export const sortClues = (list, by) => [...list].sort(CLUE_SORTS[by] ?? CLUE_SORTS.best);
 
 export const chooseClue = (game, mind, style) => rankClues(game, mind, { style })[0];
 

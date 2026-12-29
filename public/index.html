@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Codenames with a CPU</title>
-<meta name="claude:search" content="A playable Codenames-style word association board game against and alongside a computer player. The CPU can be spymaster and give one-word clues, guess from your clues, or act as a guessing partner, with six personas that associate words differently. Human spymasters can ask for clue suggestions. Shows a five by five grid of word cards on a mustard yellow table with red and blue agents, a clue bar and a turn log.">
+<meta name="claude:search" content="A playable Codenames-style word association board game against and alongside a computer player. The CPU can be spymaster and give one-word clues, guess from your clues, or act as a guessing partner, with eighteen personas that associate words differently. Human spymasters can ask for clue suggestions, sorted by risk or words covered. Shows a five by five grid of word cards on a mustard yellow table with red and blue agents, a clue bar and a turn log.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4bd1a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='32' fill='%23d3222a'/%3E%3Crect x='16' width='16' height='32' fill='%231d57b5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -22,61 +23,106 @@
 </svg>
 
 <header>
-  <h1>Codenames</h1>
-  <button id="new-game" type="button">New game</button>
+  <h1><svg viewBox="0 0 34 26" aria-hidden="true"><rect x="9" y="1" width="24" height="17" rx="3" fill="#1d57b5"/><rect x="1" y="7" width="24" height="18" rx="3" fill="#d3222a" stroke="var(--bg)" stroke-width="2"/></svg>Codenames</h1>
+  <nav>
+    <button id="help" type="button" class="plain">How to play</button>
+    <button id="new-game" type="button">New game</button>
+  </nav>
 </header>
 
 <main>
-  <section id="table" aria-label="Game">
-    <div id="score"></div>
-    <div id="action"><p id="loading">Loading the CPU’s vocabulary… <progress id="bar" max="1" value="0"></progress></p></div>
-    <div id="board" aria-label="Board"></div>
+  <section id="play" aria-label="Game">
+    <div id="hud">
+      <div id="score"></div>
+      <div id="action"><div class="say"><p class="clue">Setting up</p><p class="note" id="loading">Loading the CPU’s vocabulary</p></div><progress id="bar" max="1" value="0" aria-label="Loading"></progress></div>
+    </div>
+    <section id="hints" aria-label="Clue suggestions" hidden></section>
+    <div id="board" role="group" aria-label="Board"></div>
   </section>
-  <aside>
-    <h2>Turns</h2>
-    <ol id="log"></ol>
+  <aside id="side">
+    <section id="turns"><h2>Turns</h2><ol id="log"></ol></section>
   </aside>
 </main>
-<footer>Unofficial fan project, not affiliated with the makers of Codenames. Word associations come from <a href="https://github.com/commonsense/conceptnet-numberbatch">ConceptNet Numberbatch</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, reduced and blended) and <a href="https://nlp.stanford.edu/projects/glove/">GloVe</a>.</footer>
+<footer>Unofficial fan project, not affiliated with the makers of Codenames. Word associations: <a href="https://github.com/commonsense/conceptnet-numberbatch">ConceptNet Numberbatch</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, reduced) and <a href="https://nlp.stanford.edu/projects/glove/">GloVe</a>.</footer>
 <p id="live" class="sr" aria-live="polite"></p>
 
 <dialog id="setup" aria-labelledby="setup-title">
   <form id="setup-form">
-    <h2 id="setup-title">Who’s playing?</h2>
-    <div id="presets" role="radiogroup" aria-label="Your role"></div>
-    <details id="custom">
-      <summary>CPU personas, seats and options</summary>
-      <div class="seats">
+    <div class="top"><h2 id="setup-title">New game</h2><button id="cancel" type="button" class="plain">Close</button></div>
+    <div class="body">
+      <div id="presets" role="radiogroup" aria-label="Your role"></div>
+      <details id="custom">
+        <summary>Personas, seats and options</summary>
+        <div class="seats">
         <fieldset class="red"><legend>Red team</legend>
-          <label for="red-spy">Spymaster</label>
-          <select id="red-spy"><option value="human">Person</option><option value="cpu">CPU</option></select>
-          <select id="red-spy-mind" aria-label="Red CPU spymaster persona"></select>
-          <label for="red-ops">Guessers</label>
-          <select id="red-ops"><option value="human">People</option><option value="mixed">People and a CPU</option><option value="cpu">CPU</option></select>
-          <select id="red-ops-mind" aria-label="Red CPU guesser persona"></select>
+          <div class="seat-row">
+            <label for="red-spy">Spymaster</label>
+            <div class="picks">
+              <select id="red-spy"><option value="human">Person</option><option value="cpu">CPU</option></select>
+              <select id="red-spy-mind" aria-label="Red CPU spymaster persona"></select>
+            </div>
+            <p id="red-spy-about" class="about"></p>
+          </div>
+          <div class="seat-row">
+            <label for="red-ops">Guessers</label>
+            <div class="picks">
+              <select id="red-ops"><option value="human">People</option><option value="mixed">People and a CPU</option><option value="cpu">CPU</option></select>
+              <select id="red-ops-mind" aria-label="Red CPU guesser persona"></select>
+            </div>
+            <p id="red-ops-about" class="about"></p>
+          </div>
         </fieldset>
         <fieldset class="blue"><legend>Blue team</legend>
-          <label for="blue-spy">Spymaster</label>
-          <select id="blue-spy"><option value="human">Person</option><option value="cpu">CPU</option></select>
-          <select id="blue-spy-mind" aria-label="Blue CPU spymaster persona"></select>
-          <label for="blue-ops">Guessers</label>
-          <select id="blue-ops"><option value="human">People</option><option value="mixed">People and a CPU</option><option value="cpu">CPU</option></select>
-          <select id="blue-ops-mind" aria-label="Blue CPU guesser persona"></select>
+          <div class="seat-row">
+            <label for="blue-spy">Spymaster</label>
+            <div class="picks">
+              <select id="blue-spy"><option value="human">Person</option><option value="cpu">CPU</option></select>
+              <select id="blue-spy-mind" aria-label="Blue CPU spymaster persona"></select>
+            </div>
+            <p id="blue-spy-about" class="about"></p>
+          </div>
+          <div class="seat-row">
+            <label for="blue-ops">Guessers</label>
+            <div class="picks">
+              <select id="blue-ops"><option value="human">People</option><option value="mixed">People and a CPU</option><option value="cpu">CPU</option></select>
+              <select id="blue-ops-mind" aria-label="Blue CPU guesser persona"></select>
+            </div>
+            <p id="blue-ops-about" class="about"></p>
+          </div>
         </fieldset>
-      </div>
-      <ul id="cast"></ul>
-      <div class="opts">
-        <div><label for="risk">CPU clue risk</label>
-          <select id="risk"><option value="persona">Up to each persona</option><option value="cautious">Cautious</option><option value="balanced">Balanced</option><option value="bold">Bold</option></select></div>
-        <div><label for="pace">CPU pace</label>
-          <select id="pace"><option value="2400">Slow</option><option value="1300">Normal</option><option value="350">Fast</option></select></div>
-      </div>
-      <label for="words">Your own words (optional, at least 25)</label>
-      <textarea id="words" rows="3" placeholder="river, piano, dragon, …"></textarea>
-    </details>
-    <p id="setup-error" role="alert"></p>
-    <div class="row"><button class="main" id="deal" type="submit">Deal the cards</button><button id="cancel" type="button">Keep playing</button></div>
+        </div>
+        <div class="opts">
+          <div><label for="risk">CPU clue risk</label>
+            <select id="risk"><option value="persona">Up to each persona</option><option value="cautious">Cautious</option><option value="balanced">Balanced</option><option value="bold">Bold</option></select></div>
+          <div><label for="pace">CPU pace</label>
+            <select id="pace"><option value="2400">Slow</option><option value="1300">Normal</option><option value="350">Fast</option></select></div>
+        </div>
+        <label for="words">Your own words <span class="soft">(optional, at least 25)</span></label>
+        <textarea id="words" rows="3" placeholder="river, piano, dragon, …"></textarea>
+      </details>
+    </div>
+    <div class="bottom"><p id="setup-error" role="alert"></p><button class="main" id="deal" type="submit">Deal the cards</button></div>
   </form>
+</dialog>
+
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="top"><h2 id="guide-title">How to play</h2><button id="guide-close" type="button" class="plain">Close</button></div>
+  <div class="body">
+    <p>Two teams race to find all their agents, hidden behind 25 words. Only the spymasters know which word is whose.</p>
+    <ol class="steps">
+      <li><b>Give a clue.</b> The spymaster says one word and a number: how many cards it points to. It can’t be a word on the board, or a form or part of one.</li>
+      <li><b>Guess.</b> The team picks cards one at a time. It must make at least one guess, and may make one more than the number.</li>
+      <li><b>Know when to stop.</b> A bystander or a rival agent ends the turn. The assassin loses the game.</li>
+    </ol>
+    <p>A clue of 0 means none of your words fit it. With 0 or unlimited, the team can guess as often as it likes.</p>
+    <ul class="kinds">
+      <li class="red"><svg aria-hidden="true"><use href="#mark-red"/></svg>Red agent</li><li class="blue"><svg aria-hidden="true"><use href="#mark-blue"/></svg>Blue agent</li>
+      <li class="neutral"><svg aria-hidden="true"><use href="#mark-neutral"/></svg>Bystander</li><li class="assassin"><svg aria-hidden="true"><use href="#mark-assassin"/></svg>Assassin</li>
+    </ul>
+    <h3>Meet the CPUs</h3>
+    <p>Each one links words in its own way, so think about who will hear your clue, and who gave you theirs.</p>
+    <ul id="cast"></ul>
+  </div>
 </dialog>
 
 <script type="module" src="js/app.js"></script>

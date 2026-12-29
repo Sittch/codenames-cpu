@@ -20,7 +20,7 @@ Needs Node 20 or later. There is nothing to install, no build step and no API ke
 | A group, one device | both spymasters and guessers | one extra guesser per team |
 | Choose every seat | anything | anything, including CPU vs CPU |
 
-As spymaster, press **Suggest clues** to see ideas with their target words, odds and the word most likely to go wrong. The panel stays open on later turns until you hide it.
+As spymaster, press **Suggest clues** to see ideas with their target words, risk and the word most likely to go wrong. Sort them by best overall, lowest risk or most words. The panel and its order stay as you left them on later turns.
 
 You can also pick each CPU's persona, set how bold their clues are, change their pace, and use your own word list. Games are saved in the browser. Everyone plays on one device; there is no online multiplayer.
 
@@ -33,7 +33,7 @@ You can also pick each CPU's persona, set how bold their clues are, change their
 
 ### Personas
 
-Professor, Traveler, Film Buff, Cook, Coach and Dreamer live in `public/js/personas.js`. Each CPU seat gets a different one unless you choose. They differ in:
+There are 18, from Professor and Sailor to Kid and Literalist, all in `public/js/personas.js`; **How to play** in the game describes each one. Each CPU seat gets a different one unless you choose. They differ in:
 
 - **Source mix:** ConceptNet links words by meaning, GloVe by what appears together in text. Each persona blends them differently.
 - **Interests:** links that run through a persona's topics look stronger to it, and it favours clues from its own world.
@@ -42,14 +42,19 @@ Professor, Traveler, Film Buff, Cook, Coach and Dreamer live in `public/js/perso
 
 Suggestions for a human spymaster allow for the CPU guesser's interests, but not its private associations.
 
-`npm run eval` plays every persona against every other. At 20 games per pairing (720 games), spymasters' clues were read exactly as intended 62% (Film Buff) to 85% (Cook) of the time, with the assassin hit in 2% to 10% of games. With no personas it is 100% and 0%. None of this has been measured with real people. `node tools/evaluate.js 20 coach` runs one spymaster.
+The risk shown on a suggestion is the chance that a CPU guesser picks a wrong card. `npm run eval` checks it against played-out clues.
+
+`npm run eval` also plays every persona against the others. At 51 games each (918 games), clues were read exactly as intended 55% (Film Buff) to 86% (Medic) of the time, with the assassin hit in 0% to 14% of games. With no personas, CPUs read each other almost perfectly. None of this has been measured with real people. `node tools/evaluate.js 50 coach` runs one spymaster, and `node tools/evaluate.js 1 risk` runs only the risk check.
+
+To add a persona, add an entry to `personas.js` and an icon with the same id to `emblems.js`.
 
 ## Layout
 
 - `public/js/game.js`: rules
 - `public/js/model.js`: word vectors and clue legality
 - `public/js/cpu.js`: the CPU player; tuning constants are at the top
-- `public/js/personas.js`: the six personas
+- `public/js/personas.js`: the personas
+- `public/js/emblems.js`: icons
 - `public/js/app.js`: interface
 - `tools/build_model.py`: rebuilds `public/data` (Python 3 with numpy)
 - `tools/board-words.txt`: the board words; rebuild after editing

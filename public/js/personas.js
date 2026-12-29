@@ -41,6 +41,66 @@ export const PERSONAS = {
     topics: ['magic', 'myth', 'dream', 'monster', 'spirit', 'poetry'],
     mix: 0.5, lens: 1.1, quirk: 0.078, vocab: 1, style: 'balanced',
   },
+  naturalist: {
+    name: 'Naturalist', blurb: 'Thinks in animals, plants and seasons. Patient and sensible.',
+    topics: ['animal', 'forest', 'flower', 'bird', 'insect', 'farm'],
+    mix: 0.7, lens: 1.1, quirk: 0.07, vocab: 0.8, style: 'balanced',
+  },
+  detective: {
+    name: 'Detective', blurb: 'Thinks in crime, clues and secrets. Bold when it smells a lead.',
+    topics: ['crime', 'police', 'evidence', 'spy', 'court', 'theft'],
+    mix: 0.3, lens: 1.1, quirk: 0.07, vocab: 0.6, style: 'bold',
+  },
+  engineer: {
+    name: 'Engineer', blurb: 'Thinks in machines, tools and buildings. Careful and exact.',
+    topics: ['machine', 'engine', 'tool', 'electricity', 'steel', 'vehicle'],
+    mix: 0.8, lens: 1.1, quirk: 0.066, vocab: 0.8, style: 'cautious',
+  },
+  stargazer: {
+    name: 'Stargazer', blurb: 'Thinks in space, sky and weather. Takes sensible risks.',
+    topics: ['planet', 'astronomy', 'sky', 'orbit', 'weather', 'telescope'],
+    mix: 0.6, lens: 1.2, quirk: 0.072, vocab: 0.9, style: 'balanced',
+  },
+  medic: {
+    name: 'Medic', blurb: 'Thinks in bodies, health and medicine. First, does no harm.',
+    topics: ['medicine', 'disease', 'anatomy', 'surgery', 'patient', 'skin'],
+    mix: 0.7, lens: 1.1, quirk: 0.066, vocab: 0.7, style: 'cautious',
+  },
+  sailor: {
+    name: 'Sailor', blurb: 'Thinks in ships, storms and the sea. Takes sensible risks.',
+    topics: ['ship', 'sea', 'harbor', 'storm', 'fishing', 'navy'],
+    mix: 0.5, lens: 1.2, quirk: 0.072, vocab: 0.6, style: 'balanced',
+  },
+  general: {
+    name: 'General', blurb: 'Thinks in war, strategy and power. Bold.',
+    topics: ['army', 'war', 'weapon', 'fortress', 'king', 'attack'],
+    mix: 0.2, lens: 1.1, quirk: 0.07, vocab: 0.6, style: 'bold',
+  },
+  banker: {
+    name: 'Banker', blurb: 'Thinks in money, business and law. Careful with every bet.',
+    topics: ['money', 'bank', 'market', 'trade', 'contract', 'tax'],
+    mix: 0.1, lens: 1.1, quirk: 0.066, vocab: 0.6, style: 'cautious',
+  },
+  artist: {
+    name: 'Artist', blurb: 'Thinks in color, craft and style. Hard to predict.',
+    topics: ['painting', 'color', 'sculpture', 'fashion', 'design', 'fabric'],
+    mix: 0.5, lens: 1.2, quirk: 0.078, vocab: 0.9, style: 'balanced',
+  },
+  gamer: {
+    name: 'Gamer', blurb: 'Thinks in games, gadgets and cards. Bold, with everyday words.',
+    topics: ['game', 'computer', 'poker', 'robot', 'internet', 'puzzle'],
+    mix: 0.2, lens: 1.2, quirk: 0.07, vocab: 0.5, style: 'bold',
+  },
+  kid: {
+    name: 'Kid', blurb: 'Thinks in toys, cartoons and school. Knows only simple words.',
+    topics: ['toy', 'cartoon', 'school', 'candy', 'playground', 'pet'],
+    mix: 0.6, lens: 1.2, quirk: 0.075, vocab: 0.25, style: 'bold',
+  },
+  literalist: {
+    name: 'Literalist', blurb: 'Takes every word at face value. No hobbies, few surprises.',
+    topics: [],
+    mix: 1, lens: 0, quirk: 0.055, vocab: 0.7, style: 'balanced',
+  },
 };
 
 /** Repeatable noise, roughly normal, for a pair of word ids. */
@@ -77,7 +137,7 @@ export class Mind {
     let v = this.interests.get(word);
     if (v === undefined) {
       const near = this.persona.topics.map((t) => this.model.sim(word, t, MIX)).sort((a, b) => b - a);
-      v = Math.max(0, (near[0] + near[1]) / 2 - 0.1);
+      v = near.length < 2 ? 0 : Math.max(0, (near[0] + near[1]) / 2 - 0.1);
       this.interests.set(word, v);
     }
     return v;

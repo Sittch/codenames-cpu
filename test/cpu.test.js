@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Model, sameFamily, clueProblem, cpuMaySay } from '../public/js/model.js';
 import { Mind, PERSONAS } from '../public/js/personas.js';
-import { rankClues, chooseClue, chooseGuess, STYLES } from '../public/js/cpu.js';
+import { rankClues, sortClues, chooseClue, chooseGuess, STYLES } from '../public/js/cpu.js';
+import { icon } from '../public/js/emblems.js';
 import { newGame, giveClue, guess, pass, publicView, rng } from '../public/js/game.js';
 
 const url = (f) => new URL(`../public/data/${f}`, import.meta.url);
@@ -97,8 +98,27 @@ test('suggestions are legal, distinct in aim, and never repeat a used clue', () 
     assert.notEqual(h.word, g.turns[0].word);
     assert.equal(clueProblem(h.word, live, model), null);
     assert.equal(h.number, h.intended.length);
-    assert.ok(h.chance > 0 && h.chance <= 1);
+    assert.ok(h.risk >= 0 && h.risk < 1);
     assert.notEqual(h.danger.color, g.turn);
+  }
+});
+
+test('suggestions sort by risk and by words covered without losing any', () => {
+  const list = rankClues(newGame(model.board, rng(8)), model, { count: 60 });
+  const inOrder = (a, ok) => a.every((h, i) => i === 0 || ok(a[i - 1], h));
+  const risk = sortClues(list, 'risk'), words = sortClues(list, 'words');
+  assert.ok(inOrder(risk, (a, b) => a.risk <= b.risk));
+  assert.ok(inOrder(words, (a, b) => a.number > b.number || (a.number === b.number && a.risk <= b.risk)));
+  assert.ok(words[0].number > risk[0].number);
+  assert.deepEqual(sortClues(risk, 'best'), list);
+  assert.equal(new Set([...risk, ...words]).size, list.length);
+});
+
+test('every persona is complete and its topics are known words', () => {
+  for (const [id, p] of Object.entries(PERSONAS)) {
+    assert.ok(p.name && p.blurb && p.style in STYLES && p.vocab > 0 && p.vocab <= 1, id);
+    assert.notEqual(icon(id), icon('any'), `${id} has no icon`);
+    for (const t of p.topics) assert.ok(model.index.has(t), `${id}: ${t}`);
   }
 });
 
