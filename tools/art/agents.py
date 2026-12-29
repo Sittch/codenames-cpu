@@ -1,302 +1,114 @@
-"""Models and renders the agents on the cards. Needs Blender's Python module: pip install bpy pillow
+"""Draws the agents on the cards: flat art deco figures, one palette per side.
 
-    python3 tools/art/agents.py OUT_FOLDER [name ...] [--size 640] [--samples 48]
+    python3 tools/art/agents.py OUT_FOLDER      (public/art; the .svg files open in Inkscape)
 
-The .webp files go in public/art.
+The canvas is 120 by 100. Figures are symmetrical about x = 60 with light from the left, so the
+right half of most shapes is drawn again in a darker tone.
 """
-import math, sys
-import bpy
-from mathutils import Vector
+import sys
 
-args = sys.argv[1:]
-def option(name, default):
-    if name in args:
-        i = args.index(name); v = args[i + 1]; del args[i:i + 2]
-        return int(v)
-    return default
-SIZE, SAMPLES = option("--size", 640), option("--samples", 48)
-OUT, ONLY = args[0], args[1:]
+GOLD, GOLD2 = "#f6c544", "#c98f1b"
+RED = dict(disc="#ef5a55", ring=GOLD, dark="#4a070d", coat="#7d0f18", coat2="#5e0a11", pale="#ffe3cc", face="#ffd6bb", face2="#e58a78", lip="#a5121c", hat="#8f121c", hat2="#6a0b13")
+BLUE = dict(disc="#4c86e0", ring=GOLD, dark="#081a3d", coat="#12357a", coat2="#0c265b", pale="#e8f0ff", face="#dfe9fb", face2="#8fb0e6", lip="#12357a", hat="#0f2c68", hat2="#0a1f4c")
+SAND = dict(disc="#efe2bd", ring="#a98a4e", dark="#3d2f17", coat="#8a6f42", coat2="#6f5732", pale="#fbf4e0", face="#f6e6c6", face2="#cfae78", lip="#7d5a2c", hat="#9a7c4a", hat2="#7a6038")
+NIGHT = dict(disc="#2a2212", ring=GOLD, dark="#000", coat="#3a3424", coat2="#241f14", pale=GOLD, face="#000", face2="#000", lip=GOLD, hat="#4a422d", hat2="#2b2617")
 
 
-def rgb(h):
-    return tuple(((c / 255 + 0.055) / 1.055) ** 2.4 if c > 10 else c / 255 / 12.92 for c in bytes.fromhex(h)) + (1,)
+def p(d, fill, more=""): return f'<path d="{d}" fill="{fill}"{more}/>'
+def line(d, color, w=1.4): return f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"/>'
+def dot(x, y, r, fill): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}"/>'
+def flip(s): return f'<g transform="matrix(-1 0 0 1 120 0)">{s}</g>'
+def both(s): return s + flip(s)
 
 
-def mat(color, rough=0.5, coat=0.0, metal=0.0, glow=0.0, fuzz=0.0):
-    m = bpy.data.materials.new(color)
-    m.use_nodes = True
-    b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = rgb(color)
-    b.inputs["Roughness"].default_value = rough
-    b.inputs["Metallic"].default_value = metal
-    b.inputs["Coat Weight"].default_value = coat
-    b.inputs["Sheen Weight"].default_value = fuzz
-    if glow:
-        b.inputs["Emission Color"].default_value = rgb(color)
-        b.inputs["Emission Strength"].default_value = glow
-    return m
+def halo(c):
+    return dot(60, 46, 41, c["disc"]) + f'<circle cx="60" cy="46" r="36.5" fill="none" stroke="{c["ring"]}" stroke-width="1.6"/>'
 
 
-def finish(o, m, sub=2, smooth=True):
-    o.data.materials.append(m)
-    if sub:
-        o.modifiers.new("s", "SUBSURF").render_levels = sub
-        o.modifiers["s"].levels = sub
-    if smooth:
-        for p in o.data.polygons: p.use_smooth = True
-    return o
+def shoulders(c):
+    """Square shoulders, stepped like a skyscraper."""
+    return (p("M60 72H46L41 78H28L20 85H13L8 100H60z", c["coat"]) + p("M60 72H74L79 78H92L100 85H107L112 100H60z", c["coat2"]))
 
 
-def ball(at, scale, m, turn=(0, 0, 0)):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, location=at, rotation=turn)
-    o = bpy.context.object
-    o.scale = scale if isinstance(scale, tuple) else (scale,) * 3
-    return finish(o, m, 1)
+def suit(c, tie):
+    return (shoulders(c) + p("M48 73L60 100 72 73z", c["pale"]) + p("M56.500 77H63.500L62 82 64.500 95 60 100 55.500 95 58 82z", tie)
+            + both(p("M47 70L36 80 42 85 38 88 55 100H60z", c["dark"]) + line("M47 74L41 80.500 47 85.500", c["ring"], 1.2)))
 
 
-def lathe(profile, m, at=(0, 0, 0), scale=(1, 1, 1), turn=(0, 0, 0), sub=2, n=48, gap=0):
-    """Spin a list of (radius, height) round the vertical axis, leaving `gap` degrees open at the front."""
-    verts, faces = [], []
-    for r, z in profile:
-        for k in range(n):
-            a = math.radians(-90 + gap / 2 + (360 - gap) * k / (n - 1 if gap else n))
-            verts.append((r * math.cos(a), r * math.sin(a), z))
-    for i in range(len(profile) - 1):
-        for k in range(n - 1 if gap else n):
-            j = (k + 1) % n
-            faces.append((i * n + k, i * n + j, (i + 1) * n + j, (i + 1) * n + k))
-    me = bpy.data.meshes.new("lathe")
-    me.from_pydata(verts, [], faces)
-    o = bpy.data.objects.new("lathe", me)
-    bpy.context.collection.objects.link(o)
-    o.location, o.scale, o.rotation_euler = at, scale, turn
-    return finish(o, m, sub)
-
-
-def slab(points, depth, m, at=(0, 0, 0), turn=(0, 0, 0), bevel=0.04):
-    """A flat shape in the x-z plane, given some thickness and soft edges."""
-    c = bpy.data.curves.new("slab", "CURVE")
-    c.dimensions = "2D"; c.fill_mode = "BOTH"
-    c.extrude, c.bevel_depth, c.bevel_resolution = depth / 2, bevel, 4
-    s = c.splines.new("POLY"); s.points.add(len(points) - 1); s.use_cyclic_u = True
-    for p, (x, z) in zip(s.points, points): p.co = (x, z, 0, 1)
-    o = bpy.data.objects.new("slab", c)
-    bpy.context.collection.objects.link(o)
-    o.location, o.rotation_euler = at, (math.pi / 2 + turn[0], turn[1], turn[2])
-    c.materials.append(m)
-    return o
-
-
-def tube(points, r, m):
-    c = bpy.data.curves.new("tube", "CURVE")
-    c.dimensions = "3D"; c.bevel_depth, c.bevel_resolution, c.use_fill_caps = r, 6, True
-    s = c.splines.new("NURBS"); s.points.add(len(points) - 1); s.use_endpoint_u = True; s.order_u = 3
-    for p, q in zip(s.points, points): p.co = (*q, 1)
-    o = bpy.data.objects.new("tube", c)
-    bpy.context.collection.objects.link(o)
-    c.materials.append(m)
-    return o
-
-
-def rounded(w, h, r, n=8, cx=0, cz=0):
-    out = []
-    for sx, sz, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
-        for k in range(n + 1):
-            a = math.radians(a0 + 90 * k / n)
-            out.append((cx + sx * (w / 2 - r) + r * math.cos(a), cz + sz * (h / 2 - r) + r * math.sin(a)))
+def face(c, lips=True):
+    out = p("M53 62H67V76L60 82 53 76z", c["face2"]) + p("M43 32H60V74C50 74 43 63 43 52z", c["face"])
+    # The shadow's edge draws the nose.
+    out += p("M60 32H77V52C77 63 70 74 60 74V60H55L60 46z", c["face2"])
+    if lips: out += p("M54.500 65.500L58 64 60 65 62 64 65.500 65.500 60 69z", c["lip"])
     return out
 
 
-# ---------- parts. The head is a ball of radius 1 at the origin; the camera looks along +y ----------
-def head(skin, ears=True):
-    m = mat(skin, 0.45, coat=0.15)
-    ball((0, 0, 0), (0.94, 0.92, 1.04), m)
-    ball((0, -0.93, -0.12), (0.13, 0.15, 0.15), m)
-    lathe([(0.42, -1.6), (0.4, -0.7)], m)
-    if ears:
-        for s in (-1, 1): ball((0.94 * s, 0.02, -0.08), (0.12, 0.17, 0.22), m)
+def eyes(c, y=49): return both(p(f"M46.500 {y}H56.500C55 {y + 5} 48.500 {y + 5} 46.500 {y}z", c["dark"]) + line(f"M46 {y - 4.5}Q51 {y - 7.5} 57 {y - 4}", c["dark"], 1.6))
 
 
-def body(coat_color, fuzz=0.05):
-    m = mat(coat_color, 0.55, fuzz=fuzz)
-    lathe([(0.02, -1.02), (0.5, -1.06), (0.95, -1.2), (1.5, -1.45), (1.8, -1.85), (1.92, -2.5), (1.95, -3.4)], m, scale=(1, 0.62, 1))
-    return m
+def red_fedora(c=RED):
+    hat = (p("M40 32L44 11C49 6 56 10 60 12 64 10 71 6 76 11L80 32z", c["hat"]) + p("M60 12C64 10 71 6 76 11L80 32H60z", c["hat2"])
+           + p("M41.300 25H78.700L80 32H40z", GOLD) + p("M60 25H78.700L80 32H60z", GOLD2) + p("M22 35C36 27 84 27 98 35 84 43 36 43 22 35z", c["dark"]))
+    return halo(c) + suit(c, c["dark"]) + face(c, False) + p("M53.500 65H66.500L64 67H56z", c["dark"]) + eyes(c, 48) + f'<g transform="rotate(-5 60 34)">{hat}</g>'
 
 
-def lapels(m, shirt="ffffff", tie="1c1408"):
-    slab([(-0.42, -1.05), (0.42, -1.05), (0, -2.35)], 0.05, mat(shirt, 0.7), at=(0, -0.92, 0), turn=(-0.32, 0, 0))
-    if tie:
-        t = mat(tie, 0.4)
-        slab([(-0.15, -1.13), (0.15, -1.13), (0.09, -1.36), (-0.09, -1.36)], 0.08, t, at=(0, -0.99, 0), turn=(-0.32, 0, 0))
-        slab([(-0.09, -1.38), (0.09, -1.38), (0.2, -2.3), (0, -2.5), (-0.2, -2.3)], 0.06, t, at=(0, -0.98, 0), turn=(-0.32, 0, 0))
-    for s in (-1, 1):
-        slab([(0.36 * s, -0.86), (0.78 * s, -1.02), (0.98 * s, -1.42), (0.66 * s, -1.5), (0.74 * s, -1.68), (0.04 * s, -2.55)], 0.07, m, at=(0, -1.02, 0), turn=(-0.32, 0, 0))
+def red_cloche(c=RED):
+    fan = "".join(line(f"M80 37L{x} {y}", GOLD, 1.8) for x, y in ((69, 27), (74, 23.5), (80, 22), (86, 23.5)))
+    return (halo(c) + shoulders(c) + both(p("M60 100L36 79 44 75 60 88z", c["pale"]) + line("M60 96L41 79", c["ring"], 1.3))
+            + both(p("M38 38H48C47 48 47 54 50 60 42 62 38 54 38 38z", c["dark"])) + face(c) + eyes(c)
+            + both(p("M42 40H47C46 50 46.500 55 51 58.500 44 59 42 51 42 40z", c["dark"]))
+            + p("M35 44C33 20 46 9 60 9V40C50 38 42 40 35 44z", c["hat"]) + p("M85 44C87 20 74 9 60 9V40C70 38 78 40 85 44z", c["hat2"])
+            + p("M35 44C34.500 40 34.700 36 35.300 33 50 27 70 27 84.700 33 85.300 36 85.500 40 85 44 70 36 50 36 35 44z", GOLD)
+            + p("M60 28.500C70 28.500 78 30 84.700 33 85.300 36 85.500 40 85 44 77 40 69 38 60 38z", GOLD2) + fan + dot(80, 37, 2.6, c["pale"]))
 
 
-def shades(color="14110c"):
-    m = mat(color, 0.08, coat=1)
-    for s in (-1, 1):
-        slab(rounded(0.62, 0.42, 0.17), 0.05, m, at=(0.37 * s, -0.96, 0.1), turn=(0, 0, 0.3 * s))
-        tube([(0.68 * s, -0.86, 0.16), (0.9 * s, -0.5, 0.14), (0.96 * s, 0, 0.08)], 0.04, m)
-    tube([(-0.12, -1.02, 0.15), (0, -1.05, 0.19), (0.12, -1.02, 0.15)], 0.045, m)
+def blue_bob(c=BLUE):
+    drop = line("M41 62V66", GOLD, 1.2) + p("M41 65L44 70 41 76 38 70z", GOLD)
+    return (halo(c) + p("M34 40C34 18 46 10 60 10S86 18 86 40V64H34z", c["dark"]) + shoulders(c) + both(p("M60 98L40 77 47 74 60 84z", GOLD))
+            + face(c) + eyes(c, 50) + both(p("M34 36H46C45 48 46 56 51.500 63.500L34 66z", c["dark"])) + p("M42 42V26H78V42C66 39 54 39 42 42z", c["dark"])
+            + p("M34.600 32C46 25 74 25 85.400 32L86 38C74 31 46 31 34 38z", GOLD) + p("M60 21L65 29 60 37 55 29z", c["pale"]) + p("M60 21L65 29 60 37z", c["face2"])
+            + line("M47 15Q53 12 59 12", c["disc"], 1.6) + both(drop))
 
 
-def eyes(white=False):
-    m = mat("1c1408", 0.15, coat=1)
-    for s in (-1, 1): ball((0.33 * s, -0.87, 0.08), (0.085, 0.06, 0.12), m)
+def blue_bowler(c=BLUE):
+    return (halo(c) + suit(c, GOLD) + face(c, False) + eyes(c) + p("M60 61.500C55 60.500 51 63 46.500 61.500 49 67 57 67.500 60 64.500 63 67.500 71 67 73.500 61.500 69 63 65 60.500 60 61.500z", c["dark"])
+            + f'<circle cx="69" cy="50" r="7" fill="{c["pale"]}" fill-opacity=".35" stroke="{GOLD}" stroke-width="1.8"/>' + line("M75 54C79 62 78 70 73 80", GOLD, 1.1)
+            + p("M41 34C40 16 48 8 60 8V34z", c["hat"]) + p("M79 34C80 16 72 8 60 8V34z", c["hat2"]) + p("M40.800 27H60V34H41z", GOLD) + p("M60 27H79.200L79 34H60z", GOLD2)
+            + p("M28 32C34 37 86 37 92 32 92 41 76 40.500 60 40.500S28 41 28 32z", c["dark"]))
 
 
-def brows(color, tilt=0.0):
-    m = mat(color, 0.8)
-    for s in (-1, 1): tube([(0.18 * s, -0.95, 0.33 - tilt), (0.34 * s, -0.93, 0.4), (0.52 * s, -0.83, 0.34 + tilt)], 0.05, m)
+def by_bellhop(c=SAND):
+    buttons = "".join(dot(x, y, 1.9, c["pale"]) for y in (82, 89, 96) for x in (53, 67))
+    return (halo(c) + shoulders(c) + p("M47 72H73V79L60 83 47 79z", c["dark"]) + line("M48 76L60 80 72 76", c["pale"], 1.2) + buttons + both(line("M22 86H33M20 90H31", c["pale"], 1.3))
+            + face(c) + eyes(c) + line("M44 38C43 60 50 75.500 60 75.500S77 60 76 38", c["dark"], 1.5)
+            + p("M43 14H60V36H41z", c["hat"]) + p("M77 14H60V36H79z", c["hat2"]) + p("M41.500 30H78.500L79 36H41z", c["dark"]) + p("M43 14C47 9 73 9 77 14 73 18 47 18 43 14z", c["pale"]) + dot(60, 25, 2.6, c["pale"]))
 
 
-def mouth(kind="smile"):
-    m = mat("7a3528", 0.6)
-    if kind == "smile": tube([(-0.23, -0.86, -0.45), (0, -0.92, -0.54), (0.23, -0.86, -0.45)], 0.032, m)
-    elif kind == "smirk": tube([(-0.18, -0.87, -0.5), (0.05, -0.91, -0.5), (0.26, -0.84, -0.4)], 0.034, m)
-    else: tube([(-0.16, -0.88, -0.48), (0.16, -0.88, -0.48)], 0.032, m)
+def by_bun(c=SAND):
+    glasses = f'<circle cx="51" cy="50" r="7" fill="none" stroke="{c["dark"]}" stroke-width="1.8"/>'
+    return (halo(c) + dot(60, 12, 9.5, c["dark"]) + line("M53 16Q60 20 67 16", c["ring"], 1.5) + shoulders(c) + both(p("M60 100L38 79 46 74 60 88z", c["pale"]))
+            + p("M39 50C35 26 46 17 60 17S85 26 81 50L76 58H44z", c["dark"]) + face(c) + eyes(c, 48.5) + both(glasses) + line("M58 49Q60 47.500 62 49", c["dark"], 1.8)
+            + p("M42 46C40 28 50 25 60 25V31C52 32 45 37 42 46z", c["dark"]) + p("M78 46C80 28 70 25 60 25V31C68 32 75 37 78 46z", c["dark"])
+            + line("M45 31Q51 23 59 22M75 31Q69 23 61 22", c["ring"], 1.2) )
 
 
-def fedora(color, band):
-    m = mat(color, 0.7, fuzz=0.1)
-    t = (-0.13, 0.05, 0)
-    lathe([(0.02, 1.33), (0.28, 1.36), (0.62, 1.5), (0.82, 1.36), (0.9, 0.95), (0.98, 0.5), (1.02, 0.42), (1.5, 0.36), (1.78, 0.5), (1.8, 0.44), (1.5, 0.28), (0.9, 0.33)], m, turn=t, scale=(1, 1, 1))
-    lathe([(0.955, 0.46), (1.02, 0.47), (0.965, 0.76), (0.9, 0.76)], mat(band, 0.5), turn=t)
+def by_cap(c=SAND):
+    return (halo(c) + suit(c, c["hat"]) + face(c, False) + both(p("M43 38H47V52L43 54z", c["dark"])) + eyes(c, 50)
+            + p("M43 54C48 60 53 59.500 60 60.500 67 59.500 72 60 77 54 77 68 70 80 60 80S43 68 43 54z", c["pale"]) + p("M60 60.500C67 59.500 72 60 77 54 77 68 70 80 60 80z", c["ring"], ' fill-opacity=".45"')
+            + line("M52 66V72M56 67V75M60 67V76M64 67V75M68 66V72", c["hat"], 1.1) + p("M55 64H65L60 66.500z", c["lip"])
+            + p("M34 34C32 18 46 13 60 13V36z", c["hat"]) + p("M86 34C88 18 74 13 60 13V36z", c["hat2"]) + line("M60 13V32M47 16L52 32M73 16L68 32", c["dark"], 1.1)
+            + p("M36 34C46 29 74 29 84 34 86 40 82 42 78 41 68 37 52 37 42 41 38 42 34 40 36 34z", c["dark"]))
 
 
-def bowler(color, band):
-    m = mat(color, 0.5, coat=0.2, fuzz=0.3)
-    t = (-0.1, -0.07, 0)
-    lathe([(0.01, 1.52), (0.35, 1.48), (0.7, 1.27), (0.92, 0.9), (0.97, 0.5), (1.0, 0.44), (1.25, 0.42), (1.38, 0.52), (1.42, 0.46), (1.25, 0.34), (0.9, 0.36)], m, turn=t)
-    lathe([(0.965, 0.46), (1.03, 0.47), (1.0, 0.72), (0.95, 0.72)], mat(band, 0.5), turn=t)
+def assassin(c=NIGHT):
+    return (halo(c) + p("M60 4L36 34 32 62 12 84 6 100H60z", c["hat"]) + p("M60 4L84 34 88 62 108 84 114 100H60z", c["hat2"])
+            + p("M60 18L44 40V58L60 80 76 58V40z", "#000") + both(line("M60 11L40 37V60L60 88", GOLD, 1.5) + line("M34 66L18 84M39 70L26 92", GOLD, 1.2))
+            + both(p("M47 47L58 53 56 57 49 54z", GOLD)) + p("M60 82L65 90 60 100 55 90z", GOLD) + p("M60 82L65 90 60 100z", GOLD2))
 
 
-def cap_hair(color, low=0.1, puff=1.04):
-    """Short hair: a shell over the top and back of the head."""
-    m = mat(color, 0.7)
-    ball((0, 0.16, 0.2), (0.99 * puff, 0.95 * puff, 0.98 * puff), m)
-    return m
-
-
-# ---------- the cast ----------
-def red_fedora():
-    c = body("a80f1a"); lapels(c); head("e8b48c"); shades(); mouth("smirk"); cap_hair("2a1a10", puff=0.96); fedora("8f0f18", "1c1408")
-
-def red_beret():
-    body("1c1408")
-    lathe([(0.55, -1.32), (0.62, -1.0), (0.58, -0.78), (0.5, -0.76), (0.46, -1.0)], mat("2b2115", 0.8, fuzz=0.5))
-    head("8a5638"); eyes(); brows("1a100a", 0.02); mouth("smile")
-    h = mat("1a100a", 0.75)
-    for s in (-1, 1):
-        for x, y, z, r in ((0.88, 0.1, 0.1, 0.36), (0.98, 0.18, -0.3, 0.36), (0.92, 0.22, -0.68, 0.32), (0.72, -0.35, 0.58, 0.3)): ball((x * s, y, z), r, h)
-    ball((0, 0.4, 0.1), (0.95, 0.85, 0.95), h)
-    b = mat("c4161c", 0.85, fuzz=0.7)
-    lathe([(0.01, 1.16), (0.6, 1.14), (1.12, 0.96), (1.24, 0.76), (1.02, 0.56), (0.86, 0.5), (0.8, 0.52)], b, turn=(-0.12, 0.24, 0), at=(0.05, 0.05, 0.02))
-
-def blue_bob():
-    c = body("123f8f"); lapels(c, "f2b705", None); head("c98d62", ears=False); shades(); mouth("smirk")
-    h = mat("17110c", 0.35, coat=0.4)
-    lathe([(0.9, 0.7), (1.02, 0.4), (1.1, -0.2), (1.17, -0.72), (1.1, -0.86), (0.96, -0.8), (0.92, -0.2)], h, at=(0, 0.1, 0), gap=112)
-    ball((0, 0.14, 0.28), (1.03, 1.0, 0.98), h)
-    for s in (-1, 1): ball((0.96 * s, -0.36, -0.26), (0.17, 0.26, 0.58), h)
-    ball((0, -0.42, 0.62), (0.86, 0.56, 0.3), h, turn=(0.25, 0, 0))
-
-def blue_bowler():
-    c = body("1b57b8"); lapels(c, "ffffff", "f2b705"); head("f0c8a4"); eyes(); brows("6b4a2c"); cap_hair("6b4a2c", puff=0.96); bowler("10264f", "f2b705")
-    m = mat("6b4a2c", 0.7)
-    for s in (-1, 1): tube([(0.02 * s, -0.96, -0.36), (0.22 * s, -0.98, -0.42), (0.44 * s, -0.88, -0.4), (0.56 * s, -0.78, -0.24)], 0.09, m)
-
-def by_beanie():
-    body("6f7d63"); lathe([(0.7, -1.3), (0.78, -1.05), (0.62, -0.86), (0.5, -0.9)], mat("d8c9a6", 0.9, fuzz=0.6))
-    head("dca77c"); eyes(); brows("4a3320"); mouth("smile"); cap_hair("4a3320", puff=0.97)
-    k = mat("b5793a", 0.95, fuzz=0.8)
-    lathe([(0.01, 1.5), (0.4, 1.46), (0.8, 1.16), (0.98, 0.7), (1.0, 0.5)], k, turn=(-0.1, 0, 0))
-    lathe([(0.98, 0.3), (1.1, 0.34), (1.12, 0.6), (1.02, 0.66), (0.95, 0.6)], mat("98622c", 0.95, fuzz=0.8), turn=(-0.1, 0, 0))
-    ball((0, 0.12, 1.6), 0.22, mat("d8c9a6", 0.95, fuzz=0.8))
-
-def by_bun():
-    body("a8795a"); lapels(mat("8f6448", 0.7), "efe3c8", None); head("a86f48"); eyes(); brows("2b1a10"); mouth("smile")
-    h = cap_hair("2b1a10", puff=1.03); ball((0, 0.1, 1.38), 0.42, h)
-    g = mat("c79a3e", 0.25, metal=0.8)
-    for s in (-1, 1):
-        ring = [(0.36 * s + 0.27 * math.cos(a), -0.99 + 0.05 * abs(math.cos(a)), 0.08 + 0.27 * math.sin(a)) for a in [2 * math.pi * k / 16 for k in range(17)]]
-        tube(ring, 0.03, g)
-    tube([(-0.1, -1.03, 0.12), (0, -1.05, 0.15), (0.1, -1.03, 0.12)], 0.03, g)
-
-def by_elder():
-    body("5f7078"); lapels(mat("4f5e66", 0.7), "efe3c8", "8f4a3a"); head("f0cdae"); eyes(); brows("e6e2da")
-    h = mat("e6e2da", 0.85, fuzz=0.4)
-    for s in (-1, 1): ball((0.9 * s, 0.15, 0.1), (0.24, 0.4, 0.42), h)
-    ball((0, -0.62, -0.72), (0.62, 0.42, 0.5), h)
-    for s in (-1, 1): ball((0.2 * s, -0.93, -0.33), (0.24, 0.12, 0.11), h, turn=(0, 0.25 * s, 0))
-    lathe([(0.01, 1.2), (0.5, 1.16), (0.95, 0.95), (1.08, 0.66), (1.0, 0.5), (0.9, 0.5)], mat("7a6a4c", 0.9, fuzz=0.6), turn=(-0.05, 0, 0), at=(0, 0.02, 0))
-    ball((0, -0.86, 0.62), (0.7, 0.5, 0.09), mat("6b5c40", 0.9, fuzz=0.6), turn=(0.2, 0, 0))
-
-def assassin():
-    c = mat("2b2b30", 0.7, fuzz=0.5)
-    lathe([(0.02, -0.9), (0.7, -0.95), (1.25, -1.2), (1.75, -1.6), (2.0, -2.3), (2.05, -3.4)], c, scale=(1, 0.66, 1))
-    ball((0, 0.05, -0.05), (0.88, 0.84, 1.0), mat("060607", 0.9))
-    # the hood: a shell with an oval opening
-    n, verts, faces = 40, [], []
-    rings = [(0.74, -0.98, 0.92, -0.14), (0.9, -1.12, 1.1, -0.1), (1.12, -0.95, 1.3, -0.04), (1.24, -0.45, 1.42, 0.02), (1.2, 0.2, 1.36, 0.04), (0.92, 0.85, 1.05, 0), (0.05, 1.2, 0.05, 0)]
-    for rx, y, rz, cz in rings:
-        for k in range(n):
-            a = 2 * math.pi * k / n
-            peak = 0.2 * max(0, math.sin(a)) ** 6
-            verts.append((rx * math.cos(a), y - peak * 0.6, cz + (rz + peak) * math.sin(a)))
-    for i in range(len(rings) - 1):
-        for k in range(n):
-            j = (k + 1) % n
-            faces.append((i * n + k, i * n + j, (i + 1) * n + j, (i + 1) * n + k))
-    me = bpy.data.meshes.new("hood"); me.from_pydata(verts, [], faces)
-    o = bpy.data.objects.new("hood", me); bpy.context.collection.objects.link(o); finish(o, c, 2)
-    glow = mat("ffc21a", 0.4, glow=5)
-    for s in (-1, 1): slab([(0.14 * s, -0.03), (0.52 * s, 0.17), (0.5 * s, 0.0), (0.34 * s, -0.1)], 0.02, glow, at=(0, -0.95, 0.02), bevel=0.015)
-    gold = mat("c9971c", 0.3, metal=1)
-    ball((0, -1.0, -1.32), 0.17, gold)
-
-CAST = {f.__name__.replace("_", "-"): f for f in (red_fedora, red_beret, blue_bob, blue_bowler, by_beanie, by_bun, by_elder, assassin)}
-
-
-def light(at, size, power, color="ffffff"):
-    d = bpy.data.lights.new("l", "AREA"); d.size, d.energy, d.color = size, power, rgb(color)[:3]
-    o = bpy.data.objects.new("l", d); bpy.context.collection.objects.link(o); o.location = at
-    o.rotation_euler = (Vector((0, 0, -0.4)) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
-
-
-for name, make in CAST.items():
-    if ONLY and name not in ONLY: continue
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    make()
-    light((-4, -5, 4.5), 3, 420, "fff1dc")
-    light((5, -4, 1), 4, 130, "dfe8ff")
-    light((-3.5, 4, 3.5), 2, 520, "fff4e0")
-    light((4, 3.5, 3), 2, 520, "fff4e0")
-    s = bpy.context.scene
-    s.world = bpy.data.worlds.new("w"); s.world.use_nodes = True
-    s.world.node_tree.nodes["Background"].inputs[0].default_value = (0.9, 0.93, 1, 1)
-    s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.35
-    cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); bpy.context.collection.objects.link(cam)
-    cam.data.lens = 85
-    cam.location = (0, -12.6, 0.35)
-    cam.rotation_euler = (math.radians(90 - 3.4), 0, 0)
-    s.camera = cam
-    s.render.engine = "CYCLES"; s.cycles.samples = SAMPLES; s.cycles.use_denoising = True; s.cycles.device = "CPU"
-    s.render.film_transparent = True
-    s.view_settings.view_transform = "Standard"
-    s.render.resolution_x = s.render.resolution_y = SIZE
-    s.render.image_settings.file_format = "PNG"; s.render.image_settings.color_mode = "RGBA"
-    s.render.filepath = f"{OUT}/{name}.png"
-    bpy.ops.render.render(write_still=True)
-
-# ---------- for the web ----------
-try:
-    from PIL import Image
-    for name in CAST:
-        if ONLY and name not in ONLY: continue
-        p = Image.open(f"{OUT}/{name}.png")
-        k = SIZE / 320
-        p.crop([round(v * k) for v in (30, 28, 290, 250)]).resize((416, 355), Image.LANCZOS).save(f"{OUT}/{name}.webp", quality=84, method=6)
-except ImportError:
-    print("pip install pillow to get the .webp files as well")
+CAST = [red_fedora, red_cloche, blue_bob, blue_bowler, by_bellhop, by_bun, by_cap, assassin]
+if __name__ == "__main__":
+    for draw in CAST:
+        name = draw.__name__.replace("_", "-")
+        with open(f"{sys.argv[1]}/{name}.svg", "w") as f:
+            f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" width="480" height="400">{draw()}</svg>\n')

@@ -210,11 +210,11 @@ progress::-moz-progress-bar { background: var(--yellow) }
 .card.open .art { display: block }
 .foreign .card .art { height: min(74%, calc(100% - 31px)) }
 .card.open .w { font-size: min(19px, calc((20cqw - 12px) / (var(--n) * .5))); padding-top: 7px; color: #fff }
-.card.open.red { background: radial-gradient(circle at 50% 75%, #f0585c, var(--red) 62%) }
-.card.open.blue { background: radial-gradient(circle at 50% 75%, #5b93ea, var(--blue) 62%) }
-.card.open.neutral { background: radial-gradient(circle at 50% 75%, #f3e8c9, var(--neutral) 62%) }
+.card.open.red { background: repeating-conic-gradient(from 6deg at 50% 100%, #c81c25 0 12deg, var(--red) 0 24deg) }
+.card.open.blue { background: repeating-conic-gradient(from 6deg at 50% 100%, #184ea6 0 12deg, var(--blue) 0 24deg) }
+.card.open.neutral { background: repeating-conic-gradient(from 6deg at 50% 100%, #d0bd8c 0 12deg, var(--neutral) 0 24deg) }
 .card.open.neutral .w { color: #4a3b1c }
-.card.open.assassin { background: radial-gradient(circle at 50% 75%, #6b531a, #0a0a0a 68%) }
+.card.open.assassin { background: repeating-conic-gradient(from 6deg at 50% 100%, #1b160a 0 12deg, #0a0a0a 0 24deg) }
 .card.last { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--ink) }
 .card .tip { position: absolute; inset: auto 0 0; font: 600 clamp(12px, 2cqw, 14px)/1.2 Barlow, sans-serif; padding: 3px; display: none }
 

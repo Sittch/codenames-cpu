@@ -527,8 +527,8 @@ function markHint() {
 }
 
 /** Agents, by colour. tools/art/agents.py draws them. */
-const AGENTS = { red: ['red-fedora', 'red-beret'], blue: ['blue-bob', 'blue-bowler'], neutral: ['by-beanie', 'by-bun', 'by-elder'], assassin: ['assassin'] };
-const agentFile = (name) => `art/${name}.webp`;
+const AGENTS = { red: ['red-fedora', 'red-cloche'], blue: ['blue-bob', 'blue-bowler'], neutral: ['by-bellhop', 'by-bun', 'by-cap'], assassin: ['assassin'] };
+const agentFile = (name) => `art/${name}.svg`;
 /** The same card shows the same agent on every device, and the agents of a colour take turns. */
 function agentOf(i) {
   const { color } = game.cards[i], cast = AGENTS[color];
@@ -542,7 +542,7 @@ function buildBoard() {
     const b = document.createElement('button');
     b.type = 'button';
     b.style.setProperty('--n', Math.max(4, widthOf(c.word)));
-    b.innerHTML = '<svg class="mark" aria-hidden="true"><use/></svg><span class="w"></span><img class="art" alt="" width="416" height="355" draggable="false"><span class="tip"></span>'
+    b.innerHTML = '<svg class="mark" aria-hidden="true"><use/></svg><span class="w"></span><img class="art" alt="" width="480" height="400" draggable="false"><span class="tip"></span>'
       + (model.langs.length > 1 ? '<span class="tag" aria-hidden="true"><span class="roomy"></span><span class="compact"></span></span>' : '');
     const w = b.querySelector('.w');
     w.textContent = c.word;
