@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Codenames with a CPU</title>
-<meta name="claude:search" content="A playable Codenames-style word association board game against and alongside a computer player. The CPU can be spymaster and give one-word clues, guess from your clues, or act as a guessing partner, with eighteen personas that associate words differently. Human spymasters can ask for clue suggestions, sorted by risk or words covered. Shows a five by five grid of word cards on a mustard yellow table with red and blue agents, a clue bar and a turn log.">
+<meta name="claude:search" content="A playable Codenames-style word association board game against and alongside a computer player. The CPU can be spymaster and give one-word clues, guess from your clues, or act as a guessing partner, with eighteen personas that associate words differently. Friends can join from another device through an invite link. Human spymasters can ask for clue suggestions, sorted by risk or words covered. Shows a five by five grid of word cards on a mustard yellow table with red and blue agents, a clue bar and a turn log.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4bd1a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='16' height='32' fill='%23d3222a'/%3E%3Crect x='16' width='16' height='32' fill='%231d57b5'/%3E%3C/svg%3E">
@@ -25,13 +25,15 @@
 <header>
   <h1><svg viewBox="0 0 34 26" aria-hidden="true"><rect x="9" y="1" width="24" height="17" rx="3" fill="#1d57b5"/><rect x="1" y="7" width="24" height="18" rx="3" fill="#d3222a" stroke="var(--bg)" stroke-width="2"/></svg>Codenames</h1>
   <nav>
-    <button id="help" type="button" class="plain">How to play</button>
-    <button id="new-game" type="button">New game</button>
+    <button id="help" type="button" class="plain" aria-label="How to play"><span class="long">How to play</span><span class="short" aria-hidden="true">?</span></button>
+    <button id="online-open" type="button"><span class="roomy">Play </span>online</button>
+    <button id="new-game" type="button">New<span class="roomy"> game</span></button>
   </nav>
 </header>
 
 <main>
   <section id="play" aria-label="Game">
+    <div id="net" role="status" hidden></div>
     <div id="hud">
       <div id="score"></div>
       <div id="action"><div class="say"><p class="clue">Setting up</p><p class="note" id="loading">Loading the CPU’s vocabulary</p></div><progress id="bar" max="1" value="0" aria-label="Loading"></progress></div>
@@ -50,7 +52,7 @@
   <form id="setup-form">
     <div class="top"><h2 id="setup-title">New game</h2><button id="cancel" type="button" class="plain">Close</button></div>
     <div class="body">
-      <div id="presets" role="radiogroup" aria-label="Your role"></div>
+      <div id="presets" class="choices" role="radiogroup" aria-label="Your role"></div>
       <details id="custom">
         <summary>Personas, seats and options</summary>
         <div class="seats">
@@ -105,6 +107,24 @@
   </form>
 </dialog>
 
+<dialog id="online" aria-labelledby="online-title">
+  <form id="online-form">
+    <div class="top"><h2 id="online-title">Play online</h2><button id="online-close" type="button" class="plain">Close</button></div>
+    <div class="body">
+      <p id="online-intro"></p>
+      <div id="invite" hidden>
+        <label for="invite-link">Invite link</label>
+        <div class="link"><input id="invite-link" readonly><button id="invite-copy" type="button" class="main">Copy link</button><button id="invite-share" type="button" hidden>Share</button></div>
+        <p class="soft">Anyone with this link can join, so send it only to people you’re playing with.</p>
+      </div>
+      <div id="name-field"><label for="player-name">Your name</label><input id="player-name" maxlength="20" autocomplete="nickname" placeholder="Player"></div>
+      <div id="formats" class="choices" role="radiogroup" aria-label="Kind of game"></div>
+      <div id="seat-field" hidden><h3>Seats</h3><div id="seat-list" class="choices" role="radiogroup" aria-label="Your seat"></div></div>
+    </div>
+    <div class="bottom"><p id="online-error" role="alert"></p><button id="leave-room" type="button" hidden>Leave game</button><button id="online-go" type="submit" class="main">Create game</button></div>
+  </form>
+</dialog>
+
 <dialog id="guide" aria-labelledby="guide-title">
   <div class="top"><h2 id="guide-title">How to play</h2><button id="guide-close" type="button" class="plain">Close</button></div>
   <div class="body">
@@ -119,6 +139,8 @@
       <li class="red"><svg aria-hidden="true"><use href="#mark-red"/></svg>Red agent</li><li class="blue"><svg aria-hidden="true"><use href="#mark-blue"/></svg>Blue agent</li>
       <li class="neutral"><svg aria-hidden="true"><use href="#mark-neutral"/></svg>Bystander</li><li class="assassin"><svg aria-hidden="true"><use href="#mark-assassin"/></svg>Assassin</li>
     </ul>
+    <h3>Playing with a friend</h3>
+    <p>Choose <b>Play online</b> and send your friend the link. You can be teammates or rivals, and CPUs fill the empty seats. If someone drops out, the same link brings them back.</p>
     <h3>Meet the CPUs</h3>
     <p>Each one links words in its own way, so think about who will hear your clue, and who gave you theirs.</p>
     <ul id="cast"></ul>

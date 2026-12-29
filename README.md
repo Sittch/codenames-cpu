@@ -24,7 +24,20 @@ Needs Node 20 or later. There is nothing to install, no build step and no API ke
 
 As spymaster, press **Suggest clues** to see ideas with their target words, risk and the word most likely to go wrong. Sort them by best overall, lowest risk or most words. The panel and its order stay as you left them on later turns.
 
-You can also pick each CPU's persona, set how bold their clues are, change their pace, and use your own word list. Games are saved in the browser. Everyone plays on one device; there is no online multiplayer.
+You can also pick each CPU's persona, set how bold their clues are, change their pace, and use your own word list. Games are saved in the browser. 
+
+## Playing with friends online
+
+Press **Play online**, pick a format and send the link. Friends can be teammates or rivals, CPUs fill the other seats, and extra people can watch. The same link brings back anyone who drops out.
+
+There is no server. Each device holds the whole game and sends its moves through three free public MQTT relays (EMQX, HiveMQ and Mosquitto) at once, so one can fail without stopping play. Things to know:
+
+- Messages are encrypted with a key that exists only in the link. Relays see IP addresses and timing, not names, clues or boards. Anyone with the link can join.
+- The relays are meant for testing and promise no uptime. To use your own, edit `RELAYS` in `public/js/room.js`; any MQTT broker with WebSockets works.
+- Some work and school networks block the ports they use.
+- It relies on trust: a player who opens the browser's developer tools could find the key.
+
+`npm run check-relays` tests the real relays from your computer.
 
 ## How the CPU thinks
 
@@ -57,6 +70,8 @@ To add a persona, add an entry to `personas.js` and an icon with the same id to 
 - `public/js/cpu.js`: the CPU player; tuning constants are at the top
 - `public/js/personas.js`: the personas
 - `public/js/emblems.js`: icons
+- `public/js/room.js`: online games: syncing, encryption, checking what arrives
+- `public/js/mqtt.js`: a small MQTT client
 - `public/js/app.js`: interface
 - `tools/build_model.py`: rebuilds `public/data` (Python 3 with numpy)
 - `tools/board-words.txt`: the board words; rebuild after editing
