@@ -82,7 +82,13 @@ To rebuild the packs, download these into one folder, then run `python3 tools/bu
 - `wn.zip`: as below; `bad/`: the unpacked [LDNOOBW](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) lists
 - `py/`: `pip install --target py wordfreq python-iso639 opencc-python-reimplemented`
 
-Then run `node tools/build_finder.js` (a few seconds) to rebuild `public/data/find`, the lookup for clues in any language.
+### Names, brands and slang
+
+When you give a clue, it can be nearly any word: POIROT, SUPERSOAKER and YEET, or ПУАРО and ピカチュウ. The lookup in `public/data/find` holds 5.9 million spellings, about 1.1 million of them English. A word with no plain translation is stored as what it brings to mind (POIROT: detective, belgian, mustache…), and the page shows that after a `≈`. Such a word is allowed even if one of those words is on the board. The browser only fetches the one small file its clue is in. How many words a language has varies a lot: about 275 have 1,000 or more on top of their pack, and many small ones have only a few.
+
+`tools/extra-words.txt` is a short list written by hand, and beats everything else. Add a line there for a word that is missing or misunderstood.
+
+To rebuild, run `tools/build_more.sh FOLDER` (about an hour; it downloads its own sources), then `node --max-old-space-size=9000 tools/build_finder.js FOLDER/more/more.tsv` (about a minute). After editing only `extra-words.txt`, the last two Python steps of the script are enough: `english.py`, then `last.py`.
 
 To translate the menus into another language, run `node tools/menu-text.js` for the English text, add `public/i18n/CODE.json`, and list it in `MENUS` in `public/js/i18n.js`. The tests check that nothing is missing.
 
@@ -131,6 +137,7 @@ To add a persona, add an entry to `personas.js` an icon with the same id to `emb
 - `tools/build_languages.py`: rebuilds `public/data/lang`
 - `tools/build_finder.js`, `tools/build_links.py`: rebuild `public/data/find` and `links.bin`
 - `tools/art/agents.py`: draws the agents in `public/art` and the CPU players in `public/js/portraits.js`; `python3 tools/art/agents.py FOLDER` writes them all as `.svg` files to open in Inkscape
+- `tools/build_more.sh`, `tools/more/`: collect names, brands and slang for `public/data/find`; `tools/extra-words.txt` is the hand-written part
 - `tools/board-words.txt`: the board words; rebuild after editing
 
 To rebuild the data, download these into one folder, then run `python3 tools/build_model.py FOLDER`:
@@ -144,7 +151,7 @@ For `links.bin`, put the ConceptNet 5.7 file named under Languages in the folder
 
 ## Credits
 
-`public/data` is derived from [ConceptNet Numberbatch](https://github.com/commonsense/conceptnet-numberbatch) (CC BY-SA 4.0, so the derived data carries the same licence) and [GloVe](https://nlp.stanford.edu/projects/glove/) (PDDL). Clue candidates are filtered with WordNet. The links come from ConceptNet 5.7, which includes [Open Mind Common Sense](https://github.com/commonsense/omcs) and Verbosity, by Luis von Ahn's group at Carnegie Mellon.
+`public/data` is derived from [ConceptNet Numberbatch](https://github.com/commonsense/conceptnet-numberbatch) (CC BY-SA 4.0, so the derived data carries the same licence) and [GloVe](https://nlp.stanford.edu/projects/glove/) (PDDL). Clue candidates are filtered with WordNet. The names, brands and slang in `public/data/find` also draw on [Wiktionary](https://www.wiktionary.org/) through [kaikki.org](https://kaikki.org/) and article titles from [Wikipedia](https://www.wikipedia.org/) (both CC BY-SA 4.0), Google News word2vec, GloVe Twitter and [fastText](https://fasttext.cc/) (CC BY-SA 3.0). The links come from ConceptNet 5.7, which includes [Open Mind Common Sense](https://github.com/commonsense/omcs) and Verbosity, by Luis von Ahn's group at Carnegie Mellon.
 
 The fonts in `public/fonts` are under the SIL Open Font License.
 

@@ -210,7 +210,7 @@ export function validBody(body, known) {
       && Array.isArray(g.turns) && g.turns.length <= 60 && (g.phase === 'clue' || g.turns.length > 0)
       && g.turns.every((x) => TEAMS.includes(x.team) && x.word.length <= 30 && ONE_WORD.test(x.word) && (t.lang?.split('+').includes('vie') || x.say?.lang === 'vie' || !x.word.includes(' ')) && whole(x.number, 0, 9)
         && typeof x.passed === 'boolean' && [undefined, 'cpu', 'human'].includes(x.by)
-        && (x.say === undefined || (LANGS.test(x.say.lang) && !x.say.lang.includes('+') && x.say.ids.length > 0 && x.say.ids.length <= 12 && x.say.ids.every((id) => whole(id, 0, known.ids - 1))))
+        && (x.say === undefined || (LANGS.test(x.say.lang) && !x.say.lang.includes('+') && [undefined, true].includes(x.say.near) && x.say.ids.length > 0 && x.say.ids.length <= 12 && x.say.ids.every((id) => whole(id, 0, known.ids - 1))))
         && (x.intended === undefined || x.intended.every((w) => words.has(w)))
         && x.guesses.every((y) => whole(y.index, 0, 24) && y.color === g.cards[y.index].color
           && (y.confidence === undefined || (y.confidence >= 0 && y.confidence <= 1))));

@@ -196,3 +196,29 @@ test('links add what people connect', () => {
   }
   for (const w of ['bank', 'ice', 'dog']) for (const v of links.row(english.index.get(w))) assert.ok(v >= 0 && v <= LINK.most + 1e-6);
 });
+
+test('names, brands and slang can be clues, in any script', () => {
+  const gist = (w) => lookUp(w).find((f) => f.near).ids.map((i) => english.words[i]);
+  for (const [w, meant] of [['poirot', 'detective'], ['supersoaker', 'water'], ['yeet', 'throw'], ['пуаро', 'detective'], ['ピカチュウ', 'lightning']]) assert.ok(gist(w).includes(meant), w);
+
+  const m = new Blend(english, ['eng'], {}, TOPICS);
+  const say = (w) => { const f = lookUp(w).find((x) => x.near); m.learn(w, f.lang, f.ids, f.near); };
+  say('poirot');
+  assert.equal(clueProblem('poirot', ['detective', 'spy'], m), null, 'bringing a word to mind is not translating it');
+  const view = { team: 'red', guessesLeft: 2, cards: ['piano', 'mystery', 'carrot', 'beach'].map((word) => ({ word, revealed: false, color: null })), turns: [{ team: 'red', word: 'poirot', number: 1, guesses: [] }] };
+  assert.equal(chooseGuess(view, new Mind(m, 'literalist', 1)).picks[0].word, 'mystery');
+  m.unlearn();
+  assert.equal(m.resolve('poirot'), null);
+  say('spider-man');
+  assert.equal(clueProblem('spider-man', ['piano'], m), null);
+  assert.ok(clueProblem('spider-man', ['spider'], m), 'a hyphen hides nothing');
+});
+
+test('every word on the hand-written list has a meaning the CPU knows', () => {
+  const list = readFileSync(new URL('../tools/extra-words.txt', import.meta.url), 'utf8').split('\n').filter((l) => l && l[0] !== '#');
+  for (const l of list) {
+    const [words, means] = l.split(': ');
+    for (const x of means.split(' ')) assert.ok(english.index.has(x), `${words}: ${x}`);
+    for (const w of words.split(', ')) assert.deepEqual(lookUp(w).find((f) => f.lang === 'eng' && f.near)?.ids.map((i) => english.words[i]), means.split(' '), w);
+  }
+});

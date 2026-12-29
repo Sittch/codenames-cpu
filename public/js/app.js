@@ -135,7 +135,7 @@ const longName = (code) => nameIn(code, langRow(code)?.[1] ?? shortName(code));
 /** What a word means in English, if the player wants to see that. */
 const glossOf = (w) => { const k = config.gloss && model.lang !== 'eng' && model.resolve(w); return k ? model.gloss(k) : ''; };
 const originTag = (w, say) => {
-  const parts = say ? [longName(say.lang), say.lang === 'eng' ? '' : idsText(say.ids)].filter(Boolean) : [origin(w).map(longName).join(', '), glossOf(w)].filter(Boolean);
+  const parts = say ? [longName(say.lang), say.near ? `≈ ${idsText(say.ids)}` : say.lang === 'eng' ? '' : idsText(say.ids)].filter(Boolean) : [origin(w).map(longName).join(', '), glossOf(w)].filter(Boolean);
   return parts.length ? `<span class="origin">${esc(parts.join(' · '))}</span>` : '';
 };
 const idsText = (ids) => ids.slice(0, 3).map((id) => english.words[id]).join(', ');
@@ -151,7 +151,7 @@ function hear(trying) {
   const swap = model === english && said.length > 0;
   if (swap) model = anyWords ??= new Blend(english, ['eng'], {}, TOPICS);
   model.unlearn?.();
-  for (const t of said) model.learn(t.word, t.say.lang, t.say.ids);
+  for (const t of said) model.learn(t.word, t.say.lang, t.say.ids, t.say.near);
   if (said.length && !index) loadIndex().then(() => { if (game) render(); }, () => {});
   return swap;
 }
@@ -170,7 +170,8 @@ async function readingsOf(w) {
   if (!ONE_WORD.test(w)) return [];
   const [finds] = await Promise.all([find(w), loadIndex()]);
   // Languages with a written tradition before those known from linguists' word lists, then by size.
-  const weight = ({ lang }) => { const l = langRow(lang); return (l?.[4] ? 0 : 1e5) + (l?.[2] ? 1e4 : 0) + (l?.[3] ?? 0); };
+  // English names and slang go first, as they are known the world over; other loose matches last.
+  const weight = ({ lang, near, loose }) => { const l = langRow(lang); return (loose ? -2e4 : 0) + (near ? (lang === 'eng' ? 1e6 : (l?.[3] ?? 0) - 1e5) : (l?.[4] ? 0 : 1e5) + (l?.[2] ? 1e4 : 0) + (l?.[3] ?? 0)); };
   const list = meanings(finds.sort((a, b) => weight(b) - weight(a)), model.langs);
   if (eng) {
     // A name like AGUA is in the English list too, but a large language that has the word is likelier.
@@ -210,7 +211,7 @@ function showReading() {
   const box = $('reading');
   if (!box) return;
   const list = reading.word === typedClue() ? reading.list ?? [] : [];
-  const label = (g) => (g.langs[0] === 'eng' ? longName('eng') : `${g.langs.slice(0, 2).map(longName).join(', ')}${g.langs.length > 2 ? ` +${g.langs.length - 2}` : ''} · ${idsText(g.ids)}`);
+  const label = (g) => (g.langs[0] === 'eng' && !g.near ? longName('eng') : `${g.langs.slice(0, 2).map(longName).join(', ')}${g.langs.length > 2 ? ` +${g.langs.length - 2}` : ''} · ${g.near ? '≈ ' : ''}${idsText(g.ids)}`);
   box.hidden = !list.length || (list.length === 1 && list[0].own);
   box.innerHTML = box.hidden ? '' : list.length === 1 ? `<span>${esc(label(list[0]))}</span>`
     : `<label for="reading-pick">${tr('Meaning')}</label><select id="reading-pick">${list.map((g, i) => `<option value="${i}" ${i === reading.pick ? 'selected' : ''}>${esc(label(g))}</option>`).join('')}</select>`;
@@ -341,7 +342,7 @@ async function humanClue(typed, number) {
   const same = (x) => model.resolve(x) ?? x; // CORAZON is CORAZÓN
   const said = game.turns.some((t) => t.word === w || (model.lang !== 'eng' && same(t.word) === same(w)));
   // A word from a language that is not in play: learn it first, so that the rules apply to it as well.
-  const say = g && !g.own ? { lang: g.langs[0], ids: g.ids.slice(0, 12) } : undefined;
+  const say = g && !g.own ? { lang: g.langs[0], ids: g.ids.slice(0, 12), ...(g.near && { near: true }) } : undefined;
   if (say && hear({ word: w, say })) wakeMinds({ word: w, say });
   const problem = clueProblem(w, visible, model)
     ?? (said ? { text: '{clue} has already been used as a clue this game.', clue: w } : null)

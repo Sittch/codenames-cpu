@@ -128,9 +128,11 @@ export class Blend extends Model {
 
   /**
    * Take in a word from a language that is not in play, because someone used it as a clue.
-   * It is no part of the CPU's own clue list. unlearn() forgets the last, or all.
+   * It is no part of the CPU's own clue list. unlearn() forgets the last, or all. `near` means
+   * that the ids are what the word brings to mind, not translations of it.
    */
-  learn(word, lang, ids) {
+  learn(word, lang, ids, near = false) {
+    if (near) ids = Object.assign([...ids], { near });
     let at = this.tongues.indexOf(lang);
     if (at < 0) at = this.tongues.push(lang) - 1;
     const i = this.index.get(word);
@@ -192,8 +194,9 @@ export class Blend extends Model {
   /** Do two words of different languages say the same thing? */
   translates(a, b) {
     if (this.tongues.length < 2 || !this.index.has(a) || !this.index.has(b)) return false;
-    const y = this.senses(b);
-    return this.senses(a).some((s) => y.some((t) => s.ids.some((id) => t.ids.includes(id)) && !s.from.some((at) => t.from.includes(at))))
+    const exact = (w) => this.senses(w).filter((s) => !s.lists.every((l) => l.near));
+    const y = exact(b);
+    return exact(a).some((s) => y.some((t) => s.ids.some((id) => t.ids.includes(id)) && !s.from.some((at) => t.from.includes(at))))
       && this.meaning(a, b) >= 0.5;
   }
 
@@ -317,7 +320,8 @@ const bothEnglish = (a, b, model) => [a, b].every((w) => (model.index.has(w) ? m
 export function clueProblem(clue, visibleWords, model) {
   const c = clue.trim().toLowerCase();
   if (!c) return { text: 'Type a one-word clue.' };
-  if (!(bothEnglish(c, c, model) ? /^\p{L}+$/u : ONE_WORD).test(c) || (c.includes(' ') && !(model.tongues ?? model.langs).includes('vie'))) return { text: 'A clue is a single word: letters only.' };
+  if (!(bothEnglish(c, c, model) && !model.index.has(c) ? /^\p{L}+$/u : ONE_WORD).test(c) || (c.includes(' ') && !(model.tongues ?? model.langs).includes('vie'))) return { text: 'A clue is a single word: letters only.' };
+  const letters = c.replace(/['’-]/g, ''); // SPIDER-MAN is SPIDERMAN
   const said = model.tongues ? model.resolve(c) ?? c : c;
   for (const w of visibleWords) {
     if (c === w || said === w) return { text: '{word} is on the board.', word: w };
@@ -330,9 +334,9 @@ export function clueProblem(clue, visibleWords, model) {
       continue;
     }
     // Spelling alone would tie HAMMER to HAM, so related forms must also be close in meaning.
-    if (sameFamily(c, w) && !(model.index.has(c) && model.meaning(c, w) < RELATED)) return { text: '{clue} is a form of {word}, which is on the board.', clue: c, word: w };
+    if (sameFamily(letters, w) && !(model.index.has(c) && model.meaning(c, w) < RELATED)) return { text: '{clue} is a form of {word}, which is on the board.', clue: c, word: w };
     // Compounds: SNOWMAN contains SNOW and MAN. CARBON is fine, as BON is not a word here.
-    const [short, long] = c.length < w.length ? [c, w] : [w, c];
+    const [short, long] = letters.length < w.length ? [letters, w] : [w, letters];
     if (short.length < 3) continue;
     const rest = long.startsWith(short) ? long.slice(short.length) : long.endsWith(short) ? long.slice(0, -short.length) : '';
     if (rest.length >= 3 && model.lemmas.has(rest)) return { text: '{clue} is too close to {word}, which is on the board.', clue: c, word: w };

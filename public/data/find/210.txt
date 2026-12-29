@@ -1,1243 +1,1502 @@
-veture	sqi|veturë|eo.7uj
-nxitje	sqi||ut.8un
-livadh	sqi||11e
-prekje	sqi||2co.1cj
-juri	sqi||1qy	epo|ĵuri|c3l	ind||1qy	msa||1qy	por|júri|1qy.c37	tur|jüri|1qy	yux|jūrī|6q2	gbu||2pi	des|jurí|kj	gvy||5iy	dyy||1xf	yii||1xf	txn|ǰuri|4ao	jui||my
-kenduar	sqi|kënduar|42b
-bateri	sqi||45i	msa||45i	kur|baterî|45i	vec||5cl
-fshi	sqi||4cw.6ph.8hl
-cereke	sqi|çereke|92u
-مفاوضات	ara||69g
-مغنية	ara||1ly
-ساد	ara||3yt.59c
-رجوع	ara||cs
-قارن	ara||5zz	ota||9hv
-شرارة	ara||5up
-تناقص	ara||1ef
-herritar	eus||2u.8b
-titulu	eus||hx.mg.1bw.2ew
-mantenimendu	eus||je
-zehe	eus||ky.2bk.53x	gmh|zēhe|7m6	haq||44
-barren	eus||qh.7ef
+bateri	eng||~8up.2d1.qb	sqi,ind,msa,cym,ceb,iba,tpi,mos||45i	ron||ai4	tur||~5a1.5uj.7fm	kur|baterî|45i	vec,pms||5cl
+zehe	eus||ky.2bk.53x	deu||7m6.mpk	gmh|zēhe|7m6	gmh||7m6	haq||44
 igeltsu	eus||1a9.cx6
-endokarpo	eus||1k3
-fabore	eus||1ue
-funtzionatu	eus||29m
-txorakeria	eus||2iw
-hirukoiztu	eus||2wp
-edanaldi	eus||2zs
-merienda	eus||34i
-atxilotu	eus||3mo.526.6or.99r
+endokarpo	eus||1k3	ido||~2zm.gdj.7xq
 inscripcio	cat|inscripció|8td.4bl
-mental	cat||2lz	glg||2lz	nor||2lz	por||2lz	spa||2lz	dan||2lz	oci||2lz	ast||2lz
-porter	cat||38m.auc	fra||15r.276.2h9.71	xno||15r
-aliat	cat||2n6	ron||2tl
-gotic	cat|gòtic|78x
 llunya	cat|llunyà|9j.4a.1mh.4qz
-gimnastica	cat|gimnàstica|7oh	ron|gimnastică|7oh
-reactor	cat||2gz.4gq	nld||4gq	ina||4gq
-ideologic	cat|ideològic|6sg	ron||6sg
-entusiasta	cat||2d0.4ih.4ji	glg||4ji.6ng	ita||6ng.48f.4ji	spa||4ji
-queviures	cat||ek
-inseguretat	cat||a30
-拍	zho-Hans||og.2yb.3dc.90d	zho-Hant||og.2yb.3dc.90d
-业务	zho-Hans||6i.6s
-致命	zho-Hans||29h.40j.c98	zho-Hant||29h.40j.c98
-擴張	zho-Hant||1p1.20j.ah7
-大腦	zho-Hant||251
+reactor	cat||2gz.4gq	nld,spa,ron,ina||4gq	por||4gq.63d
 帳	zho-Hant||1sz.60g	jpn||80p.dv.2id.43d
-志願者	zho-Hant||3vh
-下屬	zho-Hant||bfg.aal
-指揮官	zho-Hant||13i
-詳情	zho-Hant||sr
-bez	ces||4cg	bre||392.5jd	she||1n5	ckb||2pi
-hrbitov	ces|hřbitov|2x9
-infekce	ces||3x3
-primeri	ces|příměří|3je
-masaz	ces|masáž|bl7	pol|masaż|bl7	slk|masáž|bl7
+masaz	ces,slk|masáž|bl7	pol|masaż|bl7
 nadseny	ces|nadšený|6ng.aio	slk|nadšený|aio
-tolerantni	ces|tolerantní|cc6
-letec	ces||1t5
-regulator	ces|regulátor|87f	ron||3jk
-kovani	ces|kování|aho
-klacek	ces||bh.36l
-zet	nld||9sv	pol||9sv	aht|ze̞tʼ|663	tfn|zetʼ|663	mnd|zét|7w
-eenvoudig	nld||1jw.3wo	afr||1jw
-minimaal	nld||5pr
-schijnen	nld||8jv
-uitzonderlijk	nld||65u
-mythe	nld||70l	fra||70l
-landbouwer	nld||461.a1f
-traan	nld||436.46f	nds||46f
-gedroogd	nld||64x
-fora	epo||9j.4qz	nor||1v4	swe|föra|31u	ido||4qz	swa||2a0	tvs||18a	asa|fòrà|67l	tyi|fṓṛa|7j	lmr|forã|2pi	zmo||gi	pad||2dj
-pola	epo||1w4	glg|póla|1rv	ind||wn.388.85j	msa||wn.388.85j	mzp|po-la|79	bez||qc.2hq.5vk.7zs	wbh||t0.25d.340.5f4	heh||2hq.5vk.7zs	shb||1y0	njh||6i5	mgw||2lt	tzn||222	guo|polá|3bw	duk||7j	dww||2k8	gwt||94	ubl||gi	ilu||222	ppt|po-la|jn.1pc	apx||222	wet||222	snu||16x
-dika	epo||2pi.3kk	ido||2pi.3kk	nav|dikʼą́|w1	tue|di'ka|40m	auc|di-ka|t3.1k3	asa|dìkà|2g6	pag||3bw	des|dì̵ká|bh	des|di̵ká|1wz	bao||1wz	bgt||oy.35m	gyb||3xl	sri|di̵ká|1wz	grt||3kk	dmw||2pi	ekg||25n	meu||oy.35m	ons||de
 bulgarujo	epo||39h
-loterio	epo||5lp
-triunuo	epo||60c
-faligi	epo||6bg
-damni	epo||bjj	miq||2om
-uhri	fin||297.4sl
-vahinko	fin||1ew.10y.140.1al
-lehtia	fin|lehtiä|5fd
-kaappi	fin||yu.1cn.5zs.9a6
-puheenvuoro	fin||11w.14t
-shokissa	fin||42q
-tout	fra||si.1jb.2y5.5ff	tbc||15w
-ambiance	fra||2th.143
-dispose	fra||7p2
-epargne	fra|épargne|2na.3gj.aw.5h1
-plume	fra||eaf.4xk	fur||eaf	fre||eaf
-ouvrier	fra||2bp.cu.1gd.6ue
-parquet	fra||2q0
-emergence	fra|émergence|7bs
-avoue	fra|avoué|32o.43g
-deplace	fra|déplacé|6oj
-reservation	fra|réservation|6uw.agr.15q.4lx	swe||15q.6uw
-preto	glg||92.9u
-fechar	glg||9u	por||9u.1ys
-aprender	glg||1pn	por||1pn.1zg	spa||1pn	ast||1pn
-badalada	glg||24d
-referendo	glg||2a7	por||2a7
-imposible	glg||2ai	spa||2ai.7ed	ast||2ai
+kaappi	fin||yu.1cn.5zs.9a6	vot||r1a.yu.9a6
+aprender	glg,spa,ast,lad||1pn	por||1pn.1zg
+imposible	eng||~2ai.mxk.rgq.g36	glg,ast,fil||2ai	spa||2ai.7ed
 saudable	glg||2dz
-librar	glg||4sy
-gotear	glg||5ru
-ganz	deu||68.si.119.5nb
-ahnung	deu||40s
-wahrheit	deu||1zk
-beschaftigt	deu|beschäftigt|32s
-vertreten	deu||4is
-streiten	deu||lc.20u.2z1.5mo
-moderator	deu||13y.9j0	ron||3jk
-benutzung	deu||5c1.6k2
-vorhang	deu||80p.bx5
-avenue	deu||wq
-serangan	ind||b4.rv.1z3.558	msa||b4.rv.1z3.558
-pekan	ind||3k.59.8b.25v	msa||3k.59.8b.25v	kur|pêkan|avw
-gua	ind||4q9	msa||4q9	kik||kj	chb||xs.15k.1j6	tqp||ky	men|gúá|6jy	tuq||lc	tiv|gū́a|cbb	yrw||6r8	mqw||qh	sui||jn.1pc	mek||9hv.cc8	opt|guä|2ma	zng||4ro
-kelemahan	ind||4an.aed.1d9.2d3	msa||4an.aed.1d9.2d3
-pemahaman	ind||6gy.vz.221.5fx	msa||6gy.vz.221.5fx
-menunda	ind||1xr.4s9.7qu.rs
-kurun	ind||f5.el	ppu|kūrun|3a	lvk||ao	buq||de	kib|k-úrun|1su	mkr||de	ilu|ʼkurun|26h	xte||7j
-bersembunyi	ind||44i.6gt	msa||44i.6gt
+librar	glg||4sy	spa||i9.2h7.19e	ron,vec||nkr	fur|librâr|nkr
+kelemahan	ind,msa||4an.aed.1d9.2d3
+menunda	ind||1xr.4s9.7qu.rs	msa||1xr.4s9.7qu
 vittima	ita||297.6nv
-collocazione	ita||72g
-gerarchia	ita||8go
-promotore	ita||43g.4ih
 欧米	jpn||6j
 幼児	jpn||1m3.ok.5zh
-頻度	jpn||4ml.a9y
-潜入	jpn||cb9
-arak	msa||2wq.7h7.1zy	tuk||c3z	njo||b3d	sat|arakʼ|gi	nau||38i.4hl	tma|àrá-k|gi	naf||12	sjg|árá-k|gi
-terapung	msa||1nd.5ik.8ms
-suruhanjaya	msa||9t.be
-pudar	msa||9ke.a5v	gle|púdar|41r
-melonjak	msa||aaa
-tilbake	nor||7br
-kapasitet	nor||1e1
-københavn	nor||4nu	dan||4nu
-gjenforening	nor||6la
-nakke	nor||3bc	dan||3bc	nno||3bc
-feilgrep	nor||2t9
-tare	nor|tåre|46f.436	ron||fl.4th	dan|tåre|46f	mri||2u4	mri|tāre|8uc	pmt||4t4	tbc||fr	wca||an7	rar|tārē|1ra	ihp||80x.8gk	ihp|taré|80x.8gk	kgo||2fx	lpa||7j	aws||9lw	rpt||33r	bmx||2fv	llp||7j	dop|tárẹ|1hk	kbq||cc8	kbq|táre|cc8	etn||mq	nrg||9c	wra||12.bt.hj.3g4	ngt||4ro
-دوازده	fas||3qp
-کردار	fas||bmd	kur-Arabic||aye
-تکریم	fas||16q.3ny
-بالابر	fas||8ti.bnd
-rzeczywisty	pol||3tn
-farba	pol||3u5.11b.bp1	slk||1sv.3u5	rmy||1sv.3u5.bp1
+terapung	ind||8ms	msa||1nd.5ik.8ms
+tare	eng||~2gk.2tx.60j	fra|taré|418.hk8	fra||c8r.aed.ls	ita||aed.ls.cw8	nor,nno|tåre|46f.436	nor,nno||~mdm	por|tarê|~2gk.2tx.60j	spa|taré|~6k9.59w.g9	ron||fl.4th	dan|tåre|46f	mri||2u4	mri|tāre|8uc	hun|taré|b97	lit|tarė|iwk.d9u	enm||~p8.izw.2gk	pmt||4t4	tbc||fr	wca||an7	rar|tārē|1ra	ihp||80x.8gk	ihp|taré|80x.8gk	kgo||2fx	lpa,llp||7j	aws||9lw	rpt||33r	bmx||2fv	dop|tárẹ|1hk	kbq||cc8	kbq|táre|cc8	etn||mq	nrg||9c	wra||12.bt.hj.3g4	pli||9o5	ngt||4ro
 wilgotnosc	pol|wilgotność|9zq.aqu
-zapobieganie	pol||3cf
-hamulec	pol||8wq
-cientistas	por||3fh
-doido	por||418.aqj
-quadrado	por||w1
-путь	rus||f2.xn.21e	koi||1k8
-оценить	rus||4ry.6gr
-цикл	rus||26z
-математика	rus||4ph	ukr||4ph	srp-Cyrl||4ph	bul||4ph	mkd||4ph	kaz||4ph	tgk||4ph	kir||4ph	bak||4ph	tat||4ph	chv||4ph	sah||4ph	myv||4ph
-наполовину	rus||61t
-предлагать	rus||2vr.6c7
-элитныи	rus|элитный|2yz
-cuadra	spa||bhm
-degradacion	spa|degradación|afy.be2
-uppfattning	swe||1kd.53u
-anpassa	swe||69b.7eq
-putsa	swe||8jv
 sovplats	swe||6iu
-สคล	tha|สคูล|41
-บช	tha|บุช|6u
-หนวยงานกลาง	tha|หน่วยงานกลาง|7y
-หมดหนาท	tha|หมดหน้าที่|an
-ใหนา	tha|ให้น้ํา|az
-การวจารณ	tha|การวิจารณ์|b4.1ex
-สอนพนฐาน	tha|สอนพื้นฐาน|ks
-สตนแมน	tha|สตั๊นแมน|wp
-ซงไมใชรกรวมเพศ	tha|ซึ่งไม่ใช่รักร่วมเพศ|yw
-การปกปอง	tha|การปกป้อง|11k
-พดกระหนา	tha|พัดกระหน่ํา|1bn
-คาเตอน	tha|คําเตือน|1f9.5cf
-impreuna	ron|împreună|fg
-crede	ron||iq
-detine	ron|deține|7q2
-prefera	ron||45k	nov||45k
+บช	tha|บุช|6u	tha|บีช|iha
 inceta	ron|înceta|2h3
-apocalipsa	ron||yg
-favoare	ron||1ue
-jertfa	ron|jertfă|297
-bacterie	ron||5cl
-briza	ron|briză|am1
-հնարավոր	hye||eb
-տասնամյակ	hye||16n
-ծնունդ	hye||1hn.1vy.306
-հաճախություն	hye||4ml
-սիլիցիում	hye||5zo
-պլուտոնիում	hye||7jj
-տիտան	hye||bo9
-skubbe	dan||1f1
+bacterie	nld,lim||h0b	fra|bactérie|h0b.5cl	ron||5cl	lim|bacterië|5cl
+տիտան	hye||bo9	xcl||4wy.bo9.19d
 arbejdsløshed	dan||1so
-forfald	dan||1ef
-pæl	dan||3jx.gx
-עליה	heb||q6.1h7.2lm.axp
-גון	heb|ג'ון|70	heb||8fz
-צעירים	heb||bt
-הקים	heb||yg.11u.1w8
-חישוב	heb||a8e
-סטודנטית	heb||wt
-אפגניסטן	heb||ly
-תלייה	heb||43d
-בראבו	heb||9p9
-גרגיר	heb||9ag
-tuahua	mri|tūāhua|k9.1h6.6f9
-matapuna	mri|mātāpuna|tz
-papakai	mri||1ap
-puroi	mri|pūroi|1p5
-mawhiti	mri||25d
-tuhaha	mri|tūhāhā|268.3a5
-rutunga	mri||2se.avu
-tamomo	mri|tāmōmō|6qk	itr||ja
-whakahohe	mri||77c
-titipo	mri||8wq
+pæl	nor||5j3.6z0	dan||3jx.gx	ang||fu5
 მილიარდი	kat||3x
-სხვა	kat||co
-პილოტი	kat||1t5
-საწყობი	kat||5yd
-ურთიერთქმედება	kat||6d7
-შემსუბუქება	kat||9sq
-უთანასწორო	kat||ahr
-прамысловасць	bel||br
-працаунік	bel||2bp
-пыл	bel||4hr	kjj||7t	chv||73x	tkr||7t	mrj|пӹл|4ie	oss||6rg
-банкір	bel||687	ukr||687
-здавольны	bel||9bt
-иога	bel|йога|9gh	ukr|йога|9gh	bul|йога|9gh	kaz|йога|9gh	tgk|йога|9gh	bak|йога|9gh	tat|йога|9gh	sah|йога|9gh
-гість	ukr||2gy
-погрожувати	ukr||4eo
-антропологія	ukr||anf
 poblachtanach	gle|poblachtánach|iz
-fadaigh	gle||2hx
-dusta	gle||4hr	sge||3c2	rme||9c
-stocach	gle|stócach|5z8
-eachai	gle|eachaí|7f1
-aidhleann	gle||9v8
-callanach	gle|callánach|aoq
-запосленик	srp-Cyrl||2nt
-екстерни	srp-Cyrl||2pm
-лутрија	srp-Cyrl||5lp
-лутка	srp-Cyrl||8uc.9r4
-denuntiatores	lat||3f
-donum	lat||2ze.o2	tur|dönüm|6h6
-accipio	lat||16o.1cc
-chirurgus	lat||5io
-scapha	lat||99y
-abeo	lat||9az	bug||5f
-salvete	lat||9fg
-durum	tur||k9.26u	snz||4wk	unr||33n
-seker	tur|şeker|2az
-alakalı	tur||se.3jh
-olcu	tur|ölçü|82u	aze|ölçü|wm.8f8	crh|ölçü|19u
-destan	tur||5hy
-ruhani	tur||33j
-yanılsama	tur||9t9
-paydos	tur||95p
-ciscenje	hbs|čišćenje|849
+запосленик	srp-Cyrl||2nt	srp-Cyrl|запослѐнӣк|2nt
+accipio	lat||16o.1cc	lat|accipiō|16o.1cc
+chirurgus	lat||5io	lat|chīrurgus|5io
 gotov	hbs||ue	slv||ue.ui
-stid	hbs||602
-uzbuđen	hbs||48f
-pokusavati	hbs|pokušavati|we
-jelenlegi	hun||o2
-vesz	hun||p6
 videk	hun|vidék|9f
 surgos	hun|sürgős|1qt
-alkalmatlan	hun||6oj
-szurkolo	hun|szurkoló|2d0
-издателство	bul||39s
-потомък	bul||9hg.acc
-античен	bul||1pe.9l6
-пешеходец	bul||9qt
-edu	est||qo	gui||1n2	sja|e'du|qh	ada|édu|41r	hrw||4j9	mdx||30d	jur|ẽdú|1n2	mcv||1dp	xiy|ẽdu|1n2
-pistik	est||1v8.76v
-monarhia	est||6fz
-sormed	est|sõrmed|6lk
-padevus	est|pädevus|bz3
-동생	kor||ur.1fy
-연합	kor||1hw.600
-정지	kor||15j
-황	kor||c72
-닭고기	kor||33r
-미로	kor||c5p
-제단	kor||85h
-천황	kor||2l3
-nuoc	vie|nước|az.fn.4d3
-chuong trinh	vie|chương trình|9i
-hiep si	vie|hiệp sĩ|3hx
-искажува	mkd||18b
-соединува	mkd||6i9
-самовила	mkd||88j
-незгоден	mkd||8b5
-tlodi	cym||1no
-rhywle	cym||3zx
-gwelededd	cym||86v
-tronsiau	cym|trônsiau|anl
-zbrojnica	slk||2mu
-namen	slv||ib.20x.36a	bkn||7o6	dnw||2ma	erk||6o0	kmg||6o0	dna||2ma
-priimek	slv||4c6
-obletnica	slv||1p4
-məna	aze||1nv	lhn|məña|5lj	bdb||4cw	pez||1sg	apz||4ro
-muəllim	aze|müəllim|1tk
-ideologiya	aze||6hg
-disləmək	aze|dişləmək|6r8
-kolda	ido||1ce	vep||1pc
-volkanala	ido||744
-quaranteno	ido||8rx
-flath	gla||1a6
-bathar	gla||53r.6f3
-milse	gla|mìlse|bag
-ресеи	kaz|ресей|ak
-дұға	kaz||3nt
-гомосексуалдылық	kaz||833
-жиырмасыншы	kaz||8sk
-zina	lav||8t	lav|ziņa|110	uzb||9co.cdz	doe||7w	cwe||7w	bou||7w	ngp||7w	ksb||7w	nre||fr	asa|zínà|7w	moz|zíná|1jy.1m2	nbh||5g	nbh|zìnâ|5g
-resns	lav||2pi.3kk
-jeruzaleme	lav||1g8
-kengurs	lav|ķengurs|fot
-zoklis	lav|žoklis|9kk
-edienkarte	lav|ēdienkarte|5x2
+jeruzaleme	lav||1g8	lav|jeruzāleme|1g8
 מערץ	yid||7p
-קאווע	yid||2h0
-זיבעצן	yid||8vl
-ठक	hin|ठीक|2us.68.113
-थड	hin|थोड़ा|8g	mar|थंड|1ce.2hq
-ससर	hin|संसार|1x	nep|संसार|1x
-ट	hin|टी|50n	mar|टी|50n
-तलवर	hin|तलवार|6a4	mar|तलवार|6a4
-चतरण	hin|चित्रण|7zc
-गमस	hin|गोमांस|34u
-សលប	khm|សិល្បៈ|jg	khm|ស្លាប់|jn	khm|ស្លាប|19g.eaf
-សចកដខលច	khm|សេចក្ដីខ្លាច|16q
-ទជរកកន	khm|ទីជ្រកកោន|3o1
+ठक	hin|ठीक|2us.68.113	hin||~5f4.53l.12r	hin|ठेक|~5iy.akq.1p5	hin|ठेका|o9	mar|ठीक|2us.7f7.bfw	mar|ठेका|o9.og.59k	mar|ठोका|2e9.ao.3bg	nep|ठीक|20t.2us.68	nep|ठोक्|5ly.t0.ao	nep|ठीकै|bfw	snd|ठीकु|bfw.2us
+ट	hin,mar|टी|50n	san|टु|jk.l9
 ឆដ	khm|ឆាដ|4bb
-ចតចង	khm|ចាត់ចែង|4yi
-អសហត	khm|អាស្ហូត|a2p
-upphaf	isl||bw.8dh
-stulka	isl|stúlka|19a
-boqmoq	uzb||h1
-belgiya	uzb||25h	tuk|belgiýa|25h
-jag	uzb||9kk	afr||2vn.379	tbc||3ec	rmo||ce	rmc||ce	klm||1su	rmn||ce	teu||9j	rmw|jåg|ce
-klaida	lit||2t9.2yf
-stiklas	lit||226
-magnetas	lit||acd
-atlantas	lit||8z0
-puta	lit||9mh	fao|púta|asw	cag||8z4	dsb||sw	pmt||dv	vep|püta|2a8	wau||785	wbh||2e9	mgv||8hl	mqm||1cy.21e.39c	yag||247	mgw||8hl	zbw||1j6	sue|pútà|qt	sue||qt	nrm||1j6	asl||an7	uge||33n	pbb||6ro	sbb||33n	dif||5rg	lga||33n	rug||33n	cbs||2fv	ksg||33n	hoa||33n	pnw|put̪a|99	mpj||9h9	cha|putaʼ|1ni	nke||33n	zmu|put̪a|7j.5rg	ghn||33n	tbg||4s6	nrk||6e1	beg|putā|1j6	zbc||1j6	dad||3a	hao||1bf.2sv	hla||1bf.2sv	smb||f2.xn.21e
+stiklas	lit||226	lit|stìklas|226
+puta	eng||~qpt.gne.nfa	cat||42i.glz	glg||8vf	nor||f0h.asw	swe||~4ey.qqi	ron|puță|kev.94	ron|puța|kev.94	mri||16l.4i9.q6	lat||8q3.5eo	tur||62k	hbs||66.35k	slk|putá|fx4	slk||1bw	gla||1f1	isl|púta|gg7	lit||9mh	fao|púta|asw	cag||8z4	dsb||sw	pmt||dv	vep|püta|2a8	wau||785	wbh||2e9	mgv,mgw||8hl	mqm||1cy.21e.39c	yag||247	zbw,nrm,zbc||1j6	sue|pútà|qt	sue||qt	asl||an7	uge,sbb,lga,rug,ksg,hoa,nke,ghn||33n	pbb||6ro	dif||5rg	cbs||2fv	pnw|put̪a|99	mpj||9h9	cha|putaʼ|1ni	zmu|put̪a|7j.5rg	tbg||4s6	nrk||6e1	beg|putā|1j6	ibo|pụta|~4kf.1rr.46r	lmw|púṭa|3bw	dad||3a	hao,hla||1bf.2sv	smb||f2.xn.21e
 badmintonas	lit||8en
-మరణ	tel|మరణం|8j
-పరమదకరమన	tel|ప్రమాదకరమైన|1nm
-హగర	tel|హంగేరి|2sj
-pesuc	oci||qd.sa.9ke
+pesuc	cat||sa	oci||qd.sa.9ke
 rescondre	oci||44i
-kideni	swa||2v6
-picha	swa||4d1
-အပအမ	mya|အပြုအမူ|255
-ငလငလပခင	mya|ငလျင်လှုပ်ခြင်း|292
-ရကခင	mya|ရေကြီးခြင်း|2og
-အသယပယ	mya|အီသီယိုးပီးယား|3l2
-နဒဒသ	mya|နိဒ္ဒေသ|4jo
-давлат	tgk||1r.23
-дуне	tgk|дунё|1x	jdt||1b6	inh||1x
-хонавода	tgk||5b
-кул	tgk||vu	tgk|кӯл|vu	tat||1wz.ky	kjj||ky.1wz	kap||7o.2j3	lez||5ar	huz||7o.2j3	udi||ky.1wz	aqc||ky.1wz	agx||1rv	alt|кӱл|5rg	kjh|кӱл|5rg
-уругуаи	tgk|уругуай|4y8	sah|уругуай|4y8
-landsynningur	fao||1ff
+picha	por||~bzv.n4y.aji	spa||fdn.6ry	swa||4d1	fil||6t8.2se
+дуне	uzb,tgk,yai|дунё|1x	jdt||1b6	inh,oss||1x
 bævur	fao||ai1
-калк	kir||cf
-кант	kir||2az
-баатырдык	kir||2ms
-platu	ast||35k.58z	qvi||35k.58z	aym||35k
-nuedu	ast||ct4	ast|ñuedu|ct4
-εμπεδοσ	grc||ui
-προαστιον	grc||3cc
-οποσ	grc||51w
-παγισ	grc||6dh
-perskeboom	afr||cmu
-parang	fil||7qm.cch	sjm||3bw	woi||4s6	ssb||3bw
-bubong	fil||2xi	sgd||2xi	ace||2xi
-تێکساس	kur-Arabic||j2
-আচরয	ben|আচার্য|2s2
-κοκτειλ	ell|κοκτέιλ|8pp
-γιαννησ	ell||70
-διοικηση	ell||li.1ck
-καμερουν	ell|καμερούν|5n3
-koap	vol||if
-gvateman	vol|gvatemän|53i
-tunisan	vol|tünisän|5v4
-jikonletan	vol||6z2
-loasid	vol||be1
-bodaplumem	vol|bödaplümem|eaf
-scola	scn||41	roh||41	vec||41	srd||41	fur|scolâ|25m	lmo|scöla|41	nap||41	lld||41
-нээлттэи	mon|нээлттэй|7v
-жоржиа	mon||13g
-даисан	mon|дайсан|24b	bua|дайсан|24b
-сүнс	mon||24q.30v
-есдэх	mon||27i
-хүчдэл	mon||99h
-гутаах	mon||9ck
-മതസര	mal|മത്സരം|pa
 നരശ	mal|നിരാശ|32n.4ut
-bols	ltz||95x
-zwieleft	ltz||b57
-گولی	urd||48d.89m
-نعرہ	urd||6vl
-امیزہ	urd|آمیزہ|4dd
-خلیہ	urd||1j0
-latteuse	nrf||21y
+خلیہ	urd||1j0	urd|خَلِیَّہ|1j0
 lecaon	nrf|leçaon|4qo
-zagon	kur||6n
-xilwet	kur||4vp
-welayat	tuk|welaýat|g4
 arhitektor	tuk||38v
-avigneir	roh||ez
-sperar	roh||kz	ina||kz	mwl||kz
-gegunar	roh|gegünar|15e
-salvadi	roh||1q1	fur||1q1
-emploiada	roh||2nt
-caucia	vec|caùcia|4g7	rtm|čaučia|1sp
-basego	vec|basegò|9wl
-formenton	vec||aqb
-mainland	sco||1uf
-vetere	ina||44	gmh||3px.5s2
-maritage	ina||1cr
-hired	ang||5b
-muθ	ang|mūθ|30d	ryn||kf
-hiredpreost	ang||347
-үле	bak||jn	tat||jn
-меие	bak|мейе|251
-tydskrift	fry||vj
-वळवट	mar|वाळवंट|2p2.12h
-menguare	srd||4vr
-mulimentu	srd||5jd
-mossea	wln||6ge
-gayole	wln||6vc
+salvadi	ido||1d4	roh,fur||1q1
+वळवट	mar|वाळवंट|2p2.12h	mar|वाळवंटी|~3qa
 raqad	mlt||33n
-kallu	mlt||3el
-иснәргә	tat||6ro
-сәлам	tat||9fg.bs9
-நடப	tam|நட்பு|3b3
-வடத	tam|விடுதி|vh
-அடபப	tam|அடைப்பு|3nm
 மகசக	tam|மெக்சிகோ|lu
-அஙகல	tam|அங்கோலா|3v7
-geborn	gmh||9q
-gesagen	gmh||yv
 laans	crs||3e9
-swinken	enm||3y
-hervest	enm||4rj	gml||4rj
-चकषष	san|चक्षुष्|1ic
-अषटदशन	san|अष्टादशन्|7rr
-उषटर	san|उष्ट्र|bfx	san|उष्ट्रः|bfx
-minχta	oar|minχtā|12m
-maskna	oar|mašknā|60g
-ਸਲਕ	pan|ਸਲੂਕ|255
-ਕਬਲ	pan|ਕਾਬੁਲ|2ql	pan|ਕਬੀਲਾ|3p1
-ਸਨਗਲ	pan|ਸੇਨੇਗਲ|5yz
-ਪਘ	pan|ਪੀਂਘ|7ed
-cameasha	rup|cãmeashã|3og
-uiar	rup||7h4
-вэхд	jdt||1s.bv
-жиге	jdt||61
-ماشين	pus||1pd
-کاوه	pus||2h0
-ژبدود	pus||6rs
-rwəsŧ	rif|řwəs'ŧ|hy
-ŧanəwwaŧ	rif|ŧanəwwāŧ|4wk
-токаласув	nog||lc
-излев	nog||19n
-таиысув	nog|тайысув|440.4hh
+ਸਲਕ	pan|ਸਲੂਕ|255	pan|ਸਲੀਕਾ|fzi	pan|ਸਲੋਕੀ|~nbt.572	pan|ਸਾਲਕ|~kua.ms3.hy7
+ਕਬਲ	pan|ਕਾਬੁਲ|2ql	pan|ਕਬੀਲਾ|3p1	pan|ਕਾਬੀਲ|~d32	pan|ਕਬੂਲ|e3.1j3.1ui	pan|ਕੇਬਲ|~1px	pan|ਕਬਾਲਾ|~8ap	pan|ਕੰਬਲ਼|82v
 дымкыл	nog||4s6
-sʊɔlja	jam|sʊɔlǰa|1sp
-rɩŋ	jam||24d.67g.7bx
 rɛɩnbʊɔ	jam|rɛɩn-bʊɔ|7ed
-swɛl	jam||ao8
-votlɩnɩ	kpv|vötlɩnɩ|ut
-ovtcɩnɩ	kpv|övtčɩnɩ|2d0
-povtom	kpv|povtöm|6mw
 умцес	dar||19u.1ra
-ябу	dar||22p
-вачрукья	dar||4h1
-murs	rmy|murš|7l	rmo|murš|7l	rmc|murš|7l.1oh
-tipsia	rmy||2ng
-сезмек	kum||pg
-дикіаᴴ	bbl||ai
-qojyin	kek|q'ojyin|9b.190.1m7
-diye	yad||2n	tue|di'ye|4ro	plj|dìye|kk	grj|dī́ye|a7m	lip||7w.hx
-kabimu	yad||7y.hy
 sudaci	yad|sudači|5j4
-tukˀa	cag||gf.gu
 saʔxat	cag|šaʔ-xat|3oc
-nawan	cag||5q6	skz|nawa-n|663
-аттимаь	kjj||1uu
-эгьаьнг	kjj||4v9
-хаьмир	kjj||9d3	kry||9d3
-лълъиᴴ	cji|лълъӣᴴ|az.awc
-нигат	cji||20x.36a	inh||20x.36a	kpt||20x.36a
-атте	chv||g9
-багьар	bdk||3ww.51f
-чигъинджи	bdk||440.4hh
-मयट	nep|म्याट|2x3
-wałma	dsb||8wz
-brjacka	dsb||awc
+нигат	cji,inh,kpt||20x.36a
+मयट	san||1l9	nep|म्याट|2x3	mai|म्याट|~2x3
 къут	gin||xs.15k
-рожи	gin||zl	ddo||zl
-гъогъору	gin||15z
-гъи	gin||30o	udi||2v	khv||30o	lbe||ix
-eseka	mlg||56f	mtj||2co
-tofu	ton||2rv	llu||fr
-matolu	ton||3kk	pkp|mātolu|3kk	lpa||3kk	tvl|mātolu|2pi.3kk	sky|mātolu|3kk	niu||3kk	omb||3kk	mrb||3kk	uve|mātolu|3kk	llp||2pi.3kk	num|mātolu|3kk
-kawaktik	azz|kawak-ti-k|15z
-nehnen	azz||1q4
-kʷawit	azz|kʷawi-t|1x6
-матіу	ani||226.4o8	akv||4o8	tin||4o8	kva||4o8	gdo||226.4o8	kpt||226.4o8	ddo||4o8	bph||226.4o8	ava||4o8
-torza	mhr|tor̃'ža|3lk
-gargan	mnc||104.5lx
-sabdan	mnc||146
-suntaha	mnc||3aq
-pagsukod	ceb||8f8
-сигьрулъи	kap||2qr
-кіемуса	kap||edz
 залзала	lez||292
-къатиихьан	tkr|къатийхьан|15w
 нукіра	tkr||1d1
-охьанас	tkr||2ma
-аьрваьз	kry||3y
-хокридж	kry||ey
-фукьар	kry||280
-иаьхіаьджи	kry|йаьхіаьджи|2rj
-naki	pmt||15e.1vb.4rr	nav||cc8	srm|náki|ao.og.t0	tzz||hj	yaa||7y.hy	txb|nāki|2ml.4dl	knt||qh	wca||4th	ssj||14l	ibd||249	ttk|naki̵|ce	ttk||2ud	xes||14l	kav||qh	tzo||5c.hj.jd.25i	jgo|ñàki|25m	tkd||6bt	knv||t3.1k3	mvt||5g	dia||50.20y	amg||249	com||5iy
-tarihenua	pmt|tari-henua|2z7
-kauae	pmt||9kk
-puluhtu	cbi|pu'lu-htu|2ev
-buʔculʸa	cbi|buʔ-'ču-lʸa|aa6
-бигъаилъа	tin|бигъа̄йлъʼа|lb.2h3
 лъуии	tin|лъуйи|1zr
-гурхіииар	tin|гурхіийар|bn6
 пилипиин	sah||1jl
-тыһыынча	sah||2z3
-сэҥииэ	sah|сэҥийэ|7en
-bajut	yaq||z4.1pw.9z8.azx
-laata	yaq||1d1	swt||4jt.8jv
-echimu	yaq||1wr
-ритіуб	kva||i4.3wo
-copara	cyb|čopara|25n	cao|čopara|25n
-dabi	cyb||2lc.5ek	tbc||3xl	bdb||8gy	cto|dabí̵|1ic	bap||57m	tik|dábī|68f	xgm||2fv	wbj||25n
-бекъу	gdo||2dj	bph||2dj
-хандакъи	gdo||7uz
-гіибрит	gdo||aa6
-хоигуур	bua|хойгуур|eg
-саһан	bua||1wv
-һур	bua||3nx
-суурга	bua||4jx
-игъел	udi||5bx
-еибаьджаьр	udi|ейбаьджаьр|5ux
-къаткъатбесун	udi||6sn
-хьуціба	khv||9pr
-toobzas	smn|toobžâs|25o
-юхавала	inh||4b6
-govledh	sma||1n2
-heɲaɲe	con||ut
-aβɨheɲe	con|aβɨhẽɲe|60p
-irosoori	ayo|i'ro-soorĩ|1oq
-asige	ayo|a'sige|4pb
-oiti	shp|oĩ-ti|h1	yaa|oĩti|r1	yaa|õiti|2hs.5eb	cbr|o'ĩ-ti|61u.911	rar|ōiti|2ps
-mɨtoti	shp|mɨ-toti|4oj	yaa|mɨ-to-ti|4oj
+copara	cyb,cao|čopara|25n
+саһан	bua,bxr||1wv
 ካቡል	amh||2ql
-arhans	cor||7t.1d1.4zs
-kliues	cor||1n2
-genau	cor||30d	wel||30d	oco||30d
-лаппьсе	sjd||30o
-рекъеᴴсс	kpt||8q
-кьвани	kpt||17l
-ціціев	kpt||2gy
-щинзир	lbe||22b
 къатіа	lbe||6dh
-luzik	vep||awy	gwt||3w3
-ракъіира	ddo||ny
-жина	ddo||7u1
-yɛmi	oym||44i.beb	pwa||3rz	hig|yɛ̀mi|az
-sɛlɛ	oym||awy
-eekpo	yor|eèkpo|aqq
-paacuwi	wau|pãa-c̷u-wi|pw
-napɨ	wau||3rz	yaa|nãpɨ|1pg	knt||1pg
-kunumatai	wau||adr
-toʔʔolxa	yrk||k8
-yaxasʸ	yrk||9ms
-tahiʔu	ign||4y0
-няфтемс	mdf||6v
-комсь	mdf||37s
-цильф	mdf||43p
-yalaŋkwʸe	mns||2ez
-lakaniyat	mzh|la-ka-ni'yat|hs.568
-tayhnhʷaʔ	mzh|tayhn-'hʷaʔ|24b
 yæka	cas|yæ'ka|fl
-kefwabaʔ	cas|kefwa'baʔ|19n
-barbozz	lmo||7en
-уджавны	koi||3y
-чериавны	koi||1j6
 вылына	koi||328
-латіагьи	ava||3zp
-intlaaxw	irk||w9
-tsegiim	irk||15e
-kamina	dcr||fq	suw||jfr
-ingthan	mjw||7zg
-кьылды	rut||6i5
-coesni	mzp|čo-es-ni|4j9.5ux
-watulna	mzp|watul-na|6q2
-hoesni	mzp|ho-es-ni|6ro
 kʷina	tna||9q.q1.2oc
-ebaðohi	tna|ebaðo-hi|2ng
-kaikamahine	haw||sx.19a
-geafi	sme||pb
+kaikamahine	haw||sx.19a	haw|kaikamāhine|sx.19a
 jearaldat	sme||pe
-laŋkɨsʸko	sel|laŋkɨšʸḳo|bf6
-balamil	tzz||1x.61.fn	tzo||fn.ks.1bf.2sv
-tzebil	tzz||sx
 nupun	tzz||4st
-vob	tzz||5lk
-lʔalii	plg|l-ʔalii|9mh
 qudiigux	ale|qudiiǵu-x́|3jt
-metim	mca|met-im|92
 naacˀaxik	mca|naac̷ˀaxik|3el.aqb
-weɬxiʔ	mca|weɬ-xiʔ|44p
-texen	mca||4i4.7qp
-sokotitaχ	mca|soḳotitaχ|9z6
 sesnace	hsb|šěsnaće|6n3
-βiki	yaa|βi-kĩ|p6.373	nsw||4wk	frt||4wk	tsr||4wk
-toʔkowɨ	snn||if
-sewohi	snn||1kf
 thlasik	lus||15a
-anuˀba	wap||1wz
-zaadau	wap|ẓaadau|3nx
-ərəsva	ave|ərəšva|68.2us
-kulʸa	aym|ḳulʸa|jy.1p5.6st	cap|ḳulʸa|jy.1p5
-walʸkˀiptaɲa	aym|walʸḳˀipta-ɲa|5dt
-ptyanoy	tbc||33h
-kulxs	cap|ḳulxš|67l
-пиктэ	gld||ok
-mɑn	duu|mɑ̆n|1p5	djm||6r.2z2	stm||249
-bɹɯt	duu|bɹɯ̆t|20l
-chem	dzl||40.43	mni||1fy	swi|ćhem|ah.78l	mmd|ćhem|8xg	mlm|ćhem|6a4.8xg	cdy|ćhem|8xg
-ɕᴀn	dzl||aro
 kˀul	hdn|ḳˀúl|3xl
 miyaycumaʔna	ito|miyayčumaʔna|6x
 ləɕu	qvy||1dr
-jento	nap||1su	auw||26h
-lecehoya	cav|leče-ho-ya|30o
-ekace	cav|e-kac̷e|6o8
-nˀiˑc	nuk|nˀiˑc̷|gf
-hicaˑ	nuk|hičaˑ|mw
-ʕasałaq	nuk||52e
 ɓamee	ese|ɓa-mee|6v
-kɯwɑi	mxj||5f
-ȵɑl	mxj|ȵɑ̆l|2rj
-mabi	srq|mabi̯|15e.1vb.4rr	yii||5qm.fot	agl|mãbi|4ie	prm||6r8	kxw||4ie
-eiru	srq|ei̯ru|2dj
-paapeto	tue|paa-pe'to|6q2
-паӽ	niv||1k3	niv|п'аӽ|2hs
-gɑɹilioŋ	clk||1cu
-nɑbɑɑ	clk||3px
-chacachastur	kuz|chac-ach-astur|aqq
-naipa	cao|nai-pa|2j4.4yq	pcp|na'ipa|2j4
-боцъо	oss||85o
-ни	ket||7a6	myv||i1
-tiɣwure	trn||24d
-romone	trn||55t
-uɑzɯ	nun||adr
-ȵɑbɯm	mhu||5x6
-khɑdzɯn	mhu||7ra
-pliyaaw	tsi|pliyaaẅ|rj.1l8
-wahlii	tsi||b97
-lumsaŋ	atb||1w1
-maukhuŋ	atb||2j4
 atʃoi	atb|atʃo̱i|5ux
-kˀʷi	zun||de.1m7
-ʔanukʷayi	zun||292
-ʔanate	zun||2an
-kˀʸalolo	zun||3rv
-siphiɑʴ	nuf||dq
-sidzəʴ	nuf|sidzə̃ʴ|1x6
-huun	elx|hu-un|mw	ser||r1	mav||de
-ulkina	elx|ul-ki-na|xa
-endon	yux|enďōn|1y7
-нимэнчии	ykg||5b
-ньируосэ	ykg||yk
-чууи	ykg|чууй|12s
-иимидьи	ykg||1ms
 nisaan	bsk|niśáan|s4
-chis	bsk|ćhiṣ|xs.15k.9co	dlm||46q	chk||94	nal||222
-pɑŋi	gqi||18g
-ʒvxɔ	how|ʒv̩̱xɔ|2rl
-одьдуз	enf||ek.58z
-hɔwæ	jup|hɔ̃wǽ|1m3
-kɔʔtɕa	acn||2w.d7
-ȵidʑyɛ	sxg||46f
-umutwe	mwn|u-mutwe|99	bez||99	vin||99	suj||99	han||99	sbp||99	heh||99	haq||99	run||99
-vwugulume	bez||7sz.a48
-ligooli	bez||elo
-vugula	zaj||7v	rag||15r	ruf||7v	poy||7v
-htet	kac||13s
-yasiŋkathma	leg|yasiŋk-athma|4sd
 kilaikyi	leg||84n
-piyim	sap||edz
-kwiitsa	xog|kwi-itsa|5oe
 enyhanyha	xog||8wv
-thodzɿ	lis||5b2
-nɑpo	lis||5iy
-mugu	lis||7qp	nmy||7qp.2vn	aey||46a	xwk||2dj	mmq||b8l	wdg||9vu	gmu||46a	snk||1n2	bmx||46a	wgu||b0i	mqw||7qy	pnr||46a	ali||91j	bzr||2hw	dtt|mùgú|6bt	mqv||7qy	igo||46a	zmc||2hw	qgu||2hw	tbh||6zm.9ke	tlv||44	gyy||2hw	smq||yw	kky||3a
-mɣude	ywt|m̩ɣude|7qp
-maniambua	nim||3cr
-mpaambelo	nim||3i2
-inzoga	vin||30p	suj||30p	han||30p	haq||30p	run||30p
 vudʐɛ	nmy||44
-ʂɿdʐɿ	nmy||6r
 ɛtsɿ	nmy||94
-xotso	nmy||15z.49r.a46
-ichitundu	lai||5s0
-ukuiborwa	kuj||9q
-ukusikano	kuj||hz
-leipan	mni||4db
-caaree	sja|čaa'ree|fl
-ukumola	fip||1dp
-ɯsəʔ	jih||1pc
-tupay	cwg||g1m	nij||g1m	rir||g1m	mtd||g1m	scg||g1m	iba||g1m	tjg||g1m	knl||g1m	sbx||g1m	bkr||g1m
-kugarama	suj||3c2	han||3c2	nih||3c2	nyn||3c2
-likomonio	rag||8b4.a0f
-omonke	ngq||19a.3ql
-ekehwe	ngq||24q.5dg.aa6	ikz||24q	sxb||24q
-ingeta	kya||9b	reg||9b	jit||9b
-naha	nbe||15f	tpy||fr	pez||f1	ote|n'aha|f8	ote|nʼaha|f8	pra|ṇaha|4ie	otd|ñaha|4jt	wba||1ns	slu||25m	amk||6ro	mcq|nah-a|i1	mbl|nãhã|kj	beo||2ma	etr||3bn	gbe||2gk.4ro
-luvya	lsm||513
-kutika	wun||t0.5f4.61q
-kotena	ikz||fr	enq||249	xod||9hv
-koregesa	ikz||bf6
-chidunda	ndj||xs	ruf||15k
-kujumba	ndj||28r.6js	kiz||7s
-khufuna	myx|khu-funa|sv.16o.373.62d
-kuumya	kde|ku-umya|189.22v
-yomba	kde||1j6	jit||bf6	suw||1l8
-ikende	gwr||1ns	jit||6s9.88w
-kufyata	kiz||2h9
-kupanginhanya	kiz||8vi
-barai	dis||p6	rnn||gi
-ibaka	heh||ie.3ts	koq|ībā́ka|7l
-ilisusi	heh||2ud
-ashule	sbk||t9
-ahwitolele	sbk||4sl
-tamaipe	pbh|tamai-pe|1h8
-icein	pbh|ičein|1oq
+tupay	que||77.hz.fc	cwg,nij,rir,mtd,scg,iba,tjg,knl,sbx,bkr||g1m
 ringisya	zak||1y0.2d0
-mᴀtu	nsd|mᴀtu̱|ce
-kauwan	nbc||61
-kampam	nbc||15w
-mfe	jmc||91j	bax|ḿfẹ|12
-kuyibada	mgq||c12
-okuhumura	nyo||6ro
-haska	knt||2vg
-kwilyila	piw||68
-ubooga	piw|ub'ooga|c07
-murume	ebu||y0	kik||y0	cuh||y0
-enguuto	nyn||1cu
-ulupesese	ndh||5up
-kainum	nbu|kainüm|2xi
-ifuli	mer||26h
-umiro	mer||cbb
-kukooya	hay||3r7.9qf
-kabiu	cuh||57m
-akoghelao	nsm||w9
-kakuhekepfu	nsm|kaku-hekepfu|4xk
-ayipu	nsm||a7m
-ligomo	ndg||are
-tasiti	cbr|ta'šĩ-ti|25n
-idutu	suk||5fd
-atbalim	sga|at-balim|jn.1pc
-prein	dlm||19
-ilomba	gwe||18a
-ikoda	gwe||67g.6q2
-mawali	yvt|ma'waľi|48e	hrp||5ka
-въторъ	chu||2z
-akhari	nre||19
-tenyunlo	nre|tenyünlo|iq
-kegatza	ruf||c12
-lvuki	poy||lp.24q.30v.5wb
-sidzu	njm|sidzü|51w
-dzurelu	njm|dzürelu|6jy
-puaǥǥanj	sms|puäǥǥanj|3nx
-vuahss	sms|vuâhss|49i
-kʰidʊ	yae|kʰĩdʊ|ug
-kihinja	mpa||3jf	nnq||3jf
-denva	zha||158
-kabangki	njn||pf
-мандо	myv||kw
-олячи	myv||169
-vavena	mqm||7y.hy
-alese	alc||7y.hy
-yogidepo	auc|yogi-depo|15a
 kiyaʔ	ctz||1jy.1m2.1q8
-иаиаӈ	itl|йайаӈ|4ie
-kʷajɯɯʔaro	boa|kʷájɯɯʔáro|1dp
 pʰeetʰetsʰo	boa|pʰeetʰétsʰo|4jt
-kʰɯɯβepa	boa|kʰɯɯβépa|5hb
-vlege	lim||1pg
 kəpateyan	mhy||8j
-mulek	mhy||cs	kxn||cs
-jipi	nnq||gf	wsk||2tx	mem||7l.y0.1oh
-mestan	prg|mēstan|2o.8b
-tshaidum	tsj||24d
-kolaᵇm	duw||6lr
-hanʤevuʔ	nij||jm
-topəɨ	wca|topə-ɨ|f9
-taaɨ	wca|ta-aɨ|1pn
-ŋamis	byd||1dp
-bəliŋoəŋ	mtd||8fz
-ŋɔɣum	scg||9b
-nɔpas	scg|nɔpás|4cw
-seiʔ	twy||5f	gyb||2tx
-bəseŋat	twy||911	knx||911
-tokhru	nbi|tokhrü|2hw
-buruəʔ	iba||bv1	kyi||an7
-lisun	xkn||2ud	bqr||2ud	kxd||2ud	blj||2ud	bsy||2ud	bsb||2ud	tih||2ud	kzt||2ud	kzs||2ud	dtp||2ud	ree||2ud
-baʤow	bkn||1j6
-kizikiza	lug||5wh
-pəʔdəŋ	kag||6r
 piʔiuwə	skp||2pi
-tapeəʔ	skp||4hh
-fahysa	chb||2n
-suque	chb||5yo
-meimchir	njo||1j
-merep	njo||92
-laishiba	njo||dv
-ozumbi	njo|o-zümbi|rj
-biŋan	sbx||1l8
-azɔlizɔzɔ	ewe||2u7
-doondoodoo	ppu|doondoo-doo|6o0
-tinay	bqr||5eb	bnq|tináy|a41
-hemsi	tvs||cs.1q4
-bəkən	lhn||9c
-ɗaho	zdj||43
-kja	nut||7py	zzj||5b	mmd||7py	cdy||1vv	hiw||3a	mji||1re.703	lbc||1hk.1te.ali	gqu||jy.1p5	doc||2rj	pnu||f2.21e.4ro	bmt||de	shx||249
-rukuy	sge||1y4
-kayəaːn	bhv||61
 nideːh	bhv||7c2
-ziga	bzg||buy
-mədon	puj||kf
-𐌰𐌹𐍅𐌰𐌲𐌲𐌴𐌻𐌾𐍉	got||5m3
 gatɩɩ	nym|gàtɩ̀ɩ́|qh
 ʊjɩlɔ	nym|ʊ̀jɩ́lɔ̌|87p
-iikuxe	bmr|ííkuxe|8c7
-kanakan	tao|kanakán|ok	tao||ok
-хробач	rue||ali
-ɣauro	bjz||9n6	kpr||9n6
-maddagu	itv|maddágu|6ro	itv||6ro
-uɣoi	kpr|u'ɣoi|5ka
-damuʔ	uun|damúʔ|11b
-luyəŋ	zbw||247
-gilala	mtt||8t	wah||gi
-kalalaw	myw||38f
-uittua	krl||8ms
-ndalena	tlr|ndale-na|ok	nlg|ndale-na|ok
-suqqur	gwd||1f1
-dulmuŋ	nuy|d̪ulmuŋ|9hv
-gadiliʔ	abf||26a
-asiruk	abf||5lj
-kapulutu	car||4ie
-ސނ	div|ސްނޯ|1wv	div|ސުން|2wf
 makike	moz|mákìkè|6wh
-amɯʔɲo	oca|am̥ɯ̃ʔɲ̥o|7qp
-alupas	aty||9c.2pi.3kk
-querco	ile||4pk
-təkaʔaw	nrm||2uq
-daːh	bej||2ps	bji||6bt
-къархув	tab||222
-edaʔe	ksj||68
-wosoi	mbq||ky
-raᵑgu	ena||yg
-mʌːtəŋ	ena||2uq
-oyoːni	kgo|òyòːní|gi
-setroky	skg|sètroky|2ud
-yooa	woc||ce
-siqenaw	ami||1ce
-braeg	uli||2ud
-aleesei	woi||7vm
-gafar	twe||1dp	lbq||84e
-iʤe	hto|íʤe|g0	hux|íʤe|3rt	huu||g0	cbd||kk
-tɯkuiɲa	hux|tɯkúiɲa|5at
-aliberu	yim|aliberü|k3
-sangab	byn|šángab|5f	agv|sa'ngáb|6r8	mbd||4jt
-cirka	ktg||ja
-utuntu	ktg||663	ktg|utun̪t̪u|663
+cirka	sqi||3fd.og7	ces|čírka|mzw	ces,nor,dan||b6u.1jd	swe||b6u.1jd.2be	hun||b6u.1jd.53	ktg||ja	nno||1jd.b6u
 adinu	xbr||ja
-kɑren	tem|kɑ-ren|1d
 mœrœ	baa||5f
-kaːto	sid||1ns
 ŋanalakarbba	djj||vu
-baiɛ	gup||6r8
 pakuhivi	mrv||2uq
-auli	aca|áuli|249	pio|áuli|249	oro||6o0
-gɔːr	nig|gɔːṛ|oy.35m
-mainaen	pyu||7l.1oh
-kadhawu	kod||1hk.1te
-xateto	aws|xate-to|30d	aws||30d
 irkelli	bjb||25n
-waxɛ	nqm||15z.2k8
-hɛddi	sbf||9c.av
-pacala	wbt||6r8
-ialaki	sky||1d
-kʔeʔra	ktb||9j.4qz
-wʌy	sks||bf6	six||4ro	xsp||249
-ɸneh	pbb||1pg
-karamapim	tpi||44i.beb
-ᵐbreʔndi	cbg|ᵐbréʔndí|kj
-tjoŋgrawatuu	cbg|tjóŋgrawatúu|222
-afai	anw|áfai|4ue	mde||jn.1pc	wla||2rj.44i
-wadano	hdy||r1	drn|wa'dano|1n2
-lokko	hdy||1jy.1m2
-zumba	svs||ok
-eːzuta	tqu||2pi.3kk
-ghjesgia	cos||d6
-pebixisalito	guh|pebi̵xi̵sálito|7en
-kanŋa	bdy||8t.1n2.6r.2z2
-winpa	dif||18a
+pacala	ron|păcală|4c6.8sm	ido||21a	wbt||6r8	pli||6nm.lwr.jsv
 papene	lga||dq
 baruwa	wnd||gi	xdk||92.9u
-mamaguɹ	wnd|ma-maguɹ̣|1ic
-dukuu	yui|dṹkũũ|yg
-ʤoa	coe||6jy
-binɛ	ndt|bìnɛ́|cc8	dtu|bìnɛ́|2pi
-wauro	ssj||1k3
-پژم	bal||8wz
-cæboy	ses||8r3
-kakoburik	kto||8c7
-ŋatŋarima	kto||b13
-barrari	guf||16q	duj||16q	djr||16q	gnn||16q
-teimasas	tya||5f
-hmoto	kkk||2k8
-duɲude	ffm|duɲu-de|1f1
-bʉniŋ	mmq||92
-gubr	mmq||436
-inakoʔo	slc||xs.15k.9kz
-hashpa	cbs||w9
-baparu	des|bapáru|buy	sri|bapárú|buy
-lecɔ	mfc|lečɔ́|6jy
-peps	cjh|pēps|1wm
-ʔamaniʔ	cjh||1y0
 amapon	gaj||663
-akpaasyaamˀ	spn||4j9
 lugumt	boj||b8l
-uʌm	kgu||2ng	bpm||14l
 ɛndu	mtc||9n6
-ndem	ssd||2r1	dii|ndẹ́m|1fm	tik|ndẹ̄́m|1fm
-yɔsɛ	dua|yɔ́sɛ|c0
-taŋini	hoa||kf
-atiːni	xtc|at̪iːni|249
-sasang	nsn||1ni
-sosor	nsn||25m	bie||a5j	lor||4a
-warramunda	nly||2w4
-puniq	trv|púniq|ce
-nailoko	taq|nā́ilóko|c61
-kumbo	blb||50.20y	dtu|kùmbó|2ud	ynl||3a	nzz|kùmbó|2ud	aez||4ie	nsx|kū́mbo|a7m	hmb|kùmbò|55t	urx||9hv
-niania	blb||kk	mev|nī́a-nī́a|b13
-sidɛ	ybo||5iy
-unarikwata	yrw||164
-kunthardi	dze||4wk	dhl||4wk
-kobeize	khq|kọbéize|4oj
-newit	mbn|newí̵t|ats
-subpaŋ	mbb||1rv.36l
-penungnamung	yub||87z
-avaip	bql||14l
-musɔlɔŋgɔ	tey|mu-sɔlɔ́ŋgɔ́|8r3
-aᵬom	dnr||gi
-viecio	ist||44
-pascadur	ist||4nf.azg
-unarr	wga||4q9
-ruurukwa	hop||8hl
-qqhuʔ	och||5g
-cruː	och|crǔː|8r3
-mattkaam	coc|màttkáám|1d
 babinay	dru|ba-b-in-ay|k3.164
-murthun	jay||38i.4hl
-wiyawiyawor	amp||1q4
-yirrami	ntj||11b
-mbɛɛ	bkc|mbɛɛ̀|8g
-kayiri	bxj||9j.4qz	eli|k-ǎyíri|4ie	akp||9hv
-maramot	inn|maram-ot|sa
-чуг	kjh|чӱг|eaf
-wurrumu	dmw||f2.21e	nbj||f2.21e
+maramot	fil||r5h.dou	inn|maram-ot|sa
 djol	gcf||30d
-ɔdɔ	dto|ɔ̀dɔ́|3bc	igl|ɔ́dɔ́|1d	igl|ɔ̀dɔ̀|r1.663	mkj||7w	krs|ɔḍɔ̀|3bc
-istalaami	akz||5ux
-hoofna	akz||6ro
 noŋoŋge	aua|noŋo-ŋge|30d
-takuwini	top||7w.hx	top|takuwiní|7w.hx	toc||7w.hx	tku||7w.hx
-inaado	rgr|ináadó|k3
-tiːnu	snr||2pi
-wisu	wnb||6jy	duv||ja
-kumiyang	kmk||1q4
-lulili	acv||7qp
-ewambugu	kgq||a60
-ariau	wad||4pb
-pyal	kxa||43
+pyal	eng||~kdb.9zd.a23	kxa||43
 joometʃa	nsq||3xl
-nɨmpu	can||19g
-negʌmʌri	owi|negʌmʌři|3bc
-wadek	pon||1ra	mkj|wade-k|1ra
-gulkiya	rit||2fx
+wadek	pon||1ra	mkj|wade-k|1ra	mkj||11l.1ra
 jawitiapu	tae|jawitiápu|5at
-birrwat	xbg||44
-awur	ibd||vu	tma|àwúr|2hw	tma|áwúr|2hw
-wudema	bif|wúdēma|6o0
 waʔninro	tuf|waʔnínro|4jt
-sikarama	tuf|sikaramá|5qm
-ʔagetʔet	dul||3qa
-dehanin	bnn|d̂ehánin|2j4
-pasuru	bdl||25m	tgi||94
-бокъ	orv||b5
-dhal	gnn||2a9
-lujul	lof|l-ujul|4ao
-leavala	nak||1d
-kawara	msk||5f
-marunaw	msk||p8
-ʔarig	msk||5lj.bz1
-warrarr	nbj||2pi
-kaɻaŋaɻa	tiw||3kk
-yfle	gag||2e9
-reclina	lfn||3c2
 maucau	xia||7qp
-ɂap	obr||a7m
-yøtє	tba||ja
-kawakeyae	tba|kawãkeyae|15w
-mompileʔi	vkl||26a
-palapaβua	vkl||4hr
-jiibiny	kgs||1wm
-ituso	gfk||113.2us
 ʔoni	tun||my
-juphahtha	tun||1ce
 nunusirhan	tox|nünüsirhan|6o0
-reran	bax|ṛéṛān|63r
-daboq	sbl|ʼdaboq|kj.146
-tʃholeekh	kla|tʼʃʼholeekh|if.72c
 kewnʔi	kla|kʼewnʔi|1h8
-kopkop	kne||2rj	loj||4hr.703
-danakini	mkz||3qa
-ntaiɾi	yva||e5
 mbilaŋ	ill||1ra
-ningen	mrs||4pb
-ŋʉcʉ	tsu||4ao
-yoordacappie	nrk|yoorda-cappie|1j6
-tsuʔju	vay||5hb.7t2
-solufe	smq||r1
-boµba	dax||63r
-mapungko	krj||2a9	cps||2a9
-daral	xda||55t
-ilelv	mov||44
-sakɪʔ	nsy||38i.4hl
-མ	bod|མི|my
-mun·ku	yal|mún·ku|41r	kmb|mū́n·ku|2w4	nsx|mū́n·ku|2w4
+mapungko	krj,cps||2a9
 pʰoda	bee||2dj
-maːlaː	bee||9ws
-duiɔ	jko||1n2
-əkakini	tnk||mq
-waaipe	shh|waʼaipeʼ|k3.164
-totuwong	kzs||9b
-dokohoɾo	wba||925
-iipro	ram|ĩĩ-prõ|i1
-yarkʰwa	ram||30d
-paajakaap	cin|pâajakaap|1ic
-kpɛʒi	afo|kpɛǯi|kj.146
-ကဟ	mnw|ကၠဟ်|2fv
-քոյր	xcl||1fy
-umban	knf|úmbān|57m	mfv|úmbān|57m
-dolavia	wyy||7v
 datande	pbp|dā́tānde|33n
-setera	bkl||2dj
 maŋuh	kvv||38i.4hl
-tilik	sgz||9c	tif||2hw
-nekendan	ken|nékēndan|adr
-pasʌk	smc||fr
-mbatatambi	yom|mbátatā́mbi|1jy
-okalai·	bsr|ṓkalái·|h1j
-niʔifu	gga||2e9
-qudjaɬ	pwn||1ns
-milayap	pwn|mi-layap|1pg
 liqe	pwn||3bc
-idakaβo	rac|ida-kaβo|kj
-vaitusi	smo||75p
-biroŋ	bbc||de
-maira	rai||5f	vmg||5f	mkv||4s6	aor||4s6	tmi||4s6
-mortʿ	hyw||2rj
 mɨlɨngas	syb||5g
-ʔungeh	mta||7t2
-rtumu	mem||6zm.9ke
-yuuri	asc|yúuri|249
-bihempa	nsx|bihẹ̄́mpa|1p5
-goʤo	ybe||1zr.36l
-kɑɲɑk	jaq||4cg
-bunuas	cjn||2a9
-suʔabu	cjn||2hw
-moutuŋa	mbh||94
 ʔʌliwati	mbs||buy
-suɛmɛ	ane|šuɛmɛ|ja
 ʔiraw	tbk||6wh
-mʌkʌnʌg	agt||3kk
-oehut	chh||21e
-paɨya	bgi||9c
-dedsi	bky|dḗdṣi|1ic
-mammada	mbt||2dj
 ɓuɠur	teu||r1
-daʔlun	gad||6ro
 toogoongool	gnr||ja
 olun·gu	mxg|olū́n·gu|azx	smd|ọlū́n·gu|azx
-etma	mtj||1wz.ky.4oj
-ulue	pma||1n5
-eɗune	ega|eɗúne|1j6
-fituwon	ksc||ja
-taada	mjg||92
-ʨabʥə	mjg||fr
-lʊkpɔ	abi|lʊ́kpɔ̃́|2hw
-ᐱᕈᖅᑐᖅ	iku||uf
-አርዌ	gez||1y7
-berin	slp||ao.og.t0
-kɯtokhec	mbl|kɯtokheç|sx
 hiʔtsaʔtsaʔa	myr||393
-tyjater	szl||1mg
-ogomo	ets|ọ́gọmo|15f
-kahate	axb||3bc
-figgia	lij|fìggia|sx
 winggura	nnr||fr
-ŋgɛɲ	srr||1su
-pɑnɑs	abl||2k8
-defa	ldm|défā|39
-dabump	ldm|dábūmp|99
 afasar	skz||2e9
-kpro	avi||6jy	kxb|kpró|2rj.44i
-giʔ	kbq||30d	pby||2xi
-ingill	chl|íngill|25n
-lɛkya	snw||4y0
-atente	udu|a-tente|16x
-puriara	bnk|puri-ara|663
-kisansolan·oanto	blv|kisā́nsolán·oā́nto|8c7
-ᵐbasuate	aul|ᵐbasu-ate|2ud
-batanee	zai|batañee|1jy.1m2
-maʔak	vra|maʔa-k|1ic	bnw||3bc
-sorx	per||gi	tks|sörx|gi	lrl||gi	glk||gi
-dændu	fay||9lw
-karjak	kgv||11b
-kuntsafgem	kpk|kúntsāfgẹm|2hw
-ikoe	kpk|íkōẹ|57m.6a4
-nerβe	mvt||hj.25i
-cikir	lgn|cʼikʼir|8r3	lgn|čʼikʼir|8r3
-balgarra	gll||3xl
-sakur	ges||ao.og.t0
-susikidi	jma||94
-frek	kei||2e9
-hələ	set||2us
-poniwa	mnm||de
-reerwo	mok|réèrwo|2hw
-heuul	xbm||16x	oco||16x
-ŋadŋadne	wab||p8
-aisauan	miq||an7
-βutˢaxia	tgp||ao
 xutaxuta	tgp||4j9
-niŋɔɗɔ	kcp|ní-ŋɔɗɔ|6o0
-shol	mrl|shól|de
 kwaasia	ura||3cy
-otigi	ppt||f2.xn.21e
-hiɸe	jaa||4ro
-βɛn	lrz||44p
-mʷiŋe	mkj||2ma
-attɪtɔ	peq|at̪t̪ɪt̪ɔ|9j
-laːŋit	tgn||2j4
-hombakwala	kbv|ho̞mbakwala|1ic
 neɣeu	mlx|ne-ɣeu|80x
-didimi	mpv||yw
-gɒrɒm	sza||25n
-mariaʔ	txx||gi	dpp||gi
-budiɟ	bcj|buḍiɟ|9c.av
-gɾ	tds||3xl
-maŋgaka	mnz||30d
-imʌbuwo	niw||2hw
-ulugu	nku||4y0
-jutsa	swb||4vm
 ʌma	opm||8t	byz|ʌ'mả|2r1
-hisɪaʔ	siw||3qa
 khɛː	kxm||2fx
-thʌːp	kxm||6ro
-tʰamoi	nxr|t̪ʰamoĩ|6r8
-aʔloŋ	xsb||4ao
-kagaː	kew||12
-fɨtsa	gdf|fɨtsà|5rg
-tuːŋɲi	mls|tùːŋɲí|buy
 ɓaɬtyɛ	hig|ɓàɬtyɛ|8g.94
-awalalu	amg|awaḷaḷu|7l.c3.my
-windtha	xgw||1m7
 feikilp	tei||2ud
-saːmmi	amf|šaːmmi|3qa
-wiɹumgarm	zme|wiɹ̣umgarm|ce
 riʔɲon	dij||1ce
-tbeːk	sea||e5
-ǀxono	hnh|ǀxónó|1ce
-dakusɔk	ikx||3xl
-memekame	imr|me'mekame|de
-ngalatha	xpa||2fx
-warogu	bbf||1wm
-meeee	yga|mee-ee|1ic
-nɑmdə	ago||1dp
-wawanaka	aby||1pg
 cuwac	kju|cʼuwač|2dj
-səɾapɔ	xay||2xi
 moɸᵘua	onj||6wh
-uwʌrʌ	omw||6yr
-dˈakaː	pef|dˈa-kaː|16x
 haːʔe	zay||30d
-sbok	poo|šbokʼ|c0
 xənsoxitə	bvw|xənsoxìtə̀|3qa
-xaʔo	wka||ce
-rɩsʊ	say|rɩsʊ̃|6o0
-laŋɣwʊmʊ	bcw|laŋɣwʊ̀mʊ|222
-yamban	xmy||43
-wɛllɪlit	alw||2ud
-pʊmʊ	mfz||xs.15k
-raoai	alm||5fd
-wiɲɛ	jum||99
-ʒʔeŋ	srb||1jy
-uzogur	prn||2hw
-kacit	scb||1dp
-uŋoŋ	pcj||9b
-totiki	ulf||c0
-ʒuʔ	mng||de	cua||de
-ʆɛɲe	kyu|ʆɛ̋ɲē|8t
-səlak	cua||ja
-nʋgʋloak	dnt|nʋgʋl-oak|99
-dwɪʏyi	dwa|dwɪ̃ʏ̈yi|de
 bɔːj	tou||25n
-koombian	xwd||33n
-ovoko	opo||5iy
 lijah	sss||6o0
+бгырыпхышъхь	ady||~htj.3nx
+дэгъэчъыхьэн	ady||3w3
+kwajongens	afr||~j01.15f.bt
+spaarsamig	afr||og2
+agterkop	afr||~a23.3bc.k6u
+liuzhou	eng||~c49.oyt.8d6.rf7	eus,oci,afr||c49.8d6.cgy
+tadluux	aht||~1ce
+hatokwassi	akz||~63r.q17.78k
+fitokko	akz||~ouq.nds.n4e
+кузук	alt||d6q
+инек	kaz||4fz.bfg.cvt	kir,kum,alt||4oh	tyv||3hv
+пыштақ	alt||46q
+metesocn	ang|metesōcn|7zm	ang||m62.7zm
+ƿeoh	ang||~62k.85h.4e8
+biliþe	ang||~afl.1ev.bf2
+سومي	ara|سو-مي|~o4w.oex.lkv	ara||~oz5.8fi.jp7	ara|سُومِي|~oz5.8fi.jp7
+فارينات	ara|فأرينات|~k5p	arz||~k5p
+غدو	ara||jwl	pus||h3y
+تثنى	ara||6hk.86z
+كري	ara|كِرِي|ofq	ara||ofq.hg5	ara|كْرِي|ofq
+طايفية	ara|طَائِفِيَّة|~59o.7vv.jug	ara|طائفية|~59o.7vv.jug
+تناقل	ara||atr
+سماشبرغر	ara||~8tj.l0p
+הדה	ara|הדׄה|~3yj.6lt	heb||~qyc
+ليفودوبا	ara,arz||~kig.qfo.o98
+ياهورينا	ara,arz||~39z.lrs.per
+هتشكوك	ara,arz||9kx
+مسطحة	ara||~3m9.cou.58z
+غيراتشي	ara||~q8a.lhc.gh4
+جوشكون	ara||~hry.q4o.mx5
+اعاق	ara|أعاق|hik.crb
+يوهانا	ara,arz||~jrb
+داغنهام	ara||~oac.j8c.lff
+اصواتي	ara|أصواتي|7fd
+رواسب	ara||~lsv.9me.6jt
+סני	heb||~r6b.k2q.l7w	arc||3tg
+خوخشوكى	arz||~dcz.kb9.cwd
+نهرماكينزى	arz||~b9j
+আলব	ben|আলবী|~acc.jfp.98c	ben,asm|আলবা|~f1t	ben|আলবঁ|~pff
+নইকস	asm|নাইক্স|~9rs.rlm.15u
+ফলটল	asm|ফিলাটেলি|~qvl.6i2
+অদত	ben,asm|অদিতি|~rm2.kin.khv
+ওখপখ	asm|ওখ-পাখ|~e2q.pzj
+paxara	glg||pld	ast|páxara|5yg
+pegosu	ast||~kqg.5qm
+axudaren	glg||6w.19e	ast||6w
+паалыг	atv||3ci.5h9.4tl
+сыбырга	atv||ipl
+diktor	est,aze,uzb||9s7.55c	tuk||55c.9s7
+tutulmaq	aze||e6t.8eg.bo7
+istəməyən	aze||7o
+limfa	sqi,cat,ind,msa,hbs,slv,aze,lav,uzb,lit,fij||loh	pol||loh.mvi	ron|limfă|loh	lit|limfą|loh
+დარსტაჼ	bbl||~2zl.jvk.2pi
+makapaoy	bcl||kzr
+putakti	fil,bcl||is6.i4q
+malabsay	bcl||cvf
+улонне	bel||9hv.3xx.i4u
+іудзеискія	bel|іўдзейскія|~1g8.h89.hyc
+быхау	bel|быхаў|~2o.3t0.8fi	bel|бы́хаў|~2o.3t0.8fi
+псыхоз	bel||p6k
+чараватасць	bel|чарава́тасць|5sm
+вітэрба	bel||~g4.63w.ns
+басконская	bel||~4ww
+альгебра	bel||ayj
+гвадар	rus,bel,ukr||~lyt
+варушыцца	bel||5jo.cd.gyu
+выкідыш	bel|вы́кідыш|knd
+нгема	rus,bel,ukr||~fux.npt.fj8
+багапш	bel,srp-Cyrl,bul||~px9.8dg.8jd
+সযফরন	ben|স্যাফ্রন|~jm2
+সইলনসড	ben|সাইলেন্সড|gau
+পরফকট	ben|পারফেক্ট|~1w6
+ডযশবরড	ben|ড্যাশবোর্ড|~k74
+ইকরয	ben|ইকারিয়া|~c7f.1it.pne
+চতরলপ	ben|চিত্রলিপি|~35z.3s3.mfz
+xaxaq	blc||b45
+enger	eng||~a7d.q6r.d74.r59	deu||d3	nor||4c6	bre||~fw2.g9r	ltz||j
+стандартизирам	bul||~vd.28g.1w8
+припичана	bul||bvu.4jt.2k8
+щастливка	bul||19a
+шарлиз	rus,srp-Cyrl,bul,mkd,kaz,tgk,kir,mon,chv||~nik
+вплиталия	bul||~9tv.3bj.dg1
+куалком	bul||~7kv.3xj.oo6
+повъзрастен	bul|по-възрастен|4cg
+белтоаз	bul||~ctt.krs.ixp
+натегнат	bul|нате́гнат|2am
+глостър	bul||9ti
+пиках	bul||~wq.if
+нещата	bul||1g3.3bj.2qd
+живеения	bul||jd
+амброзио	rus||~d9l.cff.kw0	srp-Cyrl,bul||~dm9.eh3.b9a
+ходите	rus||1q4.1he	ukr,bul||1q4
+мистик	rus|ми́стик|e7o	rus||e7o.ihg	srp-Cyrl,bul,mkd,che||e7o
+продължих	bul||1p
+обвинели	bul||5nv.2ml.rv
+режисирам	bul|режиси́рам|~9r4
+брабам	srp-Cyrl,bul||~6z6.pp6
+записа	bul||1xy
+гранични	bul||~ie
+lebeka	byn||r1.221
+escovillo	cat|escovilló|~l44.6jy.48m
+aferrada	cat||m6r.8rv.2x8
+estocolmes	cat|estocolmès|4pc
+gaial	cat,por||~2no.3hv.jvs
+olibri	cat||~j4b
+nafrar	cat,spa||hna.48r	oci||1ia
+teleconferencia	cat|teleconferència|lym	por|teleconferência|lym	spa||lym
+mandariner	cat,dan||ar5
+arrambar	cat||hlx
+esquincada	cat|esquinçada|baa
+gibons	cat,frr||~cv8
+isopre	cat|isoprè|~ocg.2zk.m69
+quinquennal	eng||~se.1d.el	cat,fra||~quy.nz
+comesa	eng||~mbi.adn.48p.31v	cat||~1at.d3r.3sz
+grausexagesimal	cat||18c
+nashanana	ccc|na'shanana|s
+baksidor	ceb||5uv
+pagpabuhat	ceb||~18a.2lq.1wa
+basni	ces|básní|3b2.4ts.3h4	pol|baśni|~3v8.88j.486	ron|băsni|gxx	slv||~3v8.70l.56u
+dynamicka	ces|dynamická|4z6
+pisemny	ces|písemný|p1	pol||p1
+erotismus	ces,deu||~qcr	lat||~c8j.2uu.r35
+zpytovat	ces||11o.4gl
+preinstalovat	ces|přeinstalovat|5qa
+alabastr	ces,pms||~6ry.17t.7j
+mosaz	ces,hsb||6tl
+zajmum	ces|zájmům|ef
+tyrolsko	ces||krl
+stendhaluv	ces|stendhalův|~o2k.ldt.j32
+prevence	ces||3cf
+stitovcoviti	ces|štítovcovití|~1j6.5b.f4h
+iluminati	sqi,hbs,slv||~8w3.m34	ces,slk|ilumináti|~8w3.m34	lav|ilumināti|~8w3.m34
+boxersky	ces|boxerský|3i4
+karpaty	eng||~jp7.gms.agf.opb	ces,pol,slk,slv||~2du.1zs.lj9
+vlasatice	ces||ano
+pocukrovany	ces|pocukrovaný|~rha.3ni.beb
+astrild	ces||~akz.n4e.a4	swe||r8m
+самарра	rus,ukr,kaz,mon||e4x	tat,che||~4sm.q8
+обихиро	rus||dld	srp-Cyrl,mon,tat,che||~dld.njq.mp5
+ꮇꮗꮧ	chr||if8
+господьство	chu||c52
+сꙑпати	chu||6pi
+турккaчeлхи	chv|турккăчĕлхи|~16j
+سێنتراڵ	ckb||~87
+بڕگەیناتەواو	ckb||~owx.kn9
+زیندەفرەجۆری	ckb||bm0
+ϫⲱϩⲙ	cop||3as
+ⲉⲣϣⲓϣ	cop||~7jq.loz.6mt
+allergedhow	cor||feg
+cyflyrau	cym||v7.23.7q
+llungopiwr	cym|llungopïwr|~9s3.cdx
+tyluniad	cym||~bl7
+ngwychaf	cym||90.351
+aterosklerose	nor,dan,nno||~fj4.crq.nfy
+udstøde	dan||d3i.ied
+refektorium	deu,nor,swe,dan,nno||~qli.nkv.bsb	hun|refektórium|~qli.nkv.bsb
+globussernes	dan||2l8
+zygote	eng,nld,fra,deu,nor,dan,nno||~1j0.yh.7hl
+foucaultpendul	dan||~ipf
+fyrværkeri	dan||6p8
+lufthavnens	dan||nj
+gerningerne	dan||bmd
+dracæna	dan||~fbq.9n6.2ol
+jindynastiet	nor,dan,nno|jin-dynastiet|~b6z.1pe
+vektorens	dan||8b1
+billeders	dan||1bm.1ev.5om
+skattekistes	dan||~6je
+glashutterin	deu|glashütterin|~17h
+mitgeholfen	deu||6w.33c.2nb
+spaniern	deu||72d.9fr.t7
+generalbass	deu,nor,gsw,nno||~7r5.c1x.q50
+hugenotte	deu||~a4.470.9y
+gewahrten	deu|gewährten|1pj.2f9
+verlaufe	deu|verläufe|~j3.bhg.e2	deu||a99
+jewpatorija	deu,hsb,szl||~k7u.h3d.1rb
+armin	fin,msa||9z5	fra,deu||m2f	pol||74m	hun|ármin|m2f	tuk||~9z5.phj.dnh
+freilassing	deu||~2o.8gu.fwq
+barrette	eng||~ph3.dw0.81y	fra||440.4c6.1hs	deu||~hb.3q	ita||1hs
+gepaart	deu||4ly.1v0
+hirschfeldener	deu||17h
+halmos	eng,deu||~4ph.33o.35z
+ehrwald	eng||~1sj.krl.1wt	deu||1wt
+siebzigtagig	deu|siebzigtägig|~az2.2v.47e
+steirischen	deu||~nu9.5b0.17h
+eifelerin	deu||~4qn
+glanegg	deu||1wt
+kianweisung	deu|ki-anweisung|6ss
+folg	deu||1b4
+entrahmen	deu||orc.3q6
+nickelarsenid	deu||~n7d.4n8.8cq
+todgeweihter	deu||~9b9.111.40
+kalligraph	deu||~jvc.4fc
+sprachlehre	deu||6rs
+campingplatze	deu|campingplätze|8xq
+eisenstange	deu||~4za.23q
+unterfunktion	deu||~2fk.3b5.29m
+ބސނއ	div|ބޮސްނިއާ|1b5
+crecca	lat||9z4	egl|crécca|5aw
+σαρντεν	ell|σαρντέν|~rrg.mcw.rp7
+ρωσιδα	ell|ρωσίδα|by
+αισιοδοξα	ell|αισιόδοξα|3cb
+πουτσοσκαμπιλο	ell|πουτσοσκάμπιλο|~90d
+διαστρωματωση	ell|διαστρωμάτωση|~2jr.apx.4xw
+γωνιες	ell|γωνίες|~oen
+ντεραιν	ell|ντεραίν|~ket
+κοινοχρηστοι	ell|κοινόχρηστοι|~4x
+αναρρωτικος	ell|αναρρωτικός|~il.5gq.4y6
+εισοδο	ell|είσοδο|322.1zi
+πεσκαρολο	ell|πεσκαρόλο|~lyh.fja.bb2
+ιανμακκελεν	ell|ίανμακκέλεν|~meu.i8n.1gd
+βολβο	ell|βόλβο|8i0
+ακορντεονιστας	ell|ακορντεονίστας|~i36.6ti.oy2
+δαιμονοποιηση	ell|δαιμονοποίηση|~qvh.qf6.gvr
+σατς	ell||~99n.mqn.lk3
+πλησιαζω	grc||~104.92.fmq	grc|πλησιάζω|14w.92	ell|πλησιάζω|blp.14w.ny
+αναερος	ell|ανάερος|jrv.nxy.mw
+προσχαρος	ell|πρόσχαρος|ekd.h63
+πυροβολο	ell|πυροβόλο|2xv.dow.1ge
+δρακος	grc|δράκος|1ic.3it	ell|δράκος|5cg
+ροτα	ell|ρότα|j3
+κουταμαρα	ell|κουταμάρα|ln9.932
+υποπτη	ell|ύποπτη|1tf
+maistrie	eng||~fye	enm||6x7	fro||1kl.8z.sj
+kalkulas	epo||1ra.5k.5x8	ido||a68
+acidajojn	epo|acidaĵojn|aji
+madzo	epo||lk5
+eksrego	epo|eksreĝo|hs.1hj
+kotinentego	epo||~9me.3kg.1ni
+navigintaj	epo||55z
+pledinta	epo||98x
+pezontajn	epo||6hw
+cirkulita	epo||4np
+perforteman	epo||1tz
+levas	epo||2ga	glg||ai.kf.ny	por||ai.7cf	spa||~a98	lat||11u	hbs|levaš|6pi	ido||11u.2ga
+cielero	epo|ĉielero|2j4.4yq.6fa
+sonorado	epo||23x
+antropoceno	epo,glg,por,spa||~nwu.mq2.ia2
+zigopteroj	epo||~5yg.8r6.pil
+ariozo	epo,lav,uzb||~p5d.8pk.cro
+trovonte	epo||fc
+publikajn	epo||4x
+edastama	est||1dr
+onomatopoa	est|onomatopöa|~bqg.ahy.mu3
+johvussid	est|jõhvussid|~buy.r7z.8r6
+utilitarismo	eus,glg,ita,por,spa,fil,war||~ph7.9b4
+tronbozito	eus||~r8q
+klimaepel	eus||~h64.8s4.15s
+apostulari	eus||~6b9.jzr.mez
+henok	eng||~e96.r5a.laq.oyp	eus,fin,nor,hbs||q7x
+blunkhinna	fao||~6fe.5qs.6sn
+sjalvir	fao|sjálvir|~12g.4u1.pl
+میسباخ	fas||~nke.rhy.qr1
+ملپومنه	fas||~qqb.kus.nsk
+گربسن	fas||532.o1v
+مگنتار	fas||~n3p
+موریتا	fas,urd||~qqh
+رافلز	fas||~qi9
+سی‌شارپ	fas||~o8.qb.i4i
+ربهکا	fas||7p6
+صقلیه	fas,ota||8tt
+نپتونیسم	fas||~fj6.9me
+میلوت	fas||~igd.h33.8b
+پتراتوس	fas||~fey.nym.lmf
+شهوت‌انگیز	fas||k53
+هکک	fas||~lry
+سینه‌پهلو	fas||7vy
+ولفگانگ	fas||8bp	pus,mzn||~8bp
+کاربراتور	fas||~8ez.1im.8te
+کاپادیا	fas||~grn.bc0.nvo
+گونل	fas,urd||~mks.azx.6ok
+wilika	fij||11l
+mahistrado	fil||6fq.m5
+hilagangtsipre	fil||~2j6.cha.nvi
+iskultor	fil||ghp
+nutrisyunista	fil||ghp
+tugoy	fil||3jw
+magkalagyo	fil||~dpz
+francfortdelmeno	spa|fráncfortdelmeno|3ut	fil||3ut
+maakit	fil||360.m1f	jam||59
+analogialaite	fin||~920.2d4
+palankiini	fin||~k7w
+hoski	fin|höski|iqz.g1
+murhia	fin||7mf.4do.fy9
+tietokoneshakki	fin||56f
+tuotesarja	fin||8e
+jaisella	fin|jäisellä|acx.3qn
+vavisuttaa	fin||~i4i
+instrumentaatio	fin||ey7
+keskiviikko	fin||4d
+veimme	fin||1sb.ny.ai
+rodoniitti	fin||5lz
+varoetaisyys	fin|varoetäisyys|7az
+immunisointi	fin||gfd
+kutupukuinen	fin||~i4i
+vedenvarinen	fin|vedenvärinen|~mw.mvi.ub
+toppapusero	fin||~mw.2iw.634
+ossifikaatio	fin||~3rz.nr2.2jr
+suolamylly	fin||~25n.3l6.qog
+alajarvelainen	fin|alajärveläinen|se
+pikkuviha	fin||~4qk.b5l.el
+soololaulaja	fin||ez0
+timanttirunko	fin||~aob.5ki.r58
+jessor	fin|jessör|~4e.l0n.gwh
+kerroksia	fin||4xw.5xh.cz
+asemataso	fin||lpx.2xj
+tulimaalainen	fin||~2j0.5he.44e
+raiskaaja	fin||~d3r
+alkukunta	fin||~ayj.fq.4ph
+huokostin	fin||~88
+karhunkaataja	fin||~276.3rj.3j7
+tyotaistelu	fin|työtaistelu|~51b.t0.dt
+suorana	fin||hj
+ahvenanmaa	fin||~2rb.7jt.5l8
+bouineous	fra|bouinéous|~m3h.9y.hhe
+balatchka	fra||by.3dt.ak
+rouerie	eng||~pt3.rjf.ohr.jiy	fra||jiy
+buandier	fra||~a02.jts	fro||a02
+desempeser	fra|désempeser|~jxc.ftn.1y4
+roulettes	eng||~mw0.kqh	fra||p80
+adultere	fra|adultère|cgh	fro||cgh
+speusippe	fra||~fyk
+fontarrabie	fra||~mjb.lm5.rgx
+tchouameni	fra|tchouaméni|4c6
+refouetter	fra||og
+vitchouga	fra||~8b.8fi.ak
+cysticercose	nld,fra||~wz.g4t.jjh
+fugereville	fra|fugèreville|3nu
+sermonneur	fra||~aqg.9ps.aev
+romanche	eng,fra,por,spa||~1o5.qb.57b
+croyante	fra||djy
+besoiche	fro||~9ul.h6.4qq
+froncine	fro||~xh.fo7.d9s
+frumage	fro||46q
+g·endarme	frp|g·endârme|~8d.1sp.5zv
+ceard	gle||lu9	gle|céard|2b	gla|ceàrd|tc.lu9.hou	gla|cèard|tc.lu9.hou
+dhinne	gle|dhínne|1	gla||1
+easaonta	gla|eas-aonta|7f2.fpu.75c	gla||7f2.fpu.75c
+cruinnealas	gla||aw.dyu
+midheanadach	gla|mì-dhèanadach|cgs
+goibhneachd	gla||tc
+tiocfaid	gle||2vj
+caisnigh	gle||kpu
+criolhaiti	gle|criólháítí|~5kw.ff7.2rr
+teististearon	gle|téististéarón|cyk
+eibhlin	gle|eibhlín|cuj.67z
+feallmharu	gle|feallmharú|31x
+mianraigh	gle||~5lz
+atendessem	glg||1he.3k0
+recaida	glg|recaída|~7in.3a.3lb	por,spa|recaída|l20
+argueiro	glg||rqd.rfa.fec	por||rfa
+forneceron	glg||16h
+bebereis	glg||3bn	glg|bebêreis|3bn
+chorade	glg||532
+migaram	glg||~65.cjj.dyx
+amebocito	glg||~1j0.208	por|amebócito|~1j0.208
+indicariam	glg||38p
+medredes	glg||1n5
+𐌱𐌰𐌿𐌻𐌴𐌹𐌱𐌰𐍂	got||~fmp
+ψευδαγγελος	grc|ψευδάγγελος|~ny.6f.1qd
+οξυαιοι	grc||3p1.477.2v9
+διωκτεος	grc|διωκτέος|51z
+πολιος	grc|πολιός|1k3.c8p.2zd
+pyapy	grn||73a
+ઇબન	guj||~6m7
+શણત	guj|શોણાતુ|~a83.7jj.f43
+તલક	guj|તાલુકો|lbu.kug	guj|તલાક|3zp	guj|તિલક|~3mf.kd.35z
+валкира	srp-Cyrl,mkd||~9iu	srp-Cyrl,mkd|валки́ра|~dn6.8g8.pmq
+слепоочна	srp-Cyrl,mkd||~f13
+длибина	srp-Cyrl||3ey
+tranzitivan	hbs||5o8.218	hbs|trȁnzitīvan|~3al.b2.30t
+almostvo	hbs|almoštvo|~pb.2yg.7t
+raznosilac	hbs||~200.ff3.2h7
+aljma	hbs||91w
+zapanjen	hbs||5gh
+spajdermen	hbs||~8c7.tx.44p
+fakinski	hbs||~7qe
+арапкиња	srp-Cyrl|а̀рапкиња|ry
+ispracaj	hbs|ispraćaj|~6zl
+podrezati	hbs||219.81y.3ww
+окруживати	srp-Cyrl||9tg
+dijagnostika	hbs||nfm
+догмен	srp-Cyrl,mkd||~249.7l.rv
+грудњак	srp-Cyrl||crf	srp-Cyrl|гру̑дња̄к|crf
+tularemija	hbs,slv||~eut.7hs.h0b
+upropastiti	hbs|upropástiti|~az1	hbs||879.79k
+унгени	ukr|унге́ни|~7wh	ukr,srp-Cyrl,mkd||~7wh
+briselski	hbs||2sw
+дребанк	srp-Cyrl||~rd2.r8n.hp1
+krcanje	hbs|krčanje|~bh6.9vr.oz9
+ледерберг	rus,ukr,srp-Cyrl,kaz||~jbh.n6y.lz8
+biciklin	hbs||641	hun||5ki.641
+теленце	srp-Cyrl,mkd||a60
+зрцалити	srp-Cyrl||3ki.eot
+starjeti	hbs||bv
+топовска	srp-Cyrl,mkd||~1ge
+קאינו	heb||~2rb
+פיניירה	heb||~c0l.2j0.83c
+ארפלר	heb||~mc2.pig.mzn
+רוקסי	heb||~nh7
+התבססות	heb||2a4.hg6.6nf
+הסתגל	heb||~7eq.dum
+מסצראנו	heb|מסצ'ראנו|~dls.bc6.mng
+גלאשו	heb||~jbh
+שדים	heb||akh
+האנגלוסקסונית	heb|האנגלו-סקסונית|~4lq
+קווטיאפין	heb||~o98.e33.fkc
+רציני	heb||qd
+לובאס	heb||~p8h.moh.oen
+उतपलवकत	hin|उत्प्लावकता|q57
+वशवधरहर	hin|विश्वधरोहर|~7pi.61.18l
+बधतव	hin|बंधुत्व|3b3.6v3.9ad
+डलवयर	hin,nep,mai|डेलावेयर|53y
+जशपर	hin,nep,mag|जशपुर|~oar.fy4.lbu	mar|जशपूर|~oar.fy4.lbu
+नतगत	hin|नीतिगत|dj	san|नीतिगत|dj.194
+जहरम	hin|जहरोम|~2o.e1.cc
+रनग	hin|रनोंग|~gk0.gq6.q72	hin|रेनगो|~e34.605.2o
+degeneruja	hsb||~d9g
+etiketowastej	hsb|etiketowaštej|269.5bk
+docerowace	hsb|docěrowace|75m.7ul
+bilancowaceho	hsb||wx
+szepitoszer	hun|szépítőszer|b6y.afq
+elnem	hun|élnem|hj.5c.jd	hun|élném|hj.5c.jd
+diadalmasabb	hun||d7x
+nyilfergek	hun|nyílférgek|~8r6.buy.ca8
+szavakba	hun||zl
+predikatum	hun|predikátum|~aye.rbe.m9m
+barackvirag	hun|barackvirág|~cmu.d2s.nkg
+hugyozik	hun|húgyozik|~boy.o1t
+eghez	hun|éghez|2j4.4jt.4yq
+oszlo	hun|oszló|qwr.ixl
+lovagom	hun||~19.aju.f8
+kocsk	hun|köcsk|2sj
+prezentacio	hun|prezentáció|4jq
+parazslo	hun|parázsló|hj
+մարանո	hye||~k3p.q6w.rf6
+բիլալ	hye||~iym
+մասուդ	hye||~i19.f31.cg5
+պոցուոլի	hye||~n8z.6ys.nf6
+ոստրեի	hye||~d3z
+սալվինի	hye||~fkh.ow7.lr6
+էլչեում	hye||~ldo.enc.fd9
+էնթոնիբուրդեն	hye||~a6f.9u7.6iy
+բնադրել	hye||756
+դուքյան	hye||~kwk.kd3.1uj
+սերիալ	hye||72
+չանոյու	hye||~34i.g3.1c4
+ջիլենհոլ	hye||~i3q.p3k
+ունիան	hye||~k2p
+nutris	ido||2zl.669
+hominocido	ido||~7mf
+destinanto	ido||~7kh
+pekemah	ind||nwo
+aktuaria	ind||~9ky.pxz.7pf
+deoksigenasi	ind||~hwv.4v5.rmq
+sebaliknya	eng||~jfs.26k.3mj.qk0	ind,msa||js
+alopesia	ind||a5a
+populis	ind||8k0	lat||1j.3m2
+oskop	isl|ósköp|~bk3.1yk.2tr
+vallelfting	isl||~uf.rr1
+vignir	isl||~aez.g08.4mm
+peð	isl||euf
+setberg	isl||~lsv.b9y.f14
+concluderci	ita||~2vs
+bisso	ita||fqu
+spinsero	ita||1f1.2kp
+ecofisica	ita||~46j
+gravidanze	ita||5sm.fwb.3zd
+evitandola	ita||~2vs
+ininterrotta	ita||4yr.gxz
+disosmia	ita||~4sv.6ro.qdd
+soffocarla	ita||~2vs
+olocristallino	ita||~kxi.838
+stecchire	ita||~2dj
+rivolgendomi	ita||~2vs
+aggregamento	ita||q58
+forarmi	ita||~2vs
+sbrogliatevelo	ita||~2vs.2z.cjj
+libidinosita	ita|libidinosità|~qcr.mht
+siparista	ita||~80p.3a8
+pagateci	ita||~2vs.2z.cjj
+sferocito	ita||~eut
+camminando	ita||1q4.2jn.ekr
+cambiario	ita,spa||gm
+calabi	eng||~rc8.rn6.rjy.mse	ita||4c6
+annalistico	ita||~e9z.gp6
+analitici	ita||c13
+intronico	ita||~2y7.q9v.qw8	spa|intrónico|~2y7.q9v.qw8
+maschiaccio	ita||3lk.cze
+sociofobia	ita,por||~3ss.4z7.bzn
+serpentello	ita||6wh
+avolese	ita||1.17h
+consigliarti	ita||7or.2c9
+padreterno	ita||341
+vendemmiare	ita||51f
+tracheomalacia	eng||~fn7.gse.r4m.eut	ita||~fn7.gse.r4m
+erigermi	ita||~2vs
+impicciarvi	ita||~2vs
+essersene	ita||~2vs
+dilettarli	ita||~2vs
+insegnargliela	ita||~2vs
+ꦏꦠꦩ	jav|ꦏꦼꦠꦼꦩꦸ|hz
+ꦆꦤꦱꦛꦒꦩ	jav|ꦆꦤ꧀ꦱ꧀ꦛꦒꦿꦩ꧀|~294.2jv.8ej
+マニフル	jpn|マニプル|mu2
+容疑者	jpn,kor||1tf
+タンファームリン	jpn|ダンファームリン|l14
+働きハチ	jpn|働きバチ|~2bp.65e.ks9
+モクテル	jpn||~8pp
+フライトシミュレーション	jpn||~hup.rkz
+ハマースミス	jpn||o9d
+水田	zho-Hans,kor||bmo	jpn||bmo.4c6	yue||~bmo
+連綿語	jpn||~e64.2lo.179
+よりかかる	jpn||~o60.7c2
+蓮根	zho-Hant||~8sq.cdf	jpn||8sq
+衛生的	jpn||f1y
+ファヒオ	jpn|ファビオ|~9os
+とうこうしっちょうしょう	jpn|とうごうしっちょうしょう|e33
+コヘレトの言葉	jpn||~m6q.3yx.mj4
+主対角線	jpn||~gno
+ちょうしん	jpn|ちょうじん|972
+イヘロアメリカ	jpn|イベロアメリカ|~9f.5m0.gwd
+西半球	zho-Hans,jpn,kor,yue||~5m0.6av.3kg	vie||~ec.6av.1bf
+自由拒否権	jpn||~6n.zc.1jo
+閃烈	jpn||5up.2ys
+概す	jpn||~2ds.36v.nfu
+脈絡	zho-Hant||6ol	jpn,kor||3ed	vie||~ch7
+郵便番号	jpn||~9fs.yb.44h
+サマースクール	jpn||~21b.z0.41
+アンソアテキ州	jpn|アンソアテギ州|~qb9.fdz.pcv
+カスタートフティンク	jpn|カスタードプディング|~bag.nyy.qfn
+ノースキンクスタウン	jpn|ノースキングスタウン|~q7p.ljr.n5u
+真鱈	jpn||9is
+自己認識	jpn||~6a2.g0i.3x0
+ローレルシンチョウケ	jpn|ローレルジンチョウゲ|~k3h
+オリシンス	jpn|オリジンズ|~4gd
+大声て	jpn|大声で|b64.cbh
+亡霊	jpn||5dg
+コートレス	jpn|コードレス|~3ig.8gk.45i
+ユンシン	jpn|ユンジン|~1gc
+清華大学	jpn||~8yc.o1.43f
+それては	jpn|それでは|68.6zl.7wp
+欹てる	jpn||~3sj.1n2
+クリソン	jpn||~o7b.c4q.pky
+ハンタレ	jpn|バンダレ|~g9p
+サリカ法典	jpn||~6n.ra
+セフルス	jpn|セブルス|~phj.qu2.qlw
+噴く	jpn||hg0.i6o
+テルハーシェ	jpn|デルバージェ|~msg.o91.ie1
+ローラーホッケー	jpn||1p9
+ノンシュカー	jpn|ノンシュガー|~6h5.eh6.an5
+麝香草	zho-Hans||iem	jpn||~9h2.uf.ihi
+オーティションを受ける	jpn|オーディションを受ける|b1x
+クンテラ	jpn|クンデラ|~nbv.20a.ekb
+ләилек	kaz,kaa|ләйлек|pay
+ಪದವ	kan|ಪದವಿ|~18c.8av.2jo
+ಕನಕಗ	kan|ಕನಕಾಂಗಿ|~ae
+کملاہیرس	kas|کملاہیرِس|~jlt.4tx.4im
+کٲہلسۆدر	kas|کٲہِلسۆدُر|~vx.1us
+ალფადაშლა	kat|ალფა-დაშლა|~gqz.ad3.lsb
+გაკრეჭვა	kat||eok
+თბილსისხლიანი	kat||11b
+საირა	kat||~1j6.92b.bx6
+იოჰანსონი	kat,xmf||~97x
+დამანებეთ	kat||mr.2f9
+ფიუზელაჟი	kat||b9l
+პეტრიაშვილი	kat||4c6.68u
+ეკვატივი	kat||~6rs.dxf.7q
+кемшілік	kaz||aed.jyn.cw8
+эвдиалит	kaz||5lz.7ga
+шұғыл	kaz||ap3.eq8.1qt
+самалдық	kaz||eck
+жалтыршөп	kaz||~8pd.9h2.uf
+اڭعىلشان	kaz||cap
+жұмалармен	kaz||4l.4k.4j
+ទពង	khm|ទំពាំង|89e
+ភពផនដ	khm|ភពផែនដី|1bf.1x
+жолдорду	kir||f2.xn.21e
+kkondol	kmq||22p
+пончод	koi|пончӧд|~uf.2ol
+샤스트리	kor||~bva.grm.pso
+전호속	kor||~dwc
+고르데르	kor||~fe9.qae.j08
+야옹하다	kor||~3xv
+페닝턴	kor||f75
+아탐바예프	kor||~6xu.h7v.dmn
+마크스	kor||~1vc
+에우트로피우스	kor||~pzn.h78.1pe
+프세볼로시스크	kor||~qpq
+리예스	kor||7h2
+음유시가	kor||gsh
+회베데스	kor||~nym.lze.olg
+섣불리	kor||ap3
+황해북도	kor||~g4.4s.et
+소코트라섬	kor||~3wm.f1.eqj
+꽃꽂이	kor||~jvc.4pb
+울리짜	kor||f2.cl
+잉게보르크	kor||~f87.jrb.e48
+하카	kor||q2x
+밀당	kor||~hw.fl.6rr
+koraje	lad||4v2.bkl.r1
+ອດສະວະຍດ	lao|ອັດສະວະຍຸດ|~5q.flh.q3m
+proripio	lat||59h.ar
+plagiarius	lat|plagiārius|q9l	lat||q9l
+quiescant	lat||lb
+inpingimini	lat||~2z.cjj.o2
+superprehendo	lat||526.1xc
+naucratis	eng,lat||~15u
+asciscatis	lat||3zc
+nautius	lat||~3nv.59x.1pe
+glaesorum	lat||a8p
+agathyrna	lat||~1pe.8tt.31c
+impassibilis	lat||~3f7.7h.1e1
+psitharas	lat||~g0.274.p2r
+surrogamini	lat||~2z.cjj.o2
+neurus	lat||~5b0.a4
+consternamini	lat||~2z.cjj.o2
+cynosura	lat||~a0u.ag6.dl
+valloniensis	lat|vallōniensis|~17h.qod.5b0
+javanicus	lat||~lj8
+edetani	lat||~gwd.3p1
+iodum	lat||ko1
+specigums	lav|spēcīgums|1kl
+dzainisms	lav|džainisms|~flh.81h.fzg
+folkstona	lav||~mgj.424.aq1
+kerbers	lav||~laa
+mulasens	lav||~3d1.q8.g8
+sejaslucerna	lav|sējaslucerna|~3so.7g3.3bw
+neceposs	lav|necepošs|~bvu.9aa.7a9
+efesa	lav||~av0.r89.kgx
+keraji	lav|ķērāji|4t2
+neperkams	lav|nepērkams|~sl.1a0.abb
+лухӏисса	lbe||de
+sjpegelneuron	lim|sjpègelneuron|~p3x.e49.coj
+ijsjwiele	lim||~ksz.na2.hvq
+avininkas	lit||7h4
+zmonems	lit|žmonėms|c3.my
+pornografiskuose	lit|pornografiškuose|c8j
+zvaigzdiskesniaja	lit|žvaigždiškesniąją|qfu	lit|žvaigždiškesniąja|qfu
+daugai	eng,lit||~2o.4qa	lit|daũgai|~2o.4qa
+matanciuosiuose	lit|matančiuosiuose|4ok.1d6.bub
+popokatepetlis	lit||~67d.qp7.i31
+regulassan	lld||6lv.at
+medail	ltz||16a
+eppaapaali	lug||~fbb.7qy.fvu
+მაღალა	lzz||3p.37n
+pacinikang	mak||~6v
+passambung	mak||7gb.rf
+പരവ	mal||~1j6.l48.bx6	mal|പ്രാവ്|ebt.9rj	mal|പിരിവ്|4t9
+നർതതപററൺ	mal|നോർത്താംപ്റ്റൺ|bro
+എയർഹർടട	mal|എയർഹാർട്ട്|~qim
+സവൻററൺ	mal|സ്വിൻറ്റൺ|~pqg
+വകകകവടട	mal|വിക്കിക്വോട്ട്|~clt.pl9
+आधरसतभ	mar|आधारस्तंभ|9yb.dfg.9uq
+शलबर	mar|शालाब्र|~8b.4ns.9y	san|शुल्बारि|c72
+यगलड	mar|यागलांड|~38o.npz.ena
+nosaje	mch||~pt8.dq2.mc7
+кялькс	mdf||qb.6o0
+пиштоли	mkd||1ge.6v1
+поскита	mkd||eg9
+сугреб	mkd||~awp
+измачи	mkd||lrd
+усно	ukr|у́сно|gjr.o8s	ukr,mkd||o8s.gjr
+чудесија	mkd||5wv.33e
+позбори	mkd||~rj
+скандализира	mkd||~f7f.fnl
+неспоредлив	mkd||~ivc
+бесниот	mkd||~3t8
+најитри	mkd||fn8.jiy
+надгробен	mkd||392
+boraksanao	mlg|bôraksanao|~6w3.g3k.5ah
+jalajalanareo	mlg||328
+boiboiny	mlg||~c51.e1h.ccy
+anarsismanareo	mlg||dl8
+taharony	mlg||ezy
+afahy	mlg||2zl
+tirosy	mlg|tirôsy|~40z
+alarobianareo	mlg||4d.4k.48
+ohotro	mlg||~a05.886.d2s
+taranakay	mlg||b4w
+dekagramanao	mlg||~c0c.dn5.5ae
+beneficjarju	mlt|benefiċjarju|cvl
+адгууснуудаас	mon||1y7
+хаилга	mon|хайлга|~kcv.1k3.geg
+сүүлчиин	mon|сүүлчийн|1p
+меиерхольд	mon|мейерхольд|~pbr.mcf.nrz
+porokohete	mri||~6ii.c3.29i
+pongerengere	mri|pōngerengere|g7a.fko
+whaturama	mri||o2y
+lungatlungatan	msk||ro
+ဓတခခန	mya|ဓာတ်ခွဲခန်း|30x
+ငကမ	mya|ငှက်မွေး|eaf
+လကဓ	mya|လောကဓံ|~6n.1x
+ابخازیا	urd||8jd	mzn|آبخازیا|8jd
+yilgeed	nav|yílgééd|~2oc.6iz.nu
+glanzgoldpeer	nds||~5yg
+slaganfall	swe,nds||3bg
+кнык	niv||66j.r16
+bedienden	nld||2nt.74x
+leefbaarheid	nld||4h7
+terugneem	nld||~19.aju.4fz
+vogeltjesmarkt	nld||~1wm.59.61
+eindstrijd	nld||mg.15p
+waardepapier	nld||4t
+sneeuwhaas	nld||dcn
+miskitokust	nld||~9f.87.bl
+kruizen	nld||pp
+gasnevel	nld||~a0u.n6e.mh3
+sneeuwbol	nld||~rs1.i4j
+beffer	nld||~2h9.6ra
+olijffamilie	nld||~50z.r7z.uf
+ʘgale	nmn|ʘgāle|9n0
+induksjon	nor,nno||bxv
+cerussitt	nno||~5lz.omj
+þurkusamr	non||2dj
+þjofi	non|þjófi|adl
+kveldverðr	non||ru
+umgangr	non||~c0.8q.2hy
+þvisa	non|þvísa|h1
+klokkerem	nor||~i4i
+upalitelig	nor|upålitelig|cml
+koffertene	nor||d8r.3fs
+flokkene	nor||~9nk.ko.9tb
+kameraovervaking	nor|kameraovervåking|hmk
+rapportert	nor||6f.ho
+jimce	nrf||m7.1kr.17y	som||4l
+chucrins	nrf||69a	nrf|chucrîns|69a
+ptitsfis	nrf|p'tits-fis|5kn
+repounre	nrf|répounre|1kf
+daeux	nrf||~y6.91n.50
+bandawe	nya||~6zr
+angoni	nya||~pk1.pcq.htq
+sucraria	oci|sucrariá|~69a.g8g.2om
+empenhar	por||euf.3ju	oci||3ju
+maddii	orm||are
+разумѣти	orv||1dg
+طرپوش	ota||~k28.42e
+فرطونه	ota||iqa
+madalumdum	pam||1m7.7lf
+buyaw	tat||bp1	pam||~m55.ar.1rc
+ਏਸਆਈਚਲ	pan|ਏਸ਼ੀਆਈਚੌਲ|~1b6
+ਰਸਦਰ	pan|ਰਸਦਾਰ|gtn.2om.dyh
+ماہیا	pan||6ha.63e.y0
+chainoko	pau||~8q.atf.ok
+mahasayana	pli|mahāsayana|~c41.2rl
+วาสนา	tha||40m.5go.2so	pli||4m7
+wycpic	pol|wyćpić|~i4i
+kurczatow	pol||~bkv.jvl
+odzwyczajac	pol|odzwyczajać|~8xa.jk7
+niesłyszacy	pol|niesłyszący|87z
+maraghe	pol,spa||~ot4.n1d
+zadymiarka	pol||~7ah.703.ku4
+odgonic	pol|odgonić|~ar.ut.9i8
+pinezka	pol||~jt.fg3.608
+czerwonoskory	pol|czerwonoskóry|gi
+hołdowny	pol||~7sq.7wz.jh
+rozporzadzac	pol|rozporządzać|15x.31i
+rozek	eng||~6us.mic.h27.our	pol|różek|~4y0	pol|rożek|ntr.4y0
+monobrew	pol||~oa0.hz.1v0
+barwniki	pol||kpr
+haczek	eng||~a3b	pol||n9s
+oczarowywac	pol|oczarowywać|76p
+ostrezyna	pol|ostrężyna|c5y.cfr
+beletrysta	pol||6iy
+zdaniu	pol||4jo
+aptekarzowa	pol||~hef.i1
+wodzowski	pol||k89.9zf.5jh
+crueltyfree	eng||~afq.atz.nz5	por,spa|cruelty-free|~afq.atz.nz5
+grahamite	eng,por||~2zf.lu.hiw
+acetonida	por||~qhv
+colhidas	por||awy.9gx.51f
+naoseique	por|não-sei-quê|~24o.x6.6lt
+quercista	eng||~ye.pm.55u.dyv	por||~ye.pm.55u
+barretos	eng||~rmi	por||ye
+microfonada	por||ao
+दवलअ	pra|देवलोअ|4yq.6n7
+انګرېز	pus||cap
+مغولقوم	pus||jel
+stueir	roh||a1
+dobitoceste	ron|dobitocește|~8f9
+desteptator	ron|deșteptător|dpg
+machieuza	ron|machieuză|~k2i.3qe.afq
+citofagie	ron||~1j0.ngj.208
+plagiatura	ron|plagiatură|m5y
+innobilat	ron|înnobilat|~ajo
+scarii	ron|scării|8wg.1j7.9co
+bastroe	ron|bâstroe|~1rb
+milostiva	ron|milostivă|~c68.6u3.g7e
+smerenie	ron||fpw
+uleidemasline	ron|uleidemăsline|~eor.80.6j6
+neohegelian	eng||~rkv.2x6.8hx.70r	ron||~rkv.2x6.8hx
+terminasem	ron||y8.bz5
+mosorel	ron||cmh.4c6
+microinterval	ron||~92r.gf
+minijupista	ron|minijupistă|~nd1
+rocarie	ron|rocărie|~t3.5x.e5
+iberis	eng,ron||~gdj.uf.2ol
+trebnic	ron||~3nt.3yx.7cb
+кідь	rue||1c
+yienar	rup||bi
+nutinar	rup||7ev
+mbudhuescu	rup||c9d.fdm
+индексации	rus||~l9g
+свяжет	rus||b3d.1xj.4op
+опостылеть	rus||7tk.dd9
+слугам	rus||74x
+трагикомичныи	rus|трагикомичный|~5dx.32i.e0m	rus|трагикоми́чный|~5dx.32i.e0m
+бутсы	rus|бу́тсы|78t	rus||6f2
+циклическии	rus|цикли́ческий|l0i	rus|циклический|l0i
+ревертаза	rus||~im6.p9d.2jr
+автоматы	rus||3g9.mhc
+хлебнуть	rus|хлебну́ть|~3bn.q6s.qsn	rus||~b8l
+высотник	rus||~4e.1t5.1nn
+машикули	rus||2sc
+недеиствующии	rus|неде́йствующий|846.cgs
+кинофильме	rus||pn.83.14x
+дженгиз	rus||~egf.hry.pt5
+тлетворныи	rus|тлетворный|~o23.7bw.pc8	rus|тлетво́рный|~o23.7bw.pc8
+домашнему	rus||tr
+боньяски	rus||~m26.ifa.lef
+распереть	rus||h41
+настрочить	rus||kdz
+откликнется	rus||~2fh.6b3.7mv
+принуждению	rus||gw4
+придали	rus||oaf.akp.hn
+размещении	rus||3br.1h3.6m6
+окантовать	rus||82c
+считаи	rus|считай|3rc.6gb.3cw
+сходу	rus||2in.4qn	ukr||bfe
+आजञकरन	san|आज्ञाकारिन्|3e
+षठव	san|ष्ठीव्|d4t
+linguamaltisa	scn||~dzn.6vk
+manifestit	sco||eb2
+ၶငမၼမ	shn|ၶဵင်ႇမေႃႈၼမ်ႉ|~az.yg
+කරෆ	sin|කුරුෆ්|~jf9.eir.8b
+බරකනෆස	sin|බුර්කිනාෆාසෝ|~9ce.qjc.5yz
+මහයල	sin|මිහායිල්|~5nr
+ෆලසටයල	sin|ෆ්ලේස්ටයිල්|~514
+rusnovodicka	slk|rušňovodička|~2uf
+sebavedomie	slk||~bq4.9l2.7k4
+abstrakcie	slk||~7bu.dbw
+bazilejmesto	slk|bazilej-mesto|~9c3.75h.rix
+yirek	slr||r1
+gostilnicarka	slv|gostilničarka|~gv9.ha4.gcq
+stokovci	slv||~fda.8r6.c06
+vzporednost	slv||3w1
+dodanimi	slv||~17d.1jt
+govorilo	slv||1l8.4di
+cetrtini	slv|četrtini|e4
+glinenec	slv||~j5p.l9u.5lz
+galkkazit	sme|galkkažit|734
+elezeaba	sme|eležeaba|hj
+gastasepmosiin	sme|gástasepmosiin|4s6.dmx.8ak
+greikan	sme||1it
+jilose	sme|jiloše|4tb
+duogurdes	sme|duogurdeš|73
+lavlon	sme|lávlon|42b.ko.7w7
+lassanii	sme|lassánii|hn
+rohkadalasedje	sme|rohkadalašedje|60p.3nt
+rattiin	sme||~46a.bv2.ckc
+lihkuin	sme||40m
+corgejeahkku	sme|čorgejeahkku|1rd
+lihkolabbuid	sme||3nl.82g
+billahuvvos	sme||~1z6
+ronno	smn||~i73.a60.1d
+ڊگھو	snd||37n.4a
+ھڏايونسرشتو	snd|ھڏائونسرشتو|9id
+abaayo	som||1fy
+mishiigan	som||1mm
+selfono	sot||~d5p.lcp.hyn
+impepinable	spa||j7s.dkx
+chiquilin	spa|chiquilín|d69
+cerambicino	spa||~ohk.93s.c06
+encapotamiento	spa||~o31.4ey
+indeleblemente	spa||5j9
+nahoa	spa||~iro.44e.hsd
+maximizacion	spa|maximización|~p6h.ii1.c2c
+estanquillo	spa||byf.mhc
+sacabullas	spa||ne0
+hospitalense	spa||1.17h
+panificador	spa||~48v.n7o.auh
+atravesarse	spa||fam
+hegjemon	sqi||fa.3i8
+konstandin	sqi|konstandín|ar1
+endrrakote	sqi|ëndrrakotë|~2jl.40p.9kj
+krunde	sqi||r0n.dml
+terbimi	sqi|tërbimi|jla
+sweerkraft	stq||6jo
+penyewe	swa||~hbe.puy.dxf
+svangrem	swe|svångrem|~52e.3nx.ex
+nyengelska	swe||i7
+foraring	swe|föräring|96g
+dryckjom	swe||3bn.2zs
+mosquitokusten	swe||~9f.87.bl
+bornera	swe||~7ec.96a.mek
+klistermarken	swe|klistermärken|dqx
+munkansla	swe|munkänsla|~9sb.bzc.mer
+sakkunniga	swe||~24k.2bh.3cq
+stravhet	swe|strävhet|8ac
+azorisk	swe||~i9j.2l2.muu
+obandighet	swe|obändighet|~mlo.k27
+himlaboren	swe||~4yq.9q
+sjuspaltig	swe||~2c4.kv.9yk
+revanschera	swe||~3yl
+akribi	swe||~gqj.nod.h1t
+judiskhet	swe||~8ap.xp.pnm
+skarsel	swe|skärsel|gjy.ahm
+litiumfluorid	swe||~o84.o9z.5zo
+ingjuta	swe||k6k
+okoncis	swe||~hc8.lpd.ps4
+உபபக	tam|உப்பாக|25n
+நசசபபல	tam|நச்சுப்பல்|dkc
+சணணமப	tam|சுண்ணாம்பு|~9ey.nlr.4py
+பரமமம	tam|பிரம்மம்|~o19.lyl
+ததசகப	tam|தாதாசாகெப்|~ftp.99c.ofi
+சமமணம	tam|சம்மணம்|~25o.pp.g65
+நரபர	tam|நிருபர்|~7qu.271.eit
+гадиторымтаи	tat|гадиторымтай|~acq.oa1.6hl
+паҗет	tat||~q4b.gzr.mvl
+వరషశతమ	tel|వర్షశతము|f5
+యకషల	tel|యక్షులు|~gb9.qwv.jy6
+రమకషణపరమహస	tel|రామకృష్ణపరమహంస|~gng
+శయనచ	tel|శయనించు|33n
+యనఫడ	tel|యూనిఫైడ్|~56v
+хмелнитск	tgk||~8fi
+фотеҳ	tgk||yy
+เปราะบาง	tha||3bb.nfg
+แบรนลล	tha|แบร์นุลลี|~oen.8ev	tha|แบร์นูลลี|~8ev.j1x.bx8
+ความรคด	tha|ความรู้คิด|3i3
+ยานฟนกส	tha|ยานฟินิกส์|2lw
+รดส	tha|รีดัส|~3kz.p3k
+เซลลปรอท	tha|เซลล์ปรอท|~4zs.nyn.61k
+ลกเหบ	tha|ลูกเห็บ|8lf
+ลอฟตสชก	tha|ลอฟตัส-ชีก|~h7z.fkr.fj3
+บารโคด	tha|บาร์โค้ด|~1pd.o38.3w1	tha|บาร์โคด|~1pd.o38.3w1
+นกอายงว	tha|นกอ้ายงั่ว|~1wm.n4e.jpx
+การรบทโอกนาวา	tha|การรบที่โอกินาว่า|6z3
+ตาแหนงอาวโส	tha|ตําแหน่งอาวุโส|~4cg
+กนเดรวา	tha|กันเดรวา|~ohv.nym.ihq
+ลนเชอปง	tha|ลินเชอปิง|~ldx.niv.1gx
+การพดใหราย	tha|การพูดให้ร้าย|jgs
+ชาโตบรยอง	tha|ชาโตบรีย็อง|~awq.o2k
+หลนนาตก	tha|หลั่นน้ําตก|bw6
+ซงไมแฟร	tha|ซึ่งไม่แฟร์|4g5
+อดมส	tha|อดัมส์|~2za
+ผเสอตระกลคอปเปอร	tha|ผีเสื้อตระกูลค็อปเปอร์|3pl
+รปปนสกการะ	tha|รูปปั้นสักการะ|62k
+โปสเตอร	tha|โปสเตอร์|7lo
+ถงทอง	tha|ถังทอง|~g6y.uf
+ประธานาธบดฮารดง	tha|ประธานาธิบดีฮาร์ดิง|bsc
+การเปลยนส	tha|การเปลี่ยนสี|hpg
+ทางขาม	tha|ทางข้าม|2ju
+แควนแทรซ	tha|แคว้นแทรซ|p75
+ረስዐ	tir||380
+darılmak	tur||gzb
+mikstekler	tur||~hsd.dth.rps
+oortbulutu	tur||~ano.qjx.a0u
+beydeba	tur||~4sd.861.wl
+denetmek	tur||lf.6xj
+koklemek	tur|köklemek|ozz
+sarmak	tur||1su.pnu.9tg
+ucuculugu	tur|uçuculuğu|804
+fosforesans	tur||~bk6.mmf.c3g
+yagmurlar	tur|yağmurlar|1ns.4dx.6bf
+шонерлык	udm||nou.1zk.m5
+قۇريانكەرىم	uig|قۇرئانكەرىم|b7e
+يانپاش	uig||ny8
+يېشىكى	uig|ئېشىكى|efx
+венгровськии	ukr|венгровський|~4s4
+світлих	ukr||mw.i4.1af
+беглі	ukr||~i0s.kye.k94
+відеокамера	ukr||2jv	ukr|відеока́мера|2jv
+єкв	ukr||~9d
+аліція	ukr||~jlr
+мараві	ukr||~2o.1sr.8y
+авітал	ukr||~ne6.mkt.en9
+вінненден	ukr||~ril.eyk
+латинське	ukr||~1dj
+міжобласнии	ukr|міжобласни́й|~8fi
+завзяття	ukr||i7a.i17.fgk	ukr|завзя́ття|ehw.i17
+глікопротеіни	ukr|глікопротеїни|~3gz.n2p.6qo
+діліжан	ukr||~5t8
+спуріи	ukr|спурій|~j4b
+لیرما	urd||~l8s.e60.r50
+شنايیڈر	urd|شنائیڈر|~81t
+چرخہ	urd||~tr.7z0.3in
+ہوک	urd||~5q6
+ہاناو	urd|ہاناؤ|~oqz.ps2.mcm
+پالایولوگوس	urd||~7oo.n1p
+پرنسیسا	urd||~2x5.32b.mb2
+پینیار	urd||~dnj.egf.m16
+ฮายบ	urk|ฮายับ|jbk
+geksozalar	uzb||~ewh.fwx.m65
+imtiyozlar	uzb||6xf
+partiyaning	uzb||~57.42.6cu
+rusteghe	vec|rùsteghe|fl8
+đong nai	vie|đồng nai|14m
+đien khung	vie|điên khùng|3p3.aqj
+炩炩	vie||~1hf.hwe
+đen tuyen	vie|đen tuyền|~de.gj4.1m7
+don dep	vie|dọn dẹp|1rd
+legivotu	vol||2ze
+liikuskollo	vot|liikuskõllõ|~mq.t9.ahb
+chavezihugo	vro|chávezihugo|~2fo.27a
+wommar	wrh||~wl.4aw.36l
+իմոյք	xcl||~ac.1fw.1qh
+հագնեմ	xcl||~3y1.2rh.6du
+ահագնապարիսպ	xcl||g50
+փորոտի	xcl||ns7
+ulawulo	xho||li
+באלט	yid||8ks
+מייןקאמף	yid||~dv.4q7.qjg
+opeoyinbo	yor|ọpẹ-oyinbo|fvu
+waakkaal	yua|waakkʼáal|~280.37s.16p
+wiix	yua||~wq.if
+維他命d	zho-Hant,yue||~8xl.a83.edp
+姬莉亞嘉遜	yue||~23b.c4q.nx4
+西蘇拉威西	yue||~g4.10x
+阿古路	yue||~dls.cp3.ebi
+基因疾病	yue||~426.4sv.wz
+餔啜	zho-Hant||~2ma.3bn
+哈洛德	zho-Hans||~56x
+据为己有	zho-Hans||cmx
+墩布	zho-Hans||k4y
+英吉拉	zho-Hans||~48v.3l2.5y5
+副學士	zho-Hant||2ii
+贛劇	zho-Hant||~ebm.21r
+熟行	zho-Hans||erh.649
+瓜尔多	zho-Hans||~pd4.mui.6th
+滾犟	zho-Hant||1x3.9yf
+葡萄牙桂櫻	zho-Hant||~26c.bay
+萨尔路易县	zho-Hans||~fwq.9ie.nke
+鐵公雞	zho-Hant||n3l
+討生活	zho-Hant||~2s3.eu.py
+二須魮	zho-Hant||~50.q3.9ec
+蒙特尔班	zho-Hans||~q9b.dgk.lyf
+路克	zho-Hans||~awy.cuh.1pc
+市面	zho-Hans||59.6aa.6i
+必珠卜	zho-Hans||2l0
+出处	zho-Hans||tz.2lo
+新年夜	zho-Hans||~1kq.9ks
+摩訶菩提樹	zho-Hant||~8t0
+呜呼	zho-Hans||dxl.1pc
+西格爾	zho-Hant||~da1
+乌穆阿希亚	zho-Hans||~2o.8y.1o0
+松柏仔蕾	zho-Hans||~1x6.m25.2gk
+德賴富斯	zho-Hant||~d28.5db.j0m
+臥蠶眉	zho-Hant||~cw9.26u
+釀酒	zho-Hant||30p.8e3.9uk
+拜恩斯	zho-Hans||~nm2.e50.6xy
+拉帕替尼	zho-Hans||~ab3.jy.jd4
+卵磷脂	zho-Hans||~ad6.pwz.8xl
+耶爾瓦縣	zho-Hant||~9x.4xm
+洗肉	zho-Hans||6bt
+擠奶機	zho-Hant||~30o.1pd.n0f
+朱迪丝	zho-Hans||~8ow
+无畏	zho-Hans||k09
+長肉	zho-Hant||~1cw.2pi.1un
+熱戀	zho-Hant||~99.69h.l9
+色暈	zho-Hant||~ou3.1sv
+欽那瓦	zho-Hant||~4ij
+爱兰	zho-Hans||~kiw.ab2.16j
+阿拔斯哈里发国	zho-Hans||~lmk.35r.of
+isilili	zul||2rl
+ezempilo	zul||97
+ashcake	eng||~5qo.48v.c7e.9kb
+baycorp	eng||~qpi.64o.afh.kap
+brushwellman	eng||~fyw
+califon	eng||~mv3.fuj.o01
+canoncity	eng||~dsu.n61.pdx.p8w
+cologned	eng||~7s4.e2n.r5x
+danniminogue	eng||~m72.bib.o7r.m6t
+delbeccaro	eng||~o2d.iz.kev.cth
+donroose	eng||~3el.amv.53r.kfv
+drewfaust	eng||~33s.6u.iuy
+ferrogedrite	eng||~5lz.62h.4v5.5zo
+habte	eng||~mvt.cjz.e96.oyp
+hemidystonia	eng||~eut.m0u.4sv.jjh
+highholder	eng||~ouq.qfy.nds
+intrapontine	eng||~a23.qne
+isolead	eng||~6y8.ai.rkw.1q9
+jimmymaher	eng||~48w.kid.peb
+justicejskhehar	eng||~hx2.m5.qq2.i1w
+lebroncarmelo	eng||~h6r.5gz
+lorane	eng||~3xp.31o.k2y.kei
+ludgatehill	eng||~cl.da.nev.e1d
+maggiemooicecream	eng||~bag.1u1.57p.eeb
+meddler	eng||~d93
+megaois	eng||~6jp.kzd.hxg.2jv
+nanoelemental	eng||~3ez.1wd
+nkufo	eng||~olg.rfm.jd9.igp
+piewoman	eng||~6pf.hko
+playingtag	eng||~ok.gf4.346.6t
+rampley	eng||~564.lsy.bky.nmd
+recoverycd	eng||~5vl.2m2.o8.1g4
+rindge	eng||~l23.iic.ioy.et7
+segregationalism	eng||~ayy.10a.2hr
+shadowcat	eng||~jb5.b9v.qsh.qu2
+simmesport	eng||~2rx
+sterliteoptical	eng||~5xp.4zw.be4.jmt
+supportiveness	eng||~91u.701.ndu.689
+tamaquaarea	eng||~qv4
+tdec	eng||~5u6.aee.a91
+thermolysis	eng||~hwv.9q2.7ck.mlk
+thomasrasset	eng||~i6t
+tomprydie	eng||~e82.qf4.ebc.iii
+turkishpenalcode	eng||~50l
+twowoman	eng||~rrb
+unbespeak	eng||~ndl.5j7.jdj.h71
+xiphosura	eng||~k6u.8r6
+yacub	eng||~45w.cjz.lw7.hf6
+algiombetti	eng||~1ed.di.inx.5e5
+betzer	eng||~jwx.lfe.fhy.gb5
+bravman	eng||~f68.a22.gh4.79n
+bystevelackmeyer	eng||~13o.g4l.gff.lgq
+earlystage	eng||~m6w
+emilielounsberry	eng||~13o.kd.712.8q1
+farapart	eng||~ar
+federalaviation	eng||~6r3
+firstbankamericano	eng||~gq9.4fg.oav
+fleckenstein	eng||~our.esy.jvh.hf9
+flyingbridge	eng||~16d.84i.ppe
+forwardreasoning	eng||~5jc.2x6.9ov
+getsmakeover	eng||~lgq.p9y
+herrara	eng||~de9.pao.mjz
+judgementproof	eng||~zm.332.l4.70q
+kristiheim	eng||~271.1uo
+laaitie	eng||~1cm.1oh.4vz.bt
+lindland	eng||~r6c.2x3.pq2.gb5
+lowinterest	eng||~1gp
+medicinewheel	eng||~x5.42k.35z.44e
+monomoycapital	eng||~7jn.la8
+myxiniform	eng||~k6u
+nanogranular	eng||~j0q.rhq
+omniarch	eng||~1x.568.p5u
+ornamentalist	eng||~ot0
+palinode	eng||~r75
+paraparesis	eng||~jjh.m0u
+protamine	eng||~3gz.gdt.c2v.r8q
+puttosea	eng||~6cj.109.a98.64j
+questionableqb	eng||~ay2.eif.g4l.2nm
+rashidun	eng||~lmk.c3v.jfp
+repulse	eng||~ied.hvx.hu5
+restinguish	eng||~jxy
+sankatcity	eng||~83.n24.aid.h3z
+scalyfoot	eng||~edz
+schoderite	eng||~5lz.62h.4v5.nj5
+absorbentmaterial	eng||~ijp.mbu
+acarpelous	eng||~gdj
+akjol	eng||~7pb.8mu.6sb.dx9
+arutzsheva	eng||~ag.fds.a7e.qnw
+aryne	eng||~6pw.o9z.4n8.m9a
+avalanchelily	eng||~uf.nlq.9h2
+boatner	eng||~p5r.o9y
+bokova	eng||~d7r.7pi.6jh
+brantleyhargrove	eng||~jgg.4b7
+casarez	eng||~500.etz.jjt
+caydeedenney	eng||~azp.jv3.jak.p2e
+collapseintonow	eng||~fd.omg.4bj
+completiondate	eng||~3xn.nmr.my3.nqf
+cubadayronrobles	eng||~8ks.jv3.7pq.ash
+cycadopsida	eng||~n3
+deckersoutdoor	eng||~i9d.bk.jzz.11i
+disdainer	eng||~eyt.8aa.hip
+drugger	eng||~jy.hef.mnz.8wn
+egyptianize	eng||~1rg.9dn.157
+elaeolite	eng||~5lz
+enzymometry	eng||~1w5.eq.6z4.5k1
+forekidney	eng||~6e1.flw.iv0.663
+getsomeoneout	eng||~1dp.3nf
+gipsywort	eng||~8w4
+glorydays	eng||~dbc.rqm
+hydropedal	eng||~i24.cie
+inpower	eng||~rn.sj.2ex.6fy
+intuitively	eng||~iq4.o68.m9p
+ivanradenovic	eng||~imu.zn.kkj.c1f
+jostcapito	eng||~hxp.gws.dx6.r9n
+kumarsangakarra	eng||~kid.5zq.hgq.qyi
+ladled	eng||~qp0.dvr.6pi.hao
+legaly	eng||~45o.qav
+longfigure	eng||~g6.eq.bz.m2
+magarian	eng||~kwa.bj4.564.bkm
+megachange	eng||~d5.uz.qp.210
+menuing	eng||~5x2.6z5.e3t
+neice	eng||~aa9.5s2.ow4.1fy
+pbar	eng||~gqz.j1x.46j.cmo
+pekarsky	eng||~ppx.rjh.oa5.bgq
+phylogram	eng||~nvp.a1o.8z7.426
+prescission	eng||~bho.7bu.kt2
+radiomarca	eng||~g3e.pd4.mng.ar4
+realtek	eng||~pou.hib.o4f.3os
+rebidder	eng||~bhx.un.4qy.5dp
+represenative	eng||~1h2
+savioress	eng||~ff3.o1l
+semc	eng||~9r3
+slaughters	eng||~6iv.ld3.9yt.8vp
+steatohepatitic	eng||~1p5.b4l.ozw.nfy
+arcanist	eng||~iin.kcd
+azoalbumin	eng||~6qo
+beingpolite	eng||~gol
+belayed	eng||~80x.euc.m43.4yj
+budwalton	eng||~3gc
+cinquepace	eng||~1ms.r8
+corichambers	eng||~3e0.hj7
+dagensindustri	eng||~fur.20p.6kr
+detonatingfuse	eng||~eq0.4nw.pep
+emergencyvehicle	eng||~6on.9f8.p9s.yr
+gandharan	eng||~8t0.fz7.nbt.exp
+giantmountains	eng||~po.5xw.7pu
+graybirch	eng||~cwd
+guestcontributor	eng||~nmf.lgq.13o.eif
+hazyview	eng||~5ok.9li.5hh.qb0
+icebergy	eng||~g14
+immunopathology	eng||~qba
+incarnadine	eng||~1sv.oj1.bby.3yz
+jadebraithwaite	eng||~1r4.gwf.2ip.oac
+jarradmcveigh	eng||~ghg.bst.n57.kew
+lennyhayes	eng||~i8x.hap.cas.n57
+mahanabedin	eng||~4xp.e1.qjg.i1j
+metromover	eng||~47w
+myhrvold	eng||~ldp.h7z.oo4
+outfumble	eng||~ba8.ba7.pt2.7sa
+quilcene	eng||~rjk.p2d
+reliquaries	eng||~95l
+rodewald	eng||~a7d.r1d.oxd.ltd
+sanfernandocity	eng||~3a3.qvg.kdb.aee
+semiperimeter	eng||~95v
+sergioroitman	eng||~m3c.ndz.mw1.c9m
+seventhavenues	eng||~1ti.hb0.cl
+sheitel	eng||~hlg.mvb
+sociocide	eng||~4eo.1y8.n6.aph
+superprecocial	eng||~k6u
+swalestakes	eng||~9li.lt1.3m4.lup
+sylvestermccoy	eng||~fno.m6t.2ub.qkj
+tanimoto	eng||~r2q.dlc.9pb.qtz
+totalwar	eng||~4e.4jn.1ab.kcq
+tutwork	eng||~2bu
+valujetflight	eng||~xm.f4g.6vg.evj
+wangoom	eng||~m7t.cry.keq.oc9
+waroona	eng||~4lz.cbr.o9e.qxo
+wellposed	eng||~37k.4io.4ph.kn2
+withreferenceto	eng||~1az.2et.p0
+woodhorsetail	eng||~8w4.uf.r4w.rr1
+woollencloth	eng||~yj
+xmradio	eng||~hi.eav.hd5.pfn
+ziarulfinanciar	eng||~2du.kv.oze.ph0
+comprehensiveschool	eng||~2fk.9ar.5v5
+posterboy	eng||~dtp
+detachedness	eng||~bhd
+highdefinitiontelevision	eng||~6z.138.bq
+pinnacled	eng||~ei9
+nonutopian	eng||~m2i
+slimelike	eng||~rnn.b2q.6f9
+conflagratory	eng||~c2h.60f.189
+subintroductae	eng||~6fr.59j.i4i
+nonprofessionally	eng||~tq.2vg
+superiorgood	eng||~2nk.py.5g
+drollish	eng||~2qd
+tettish	eng||~m1l
+antismear	eng||~eiv.pe3.456
+cadmeanvictory	eng||~gt.10y.3lp
+bayonetlike	eng||~r6j.b2q.6f9
+mediocrityprinciple	eng||~70r.40s.1go
+ballerinadom	eng||~lrc.7qq.8er
+antisensational	eng||~4df
+onychomycotic	eng||~5b0.1i7
+behovefully	eng||~2vg
+scelerous	eng||~bpn
+phosphoceramide	eng||~4jh.4n8.3sc
+oncotropism	eng||~v7
+palaeoforest	eng||~1hk.46d.4qz
+hepatoselectivity	eng||~jy.v7
+jeniguana	eng||~1j6
+antiopelmous	eng||~k6u.cnq.gr4
+welfaristic	eng||~1u5.5b0
+persicaxanthin	eng||~4jh.4n8.2vs
+vesicolitholapaxy	eng||~i4i
+duntongreen	eng||~gc.k2.2fj
+smartsville	eng||~162.2px.61
+seabeet	eng||~25n.d8v.7av
+lancelotian	eng||~5b0.3ff
+tricosahydrate	eng||~4n8.27c.bap
+pseudesthesia	eng||~87n.c56.yj
+exosteric	eng||~im6.b3d.gr2
+hydrosiloxane	eng||~4n8.yh.1w5
+intraloop	eng||~5xd.au
+robustity	eng||~i4i
+probasal	eng||~a23.gdj.g30
+semiroundly	eng||~2vg
+quinovatannicacid	eng||~4jh.4n8.45j
+specificatory	eng||~617.181
+ricehusker	eng||~1b6.3l6.i4i
+zihguan	eng||~9o.8d1.hu
+subtheater	eng||~1mg.5x.au
+nonpaywalled	eng||~i4i
+pseudomitosis	eng||~99o.3x3.rd2
+unloverliness	eng||~v7
+symmetrophile	eng||~deb.63e
+chemurgist	eng||~zd
+animationmeme	eng||~gf.5jw.1xw
+selfid	eng||~12g.2kk.i4i
+pickleman	eng||~7l.n5.437
+deother	eng||~935.4kt.3hb
+redveined	eng||~gi.aly.dwt
+plinthiform	eng||~4e7
+mucusfishingsyndrome	eng||~10y.4l2.1p3
+derailleurhanger	eng||~3l0.3q.6xz
+turkishtoweling	eng||~16j.caa.xe
+hesperinos	eng||~15u.31p.d6
+balook	eng||~5jy.2nj.fj
+coonooerwest	eng||~dl.2nj.fj
+pheasantcreek	eng||~8b.2nj.fj
+traductologist	eng||~zd
+suvadive	eng||~i4i
+gangat	eng||~12.3c.1th
+arbiterelegantiae	eng||~lqn.5g.35t
+tempested	eng||~iqa
+braceletted	eng||~ilo.ljs.fdf.pml
+sceptick	eng||~ozn.jmy.cfl
+ophidious	eng||~hjn
+reassimilated	eng||~qub.i3l.li7
+siskiwit	eng||~1j6.3yu.9mv.l48
+sideglancing	eng||~7ci
+talketh	eng||~rj
+meanst	eng||~r4a.15g.72n.m9z
+vitriolled	eng||~1r9.80.45j
+tracheostomised	eng||~1sc.29i
+stroaked	eng||~3bg
+hushered	eng||~ind
+duodecahedral	eng||~qlu
+haciendado	eng||~p90
+absteyner	eng||~r2j.pyg.fvq.o7n
+unestimable	eng||~ern.7w0
+dachshound	eng||~249.evy.k4k.g6b
+triskaidecahedra	eng||~i4i
+maldaha	eng||~9o.6j.6uo
+kacchi	eng||~98m.53i.c2n
+icelandicise	eng||~aez
+barkevicite	eng||~5lz.7ga
+improbating	eng||~mfi.iss.3d6
+btoing	eng||~ug.bs.25o
