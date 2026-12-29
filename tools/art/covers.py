@@ -109,9 +109,10 @@ def fit(word,cx,cy,w,h,fill,m=''):
     return path(P,lambda u,v:(cx+(u-pw/2)*k,cy+(v-ph/2)*k),fill,m)
 SPY=dict(en=('SPY','latin'),fr=('ESPION','latin'),es=('ESPÍA','latin'),sw=('JASUSI','latin'),ru=('ШПИОН','latin'),el=('ΚΑΤΑΣΚΟΠΟΣ','greek'),ar=('جاسوس','arabic'),hi=('जासूस','deva'),he=('מרגל','hebrew'),
     th=('สายลับ','thai'),ka=('ჯაშუში','geor'),hy=('ԼՐՏԵՍ','armn'),am=('ሰላይ','ethi'),ta=('உளவாளி','taml'),bn=('গুপ্তচর','beng'),ja=('スパイ','jp'),ko=('스파이','kr'),zh=('間諜','tc'))
-def fair(name='2-the-fair',mode=''):
+def fair(name='2-the-fair',mode='',letters=False):
+    letters=letters or mode=='letters'
     random.seed(4)
-    R,gy={'letters':(158,226)}.get(mode,(128,232)); gx=600
+    R,gy=(158,226) if letters else (128,232); gx=600
     d='''<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b22"/><stop offset=".38" stop-color="#12295f"/><stop offset=".62" stop-color="#8c1c34"/><stop offset=".8" stop-color="#f0623a"/><stop offset="1" stop-color="#ffc85a"/></linearGradient>
     <radialGradient id="orb" cx=".33" cy=".28" r=".85"><stop offset="0" stop-color="#fff6d6"/><stop offset=".35" stop-color="#f3c65a"/><stop offset=".75" stop-color="#a0560f"/><stop offset="1" stop-color="#3a1705"/></radialGradient>
     <radialGradient id="orbshade" cx=".33" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#1a0802" stop-opacity=".12"/><stop offset="1" stop-color="#1a0802" stop-opacity=".85"/></radialGradient>
@@ -177,7 +178,7 @@ def fair(name='2-the-fair',mode=''):
             if z<.5: back+=o
             else: front+=o
     globe=f'<path d="M600 6L640 470H560z" fill="url(#spire)"/>'
-    if mode=='letters':
+    if letters:
         tiles=''
         glyphs=[('Ж','latin'),('ش','arabic'),('अ','deva'),('Ω','greek'),('文','tc'),('ღ','geor'),('Q','latin'),('한','kr'),('அ','taml'),('א','hebrew'),('あ','jp'),('ላ','ethi'),('Ñ','latin'),('অ','beng'),('Ֆ','armn'),('ษ','thai'),('Я','latin'),('ض','arabic'),('क','deva'),('Ψ','greek'),('諜','tc'),('ש','hebrew'),('イ','jp'),('É','latin'),('ር','ethi'),('G','latin'),('ス','jp'),('ع','arabic')]
         palette=['#f3c65a','#d3222a','#f7e3b0','#1d57b5','#f3c65a','#f7e3b0','#1d57b5','#f3c65a','#d3222a'];tl=math.radians(14)
@@ -206,8 +207,8 @@ def fair(name='2-the-fair',mode=''):
     near=[(75,90,190),(178,76,250),(268,84,210),(362,66,285),(445,76,190)]
     for x,w,h in near: b+=tower(x,w,h,'#43112b','#ffcf6b')+tower(W-x,w,h,'#43112b','#ffcf6b')
     for x,w,h in ((20,100,150),(125,96,170),(232,80,140),(330,92,165),(425,80,125)): b+=tower(x,w,h,'#1a0817','#ffe3a0',3)+tower(W-x,w,h,'#1a0817','#ffe3a0',3)
-    if mode not in('signs','neon'): b+=back+globe+front
-    if mode in('signs','neon'):
+    if mode!='signs': b+=back+globe+front
+    if mode=='signs':
         def sign(x,y,w,h,k,col,vert=False,post=0):
             hot={'r':('#ff5a52','#3a060c'),'b':('#6fb2ff','#06173c'),'g':('#ffd564','#2e1a04')}[col]
             o=rect(x-w/2+8,y+h/2,5,post,'#1a0817')+rect(x+w/2-13,y+h/2,5,post,'#1a0817') if post else ''
@@ -219,9 +220,9 @@ def fair(name='2-the-fair',mode=''):
                 return ''.join(fit((c,word[1]),x,y-h/2+7+st*(i+.5),w-16,st-7,fill,m) for i,c in enumerate(word[0]))
             return o+lit(hot[0],'filter="url(#b4)"')+lit('#fff7e0')
         # each sign hangs on a building of its own; the front row sits on rooftops
-        for x,w,h in ((105,120,330),(232,112,372),(362,104,400),(1095,120,330),(968,112,372),(838,104,400)): b+='' if mode=='neon' and h<400 else tower(x,w,h,'#2c0c22','#ffcf6b')
+        for x,w,h in ((105,120,330),(232,112,372),(362,104,400),(1095,120,330),(968,112,372),(838,104,400)): b+=tower(x,w,h,'#2c0c22','#ffcf6b')
         b+=back+globe+front
-        if mode=='signs': b+=sign(100,232,138,56,'ru','r')+sign(232,172,142,60,'hi','g')+sign(1100,232,138,60,'ar','b')+sign(968,172,142,56,'fr','g')
+        b+=sign(100,232,138,56,'ru','r')+sign(232,172,142,60,'hi','g')+sign(1100,232,138,60,'ar','b')+sign(968,172,142,56,'fr','g')
         b+=sign(362,232,56,176,'ja','b',True)+sign(838,232,60,150,'zh','r',True)
         b+=sign(446,352,96,46,'ko','r',post=40)+sign(754,352,96,46,'th','b',post=40)
     if mode=='neon':
@@ -238,7 +239,8 @@ def fair(name='2-the-fair',mode=''):
             o+=tube(fins,2.4)+tube(cab,2)+g(tube(ribs,1.6),'opacity=".75"')+tube(hull,3.4)
             word=SPY[k];cx=x+3*f*s
             return g(o,f'transform="translate({x} {y}) scale({s*f} {s})"')+fit(word,cx,y,112*s,31*s,hot,'filter="url(#b4)"')+fit(word,cx,y,112*s,31*s,'#fff7e0')
-        b+=blimp(228,98,1.22,1,'ar','r')+blimp(966,92,1.22,-1,'hi','g')+blimp(196,214,.84,1,'ru','g')+blimp(996,206,.84,-1,'ka','b')
+        # far ones first
+        for q in ((350,184,.74,1,'ja','b'),(842,258,.72,-1,'ko','r'),(178,214,.76,1,'ru','g'),(988,192,.82,-1,'ka','b'),(228,98,1.24,1,'ar','r'),(968,94,1.24,-1,'hi','g')): b+=blimp(*q)
     if mode=='ships':
         r=('#e2343a','#8e0f18','#f0bd45','#fff6dc');u=('#2f6fd6','#123a80','#f0bd45','#fff6dc');t=('#f2dca4','#b98a45','#a5202c','#2a1605')
         for a in ((262,92,1.62,1,'ar',r),(942,88,1.62,-1,'hi',u),(108,176,1.0,1,'ko',t),(1092,178,1.0,-1,'ka',t),(352,196,1.12,1,'ru',u),(858,196,1.12,-1,'ja',r),(190,254,.78,1,'el',r),(1010,250,.78,-1,'am',u)):
@@ -250,7 +252,7 @@ def fair(name='2-the-fair',mode=''):
     b+=title(600,484,86,'Codenames',sp=1)+title(600,536,42,'WORLD EXPO','Limelight',sp=14,depth=3)+deco_rule(600,556,430)
     save(name,b+rect(0,0,W,H,'url(#vig)','opacity=".6"')+GRAIN+frame(),d)
 def fairs():
-    for n,m in (('2-the-fair',''),('2a-the-ring','ring'),('2b-the-globe','letters'),('2c-the-signs','signs'),('2d-the-airships','ships'),('2e-the-cards','cards'),('2f-the-neon-blimps','neon')): fair(n,m)
+    for n,m,*l in (('2-the-fair',''),('2a-the-ring','ring'),('2b-the-globe','letters'),('2c-the-signs','signs'),('2d-the-airships','ships'),('2e-the-cards','cards'),('2f-neon-gold-globe','neon'),('2g-neon-letter-globe','neon',True)): fair(n,m,*l)
 
 # 3 ---------- two faces
 def faces():
